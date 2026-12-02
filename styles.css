@@ -280,3 +280,12 @@ td { padding: 12px 14px; border-top: 1px solid var(--t-161618); }
 [data-theme="dark"] input[type="datetime-local"], [data-theme="dark"] input[type="month"] { color-scheme: dark; }
 input::-webkit-calendar-picker-indicator { cursor: pointer; }
 [data-theme="light"] input[type="date"], [data-theme="light"] input[type="time"] { color-scheme: light; }
+
+/* Trade Ideas dropdown in the side menu */
+.nav-parent { width: 100%; background: none; border: 0; cursor: pointer; font: inherit; font-size: 13px; }
+.nav-parent.here { color: var(--t-e6e8eb); font-weight: 600; }
+.nav-parent .chev { width: 14px; height: 14px; transition: transform .15s; transform: rotate(180deg); }
+.nav-parent.open .chev { transform: none; }
+.nav-subs { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 4px 17px; padding-left: 8px; border-left: 1px solid var(--t-2a2b2f); }
+.nav.sub { font-size: 12.5px; padding: 8px 10px; }
+.nav.sub svg { width: 14px; height: 14px; }

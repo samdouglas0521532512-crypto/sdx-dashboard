@@ -80,11 +80,12 @@
     notion: '<rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="12" x2="16" y2="12"/><line x1="8" y1="16" x2="13" y2="16"/>',
     review: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><polyline points="8 10 11 13 16 8"/>',
     calls: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
+    mech: '<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>',
     edu: '<path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>'
   };
   function svg(name) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICON[name] + "</svg>"; }
   var NAV = [
-    ["WORKSPACE", [["dashboard", "Dashboard", "dashboard"], ["prep", "Daily Prep", "prep"], ["progress", "My Progress", "progress"], ["service", "Trade Service", "service"], ["live", "Live Sessions", "live"], ["tracker", "Trade Tracker", "tracker"], ["breakdowns", "Trade Breakdowns", "breakdowns"], ["journal", "Journal", "journal"]]],
+    ["WORKSPACE", [["dashboard", "Dashboard", "dashboard"], ["prep", "Daily Prep", "prep"], ["progress", "My Progress", "progress"], ["service", "Trade Ideas", "service", 0, 0, [["", "SDX Trade Ideas", "service"], ["mech", "Mech Model Trade Ideas", "mech"]]], ["live", "Live Sessions", "live"], ["tracker", "Trade Tracker", "tracker"], ["breakdowns", "Trade Breakdowns", "breakdowns"], ["journal", "Journal", "journal"]]],
     ["LEARN", [["education", "Education", "education"], ["coach", "AI Coach", "coach"], ["review", "Trade Review", "review"], ["calls", "1-1 Booking", "calls"]]],
     ["TOOLKIT", [["calendar", "Calendar", "calendar"], ["scanners", "Scanners", "scanners"], ["lots", "Lot Sizing", "lots"], ["socials", "Socials", "socials"]]],
     ["PARTNERS", [["brokers", "Brokers", "brokers"], ["edu", "Educational Platform", "edu", 0, C.ELITE_PACK_URL]]],
@@ -269,6 +270,13 @@
     if ((free && ELITE_ONLY.indexOf(cur) > -1) || ((cur === "admin" || cur === "callreqs" || cur === "scanners" || cur === "scandata" || cur === "manualbt" || cur === "fbjournal" || cur === "notion") && !admin)) { location.hash = "#/dashboard"; return; }
     var nav = NAV.filter(function (g) { return g[0] !== "ADMIN" || admin; }).map(function (g) {
       return '<div class="group"><div class="label">' + g[0] + "</div>" + g[1].filter(function (n) { return !(free && ELITE_ONLY.indexOf(n[0]) > -1) && !(!admin && ADMIN_ONLY_NAV.indexOf(n[0]) > -1); }).map(function (n) {
+        if (n[5]) {
+          var open = state.navOpen && state.navOpen[n[0]] !== undefined ? state.navOpen[n[0]] : true, curSub = location.hash.replace(/^#\/?/, "").split("/")[1] || "";
+          return '<button type="button" class="nav nav-parent' + (cur === n[0] ? " here" : "") + (open ? " open" : "") + '" data-navtoggle="' + n[0] + '">' + svg(n[2]) + '<span style="flex:1;text-align:left">' + esc(n[1]) + '</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 15 12 9 18 15"/></svg></button>' +
+            (open ? '<div class="nav-subs">' + n[5].map(function (c) {
+              return '<a class="nav sub' + (cur === n[0] && curSub === c[0] ? " active" : "") + '" href="#/' + n[0] + (c[0] ? "/" + c[0] : "") + '">' + svg(c[2]) + esc(c[1]) + "</a>";
+            }).join("") + "</div>" : "");
+        }
         var ext = n[4];
         var href = ext ? ext : "#/" + n[0];
         return '<a class="nav' + (cur === n[0] ? " active" : "") + (n[3] ? " soon" : "") + '" href="' + esc(href) + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + ">" + svg(n[2]) + esc(n[1]) + "</a>";
@@ -276,13 +284,16 @@
     }).join("");
     var nm = state.member.name || state.session.user.email.split("@")[0];
     var initials = nm.split(/\s+/).map(function (w) { return w[0]; }).join("").slice(0, 2).toUpperCase();
-    var titles = { dashboard: "Dashboard", service: "Trade Service", tracker: "Trade Tracker", breakdowns: "Trade Breakdowns", live: "Live Sessions", journal: "Journal", calendar: "Calendar", lots: "Lot Sizing", education: "Education", results: "My Results", coach: "AI Coach", review: "Trade Review", calls: "1-1 Booking", callreqs: "1-1 Requests", support: "Support", admin: "Admin", scandata: "Entry model data", manualbt: "Manual backtest", fbjournal: "Failed Break journal", socials: "Socials", brokers: "Brokers" };
+    var titles = { dashboard: "Dashboard", service: "Trade Ideas", tracker: "Trade Tracker", breakdowns: "Trade Breakdowns", live: "Live Sessions", journal: "Journal", calendar: "Calendar", lots: "Lot Sizing", education: "Education", results: "My Results", coach: "AI Coach", review: "Trade Review", calls: "1-1 Booking", callreqs: "1-1 Requests", support: "Support", admin: "Admin", scandata: "Entry model data", manualbt: "Manual backtest", fbjournal: "Failed Break journal", socials: "Socials", brokers: "Brokers" };
     app.innerHTML =
       '<div class="mbar"><button class="mbtn" id="menuBtn" aria-label="Open menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>' + brand() + '<button class="theme-btn" type="button"></button></div>' +
       '<div class="shell"><div class="scrim" id="scrim"></div><nav class="side" id="side" aria-label="Main menu">' + brand() + nav +
       '<div class="me"><div class="avatar">' + esc(initials) + '</div><div><div class="name">' + esc(nm) + '</div><div class="plan">' + esc(state.member.plan || "Elite Pack") + '</div></div><button id="out">Sign out</button></div></nav>' +
       '<main class="main"><div class="topbar"><span>' + esc(titles[cur] || "Coming soon") + '</span><span class="right"><button class="theme-btn" type="button"></button><span class="live-dot">LIVE</span></span></div>' + viewAsBar() + '<div id="page" style="display:flex;flex-direction:column;gap:26px"></div></main></div>';
     document.getElementById("out").onclick = function () { sb.auth.signOut(); };
+    document.querySelectorAll("[data-navtoggle]").forEach(function (b) {
+      b.onclick = function () { var k = b.getAttribute("data-navtoggle"); state.navOpen = state.navOpen || {}; state.navOpen[k] = !b.classList.contains("open"); renderShell(); };
+    });
     bindViewAs();
     var tbs = document.querySelectorAll(".theme-btn");
     function themeLabel() { tbs.forEach(function (b) { b.textContent = document.documentElement.dataset.theme === "light" ? "DARK MODE" : "WHITE MODE"; }); }
@@ -437,14 +448,14 @@
     if (window.SDX_MECHBT[pair]) return Promise.resolve();
     return new Promise(function (ok) { var sc = document.createElement("script"); sc.src = "mech-bt-" + pair + ".js?v=1"; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
   }
-  function mechFeed(pair) {
-    var cfg = MECH.filter(function (m) { return m[0] === pair; })[0], pip = cfg[2], dec = cfg[3];
+  function mechFeed(pair, pub) {
+    var cfg = MECH.filter(function (m) { return m[0] === pair; })[0], pip = cfg[2], dec = cfg[3], fname = pub ? "Mech Model Trade Ideas" : cfg[1];
     var num = function (x) { return Number(x).toLocaleString("en-GB", { minimumFractionDigits: dec, maximumFractionDigits: dec }); };
     var pips = function (x) { return (Math.round(Math.abs(x) / pip * 100) / 100).toLocaleString("en-GB"); };
     var trades = [], run = null;
     function build(o) {
       var e = o.e, sl = o.sl, tp = o.tp, rf = o.rf, bt = o.bt, head = esc(o.sym) + " " + o.side + " NOW", ev = [];
-      var x = function (t, kind, tag, text, reply, noTime) { ev.push({ t: t, kind: kind, tag: tag, text: text, reply: reply ? head : "", noTime: noTime, tf: kind === "signal" ? o.tf : "", bt: bt }); };
+      var x = function (t, kind, tag, text, reply, noTime) { ev.push({ t: t, kind: kind, tag: tag, text: text, reply: reply ? head : "", noTime: noTime, tf: kind === "signal" ? o.tf : "", bt: bt, pic: kind === "signal" && o.sid ? fbChart(o.sid) : "" }); };
       x(o.t0, "signal", "NEW SIGNAL", head + "<br><br>@" + num(e) + "<br><br>SL " + num(sl) + " ( " + pips(e - sl) + " pips )<br><br>TP " + num(tp) + " ( " + pips(tp - e) + " pips )<br><br>Risk =1.5%");
       if (rf > 0) x(o.t0, "update", "TRADE UPDATE", "Risk free point @" + num(rf), 1);
       if (o.rfT) x(o.rfT, "update", "TRADE UPDATE", "Risk free point hit ✅<br><br>Go risk free", 1, o.rfNoTime);
@@ -455,12 +466,12 @@
       trades.push({ t: o.t0, ev: ev });
     }
     var iso = function (m) { return new Date(m * 60000).toISOString(); };
-    ((window.SDX_MECHBT || {})[pair] || []).forEach(function (r) {
+    (pub ? [] : ((window.SDX_MECHBT || {})[pair] || [])).forEach(function (r) {
       build({ bt: 1, sym: pair, side: r[2] === 1 ? "BUY" : "SELL", tf: r[1], e: r[3], sl: r[4], tp: r[5], rf: r[6], t0: iso(r[0]), rfT: r[7] ? iso(r[7]) : null, tEnd: iso(r[8]), res: r[9] });
     });
     (state.mech || []).filter(function (g) { return mechPair(g.symbol) === pair; }).forEach(function (g) {
       var done = ["tp", "sl", "be", "cancelled"].indexOf(g.status) > -1;
-      build({ bt: 0, sym: g.symbol, side: String(g.side || "").toUpperCase(), tf: g.tf, e: +g.entry, sl: +g.sl, tp: +g.tp, rf: +g.rf, t0: g.created_at,
+      build({ bt: 0, sid: g.setup_id, sym: g.symbol, side: String(g.side || "").toUpperCase(), tf: g.tf, e: +g.entry, sl: +g.sl, tp: +g.tp, rf: +g.rf, t0: g.created_at,
         rfT: g.rf_hit ? (done ? new Date(new Date(g.updated_at).getTime() - 1).toISOString() : g.updated_at) : null, rfNoTime: done, tEnd: g.updated_at, res: done ? g.status : "" });
       if (!done) run = esc(g.symbol) + " " + String(g.side || "").toUpperCase() + " NOW @" + num(+g.entry);
     });
@@ -477,10 +488,14 @@
       var day = dt.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" }).toUpperCase();
       if (day !== lastDay) { items += '<div class="day">' + esc(day) + "</div>"; lastDay = day; }
       var time = !m.noTime ? dt.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" }) : "";
-      items += '<div class="bubble k-' + m.kind + '"' + (m.bt ? ' style="opacity:.92"' : "") + '><div class="head"><span class="from metal-text">' + esc(cfg[1]) + (m.tf ? " · " + esc(String(m.tf)) : "") + '</span><span style="display:flex;gap:6px">' + (m.bt ? '<span class="tag" style="background:var(--t-1c1c1e);color:var(--t-c9ced6)">BACKTEST</span>' : "") + '<span class="tag">' + m.tag + "</span></span></div>" +
-        (m.reply ? '<div class="reply"><b>Reply</b>' + m.reply + "</div>" : "") + '<div class="body">' + m.text + "</div>" + (time ? '<span class="time">' + time + "</span>" : "") + "</div>";
+      items += '<div class="bubble k-' + m.kind + '"' + (m.bt ? ' style="opacity:.92"' : "") + '><div class="head"><span class="from metal-text">' + esc(fname) + (m.tf ? " · " + esc(String(m.tf)) : "") + '</span><span style="display:flex;gap:6px">' + (m.bt ? '<span class="tag" style="background:var(--t-1c1c1e);color:var(--t-c9ced6)">BACKTEST</span>' : "") + '<span class="tag">' + m.tag + "</span></span></div>" +
+        (m.reply ? '<div class="reply"><b>Reply</b>' + m.reply + "</div>" : "") + (m.pic ? '<img class="chart" loading="lazy" src="' + esc(m.pic) + '" alt="Chart" onerror="this.remove()">' : "") + '<div class="body">' + m.text + "</div>" + (time ? '<span class="time">' + time + "</span>" : "") + "</div>";
     });
-    return { items: items, run: run, name: cfg[1], hasBt: !!((window.SDX_MECHBT || {})[pair] || []).length };
+    return { items: items, run: run, name: fname, hasBt: !pub && !!((window.SDX_MECHBT || {})[pair] || []).length };
+  }
+  // chart screenshot the scanner bot saves for each Failed Break trade
+  function fbChart(sid) {
+    return C.SUPABASE_URL + "/storage/v1/object/public/charts/fb_" + String(sid).replace(/[^A-Za-z0-9_-]/g, "_") + ".png";
   }
   function isOwner() {
     if (state.member && state.member.plan !== "Admin") return false;
@@ -489,9 +504,9 @@
   }
   function svcTabs() {
     var g = state.svcGroup || "ideas";
-    if (!isOwner()) return "";
-    return '<div style="display:flex;flex-direction:column;gap:10px"><div class="tabs" style="flex-wrap:wrap"><button class="tab' + (g === "ideas" ? " on" : "") + '" data-svc="ideas">SDX Trade Ideas</button></div>' +
-      '<div class="eyebrow">MECH MODEL</div><div class="tabs" style="flex-wrap:wrap">' +
+    if (!isOwner() || g === "ideas") return "";
+    return '<div style="display:flex;flex-direction:column;gap:10px"><div class="eyebrow">OWNER VIEW</div><div class="tabs" style="flex-wrap:wrap">' +
+      '<button class="tab' + (g === "mechpub" ? " on" : "") + '" data-svc="mechpub">Members view</button>' +
       MECH.map(function (m) { return '<button class="tab' + (g === m[0] ? " on" : "") + '" data-svc="' + m[0] + '">' + m[1] + "</button>"; }).join("") +
       '<button class="tab' + (g === "tracker" ? " on" : "") + '" data-svc="tracker">Tracker</button>' + "</div></div>";
   }
@@ -549,7 +564,7 @@
       return '<div style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font:700 16px var(--sg)">' + y + '</span><span style="font:600 14px var(--sg);color:' + trCol(Math.round(tot * 10) / 10) + '">' + trR(tot) + "</span>" + tag + "</div>" +
         '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px">' + boxes + "</div></div>";
     };
-    page.innerHTML = '<div style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">TRADE SERVICE</div><h1 class="title">Trade <span class="metal-text">service.</span></h1></div>' + svcTabs() +
+    page.innerHTML = '<div style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">TRADE IDEAS</div><h1 class="title">' + (grp === "ideas" ? 'SDX trade <span class="metal-text">ideas.</span>' : 'Mech Model <span class="metal-text">trade ideas.</span>') + "</h1></div>" + svcTabs() +
       '<section class="card pad" style="display:flex;flex-direction:column;gap:22px"><div class="eyebrow">TRACKER · MECH MODEL</div>' + trChips(TP, pair, "data-trb") +
       (years.length ? years.map(yearBlock).join("") : '<div class="note">No results yet.</div>') + "</section>";
     bindSvc(page);
@@ -558,24 +573,26 @@
   function bindSvc(page) {
     page.querySelectorAll("[data-svc]").forEach(function (b) {
       b.onclick = function () {
-        state.svcGroup = b.getAttribute("data-svc");
+        state.svcGroup = state.mechGroup = b.getAttribute("data-svc");
         if (state.svcGroup !== "ideas" && !state.mech) loadMech().then(function () { renderService(page); }); else renderService(page);
       };
     });
   }
 
   function renderService(page) {
-    if (!isOwner()) state.svcGroup = "ideas";
-    var grp = state.svcGroup || "ideas";
+    // #/service = SDX Trade Ideas, #/service/mech = Mech Model Trade Ideas (gold Failed Break trades)
+    var sub = location.hash.replace(/^#\/?/, "").split("/")[1];
+    state.svcGroup = sub !== "mech" ? "ideas" : isOwner() ? (state.mechGroup || "mechpub") : "mechpub";
+    var grp = state.svcGroup;
     if (grp !== "ideas") {
       if (!state.mech) { page.innerHTML = '<div class="note">Loading…</div>'; loadMech().then(function () { renderService(page); }); return; }
-      if (grp !== "tracker" && !(window.SDX_MECHBT && window.SDX_MECHBT[grp])) { page.innerHTML = '<div class="note">Loading…</div>'; loadBt(grp).then(function () { renderService(page); }); return; }
+      if (grp !== "tracker" && grp !== "mechpub" && !(window.SDX_MECHBT && window.SDX_MECHBT[grp])) { page.innerHTML = '<div class="note">Loading…</div>'; loadBt(grp).then(function () { renderService(page); }); return; }
       if (grp === "tracker") { renderTrackerTab(page); return; }
-      var F = mechFeed(grp);
+      var F = grp === "mechpub" ? mechFeed("XAUUSD", 1) : mechFeed(grp);
       page.innerHTML =
-        '<div style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">TRADE SERVICE</div><h1 class="title">Trade <span class="metal-text">service.</span></h1></div>' + svcTabs() +
+        '<div style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">TRADE IDEAS</div><h1 class="title">' + (grp === "ideas" ? 'SDX trade <span class="metal-text">ideas.</span>' : 'Mech Model <span class="metal-text">trade ideas.</span>') + "</h1></div>" + svcTabs() +
         '<section class="pinned' + (F.run ? " live" : "") + '"><div style="display:flex;align-items:center;gap:12px"><span class="eyebrow">PINNED</span><span style="font-size:14px;font-weight:600">' + (F.run || "No current running trades") + '</span></div><span class="muted" style="font-size:12px">' + (F.run ? "Running now" : "A running trade pins here first") + "</span></section>" +
-        '<section class="card"><div class="feed-head"><div class="who"><div class="pic"><img src="' + LOGO + '" alt=""></div><div><div style="font-size:15px;font-weight:700" class="metal-text">' + esc(F.name) + '</div><div class="muted" style="font-size:11px">Mech Model · live from the scanner' + (F.hasBt ? ', earlier trades marked BACKTEST' : '') + '</div></div></div></div>' +
+        '<section class="card"><div class="feed-head"><div class="who"><div class="pic"><img src="' + LOGO + '" alt=""></div><div><div style="font-size:15px;font-weight:700" class="metal-text">' + esc(F.name) + '</div><div class="muted" style="font-size:11px">' + (grp === "mechpub" ? "Failed Break Model · XAUUSD" : "Mech Model · live from the scanner") + (F.hasBt ? ', earlier trades marked BACKTEST' : '') + '</div></div></div></div>' +
         '<div class="feed"><div class="feed-inner">' + (F.items || '<div class="note" style="text-align:center;padding:40px">No trades yet.' + "</div>") + "</div></div></section>";
       bindSvc(page);
       page.querySelectorAll("[data-more]").forEach(function (b) { b.onclick = function () { state.mechShow[grp] = (state.mechShow[grp] || 50) + 100; var fi = page.querySelector(".feed"), h0 = fi ? fi.scrollHeight - fi.scrollTop : 0; renderService(page); var f2 = page.querySelector(".feed"); if (f2) f2.scrollTop = f2.scrollHeight - h0; state.keepScroll = 1; }; });
@@ -598,7 +615,7 @@
         '<span class="time">' + time + (m.edited_at ? " · edited" : "") + "</span></div>";
     });
     page.innerHTML =
-      '<div style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">TRADE SERVICE</div><h1 class="title">Trade <span class="metal-text">service.</span></h1></div>' + svcTabs() +
+      '<div style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">TRADE IDEAS</div><h1 class="title">' + (grp === "ideas" ? 'SDX trade <span class="metal-text">ideas.</span>' : 'Mech Model <span class="metal-text">trade ideas.</span>') + "</h1></div>" + svcTabs() +
       '<section class="pinned' + (run ? " live" : "") + '"><div style="display:flex;align-items:center;gap:12px"><span class="eyebrow">PINNED</span><span style="font-size:14px;font-weight:600">' + (run ? esc(plainFirstLine(run)) : "No current running trades") + '</span></div><span class="muted" style="font-size:12px">' + (run ? "Running now" : "A running trade pins here first") + "</span></section>" +
       '<section class="card"><div class="feed-head"><div class="who"><div class="pic"><img src="' + LOGO + '" alt=""></div><div><div style="font-size:15px;font-weight:700" class="metal-text">SDX Trade Ideas</div><div class="muted" style="font-size:11px">Live from Telegram</div></div></div><a href="#/tracker" class="muted" style="font-size:12px">Results</a></div>' +
       '<div class="feed"><div class="feed-inner">' + (items || '<div class="note" style="text-align:center;padding:40px">No messages yet.</div>') + "</div></div></section>";
