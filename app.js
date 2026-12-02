@@ -667,15 +667,17 @@
     var sum = function (arr) { var o = { w: 0, l: 0, b: 0, r: 0 }; arr.forEach(function (t) { if (t.res === "tp") o.w++; else if (t.res === "sl") o.l++; else o.b++; o.r += t.r; }); o.wr = o.w + o.l ? Math.round(o.w / (o.w + o.l) * 100) + "%" : "-"; return o; };
     var tt = all.filter(function (t) { return mk(t.t) >= c.from; }), S = sum(tt);
     var card = function (l, v, st) { return '<div style="flex:1 1 150px;padding:16px;border-radius:12px;background:var(--t-0a0a0b);box-shadow:inset 0 0 0 1px var(--t-2a2b2f)"><div class="eyebrow">' + l + '</div><div style="font-family:var(--sg);font-size:26px;font-weight:700;margin-top:6px;' + (st || "") + '">' + v + "</div></div>"; };
-    page.querySelector("#mMade").innerHTML = tt.length ? card("YOU WOULD HAVE MADE", gbp(S.r * per), col(S.r)) + card("TOTAL", R(S.r), col(S.r)) + card("WIN RATE", S.wr) +
+    page.querySelector("#mMade").innerHTML = tt.length ? card("YOU WOULD HAVE MADE", gbp(S.r * per), col(S.r)) + card("ACCOUNT NOW", gbp((+c.acc || 0) + S.r * per)) + card("TOTAL", R(S.r), col(S.r)) + card("WIN RATE", S.wr) +
       card("TRADES", tt.length + ' <span style="font-size:13px;color:var(--t-8e939b)">' + S.w + "W " + S.l + "L " + S.b + "BE</span>") : '<div class="note">No closed trades yet.</div>';
     var th = 'style="padding:8px 6px;text-align:left;color:var(--t-8e939b);font-size:11px;letter-spacing:.1em;font-weight:500"';
-    var rows = '<table style="width:100%;border-collapse:collapse;font-size:13px;min-width:560px"><tr><th ' + th + ">MONTH</th><th " + th + ">TRADES</th><th " + th + ">WINS</th><th " + th + ">LOSSES</th><th " + th + ">BE</th><th " + th + ">WIN RATE</th><th " + th + ">R</th><th " + th.replace("left", "right") + ">£</th></tr>";
+    var rows = '<table style="width:100%;border-collapse:collapse;font-size:13px;min-width:760px"><tr><th ' + th + ">MONTH</th><th " + th + ">TRADES</th><th " + th + ">WINS</th><th " + th + ">LOSSES</th><th " + th + ">BE</th><th " + th + ">WIN RATE</th><th " + th + ">R</th><th " + th.replace("left", "right") + ">£</th><th " + th.replace("left", "right") + ">MONTH %</th><th " + th.replace("left", "right") + ">ACCOUNT AFTER</th></tr>";
+    var bal = +c.acc || 0;
     months.filter(function (k) { return k >= c.from; }).forEach(function (k) {
-      var m = sum(tt.filter(function (t) { return mk(t.t) === k; }));
-      rows += '<tr style="border-top:1px solid var(--t-1c1c1e)"><td style="padding:10px 6px;font-weight:600">' + mname(k) + "</td><td>" + (m.w + m.l + m.b) + "</td><td>" + m.w + "</td><td>" + m.l + "</td><td>" + m.b + "</td><td>" + m.wr + '</td><td style="' + col(m.r) + '">' + R(m.r) + '</td><td style="text-align:right;padding-right:6px;font-weight:600;' + col(m.r) + '">' + gbp(m.r * per) + "</td></tr>";
+      var m = sum(tt.filter(function (t) { return mk(t.t) === k; })), made = m.r * per, pct = bal ? made / bal * 100 : 0;
+      bal += made;
+      rows += '<tr style="border-top:1px solid var(--t-1c1c1e)"><td style="padding:10px 6px;font-weight:600">' + mname(k) + "</td><td>" + (m.w + m.l + m.b) + "</td><td>" + m.w + "</td><td>" + m.l + "</td><td>" + m.b + "</td><td>" + m.wr + '</td><td style="' + col(m.r) + '">' + R(m.r) + '</td><td style="text-align:right;padding-right:6px;font-weight:600;' + col(m.r) + '">' + gbp(made) + '</td><td style="text-align:right;padding-right:6px;' + col(pct) + '">' + (pct > 0 ? "+" : "") + (Math.round(pct * 10) / 10) + '%</td><td style="text-align:right;padding-right:6px;font-weight:600">' + gbp(bal) + "</td></tr>";
     });
-    page.querySelector("#mMonths").innerHTML = rows + "</table>";
+    page.querySelector("#mMonths").innerHTML = '<div class="note" style="font-size:12px;margin-bottom:8px">Starting with ' + gbp(+c.acc || 0) + " and risking " + (+c.risk || 0) + "% of that on every trade.</div>" + rows + "</table>";
     var LAB = { tp: "TAKE PROFIT", sl: "STOP LOSS", be: "BREAKEVEN" };
     page.querySelector("#mList").innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:13px">' + tt.slice().reverse().map(function (t) {
       var d = new Date(t.t);
