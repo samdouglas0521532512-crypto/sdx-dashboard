@@ -13,6 +13,8 @@ window.SDX_CONFIG = {
     { key: "sam", name: "Sam", image: "call-sam.jpg", blurb: "Go through your trading, your entries and your plan with me, one to one." },
     { key: "harley", name: "Harley", image: "call-harley.jpg", blurb: "Go through your trading and your questions with Harley, one to one." }
   ],
+  // Link for the Join Telegram channel button on Mech Trade Ideas (leave empty to hide the button)
+  MECH_TELEGRAM_URL: "",
   // Only these logins see the Mech Model groups on the Trade Service page
   OWNER_EMAILS: ["samdouglas@sdtradingeducation.com"]
 };

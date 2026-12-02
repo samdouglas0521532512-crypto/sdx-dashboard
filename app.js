@@ -270,10 +270,12 @@
     if ((free && ELITE_ONLY.indexOf(cur) > -1) || ((cur === "admin" || cur === "callreqs" || cur === "scanners" || cur === "scandata" || cur === "manualbt" || cur === "fbjournal" || cur === "notion") && !admin)) { location.hash = "#/dashboard"; return; }
     var nav = NAV.filter(function (g) { return g[0] !== "ADMIN" || admin; }).map(function (g) {
       return '<div class="group"><div class="label">' + g[0] + "</div>" + g[1].filter(function (n) { return !(free && ELITE_ONLY.indexOf(n[0]) > -1) && !(!admin && ADMIN_ONLY_NAV.indexOf(n[0]) > -1); }).map(function (n) {
+        var kids = n[5] ? n[5].filter(function (c) { return c[0] !== "mech" || isMechAdmin(); }) : null;
+        if (kids && kids.length < 2) { n = n.slice(0, 5); }
         if (n[5]) {
           var open = state.navOpen && state.navOpen[n[0]] !== undefined ? state.navOpen[n[0]] : true, curSub = location.hash.replace(/^#\/?/, "").split("/")[1] || "";
           return '<button type="button" class="nav nav-parent' + (cur === n[0] ? " here" : "") + (open ? " open" : "") + '" data-navtoggle="' + n[0] + '">' + svg(n[2]) + '<span style="flex:1;text-align:left">' + esc(n[1]) + '</span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 15 12 9 18 15"/></svg></button>' +
-            (open ? '<div class="nav-subs">' + n[5].map(function (c) {
+            (open ? '<div class="nav-subs">' + kids.map(function (c) {
               return '<a class="nav sub' + (cur === n[0] && curSub === c[0] ? " active" : "") + '" href="#/' + n[0] + (c[0] ? "/" + c[0] : "") + '">' + svg(c[2]) + esc(c[1]) + "</a>";
             }).join("") + "</div>" : "");
         }
@@ -579,9 +581,126 @@
     });
   }
 
+  // ---------- Mech Trade Ideas page (admins only for now) ----------
+  function isMechAdmin() { return state.realPlan === "Admin"; }
+  var MECH_RULES = [
+    ["Discipline and consistency", ["Take every Mech signal the same way.", "Follow the model mechanically, no picking and choosing.", "Keep your risk the same on every trade.", "Take the emotion out of it, the model does the work."]],
+    ["Position sizing", ["Risk the same percentage on every trade, the signal tells you the risk.", "Work your lot size out from the SL pips using the lot size calculator.", "Never size up because a trade looks good or you feel confident."]],
+    ["Entry rules", ["Signals marked NOW are taken at market straight away.", "Use the exact entry, SL and TP that are sent.", "If you miss it and price has already moved away, leave it, do not chase.", "Never jump in late after the move has already happened."]],
+    ["Take profit", ["Every trade has one TP, set it as soon as you are in.", "The trade stays live until the TP or the SL is hit.", "Do not close early because price is pulling back."]],
+    ["Stop loss and risk free", ["Every trade has a stop loss on from the start.", "The SL sits at the high or low that failed to break.", "When the risk free point is hit, move your SL to entry straight away.", "Never widen a stop loss."]],
+    ["Trade validity", ["A trade is live until the TP (done) or the SL (invalid) is hit.", "If a trade gets cancelled, close it or delete the order."]],
+    ["Behaviour rules", ["No revenge trading, overtrading, emotional sizing or random entries.", "If you missed the entry, wait for the next signal or sit out."]],
+    ["How the model works", ["Every trade is the same setup: a 1H failed break that sweeps and closes back inside.", "Price then taps into an M1 to M15 breaker or flipped order block and the trade goes off.", "No trend filter, it is fully mechanical.", "You are either following the plan, or you are not in the trade."]]
+  ];
+  var MECH_VIDEOS = ["Mech Trade Ideas as a Beginner (Must Watch)", "Mech Trade Ideas Advanced Training (Must Watch)"];
+  function mechHeader() {
+    var join = C.MECH_TELEGRAM_URL ? '<a class="btn btn-metal" href="' + esc(C.MECH_TELEGRAM_URL) + '" target="_blank" rel="noopener">Join Telegram channel</a>' : "";
+    return '<section class="card pad" style="display:flex;flex-direction:column;gap:16px">' +
+      '<div class="note" style="font-size:12px;padding:10px 14px;border-radius:10px;box-shadow:inset 0 0 0 1px var(--t-2a2b2f)">These trade ideas are for education only. Past results do not guarantee future results. Trading carries high risk.</div>' +
+      '<div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap"><div style="display:flex;align-items:center;gap:16px">' +
+      '<div style="width:56px;height:56px;border-radius:14px;background:var(--t-050506);box-shadow:inset 0 0 0 1px var(--t-3a3d42);display:flex;align-items:center;justify-content:center;color:var(--t-d7dade)"><span style="width:26px;height:26px;display:flex">' + svg("mech") + '</span></div>' +
+      '<div><div class="eyebrow">TRADE IDEAS</div><h1 class="title" style="font-size:34px">Mech <span class="metal-text">Trade Ideas</span></h1></div></div>' + join + "</div>" +
+      '<div style="font-size:15px;line-height:1.6;color:var(--t-d7dade)">Mech Trade Ideas sends the Failed Break Model on gold, fully mechanical. Every trade comes from a 1H failed break into a breaker or flipped order block, with the entry, SL, TP and risk free point sent the second it triggers.</div></section>';
+  }
+  function mechTabs(t) {
+    return '<div class="tabs" style="align-self:flex-start">' + [["overview", "Overview"], ["live", "Live trades"], ["results", "Results"]].map(function (x) {
+      return '<button class="tab' + (t === x[0] ? " on" : "") + '" data-mtab="' + x[0] + '">' + x[1] + "</button>";
+    }).join("") + "</div>";
+  }
+  function mechOverview() {
+    var vids = MECH_VIDEOS.map(function (v) {
+      return '<div style="display:flex;flex-direction:column;gap:10px"><div style="font-family:var(--sg);font-weight:700;font-size:16px">' + esc(v) + '</div>' +
+        '<div style="aspect-ratio:16/9;max-width:860px;border-radius:14px;background:linear-gradient(180deg,var(--t-141416),var(--t-0a0a0b));box-shadow:inset 0 0 0 1px var(--t-2a2b2f);display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center">' +
+        '<div style="width:58px;height:58px;border-radius:50%;background:var(--metal);display:flex;align-items:center;justify-content:center"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="#0a0a0a"/></svg></div><span class="muted" style="font-size:12px">Coming soon</span></div></div>';
+    }).join("");
+    var rules = MECH_RULES.map(function (r, i) {
+      return '<div><div style="font-family:var(--sg);font-size:18px;font-weight:700;margin-bottom:8px">' + (i + 1) + "&nbsp; " + esc(r[0]) + '</div><ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;color:var(--t-c2c6cc);font-size:14px">' +
+        r[1].map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ul></div>";
+    }).join("");
+    return '<div class="eyebrow">TRAINING VIDEOS</div>' + vids +
+      '<section class="card pad" style="display:flex;flex-direction:column;gap:22px"><h2 class="title" style="font-size:34px">How we trade <span class="metal-text">Mech Trade Ideas</span></h2>' + rules + "</section>";
+  }
+  // every closed gold trade from 1 Jan 2026: live from the scanner, plus the backtest if switched on
+  function mechYearTrades() {
+    var start = new Date("2026-01-01T00:00:00Z").getTime(), out = [], liveFrom = Infinity;
+    (state.mech || []).forEach(function (g) {
+      if (mechPair(g.symbol) !== "XAUUSD" || ["tp", "sl", "be"].indexOf(g.status) < 0) return;
+      var t = new Date(g.updated_at || g.created_at).getTime(); if (t < start) return;
+      liveFrom = Math.min(liveFrom, new Date(g.created_at).getTime());
+      var r = g.status === "sl" ? -1 : g.status === "be" ? 0 : Math.abs(g.tp - g.entry) / Math.abs(g.entry - g.sl);
+      out.push({ t: t, side: String(g.side || "").toUpperCase(), res: g.status, r: r, bt: 0 });
+    });
+    if (state.mechCalc.bt) ((window.SDX_MECHBT || {}).XAUUSD || []).forEach(function (x) {
+      var t = x[8] * 60000; if (t < start || x[0] * 60000 >= liveFrom) return;
+      out.push({ t: t, side: x[2] === 1 ? "BUY" : "SELL", res: x[9], r: +x[10] || 0, bt: 1 });
+    });
+    return out.sort(function (a, b) { return a.t - b.t; });
+  }
+  function mechResults() {
+    var c = state.mechCalc;
+    var inp = 'style="width:100%;padding:11px 12px;border-radius:10px;border:0;background:var(--t-0a0a0b);box-shadow:inset 0 0 0 1px var(--t-2a2b2f);color:var(--t-e6e8eb);font:500 15px Inter,sans-serif"';
+    var lab = 'style="flex:1 1 160px;display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--t-9aa0a8)"';
+    return '<section class="card pad" style="display:flex;flex-direction:column;gap:16px"><div style="display:flex;flex-direction:column;gap:6px"><div class="eyebrow">RESULTS</div><h2 class="title" style="font-size:34px">2026 results <span class="metal-text">so far</span></h2>' +
+      '<div class="note" style="font-size:13px">Every Mech trade from 1 January 2026 to today. Put in your account size and risk to see what you would have made.</div></div>' +
+      '<div style="display:flex;gap:14px;flex-wrap:wrap">' +
+      '<label ' + lab + '>Account size (£)<input id="mAcc" type="number" min="0" value="' + c.acc + '" ' + inp + "></label>" +
+      '<label ' + lab + '>Risk per trade (%)<input id="mRisk" type="number" min="0" step="0.1" value="' + c.risk + '" ' + inp + "></label>" +
+      '<label ' + lab + '>From<select id="mFrom" ' + inp + "></select></label></div>" +
+      '<label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--t-c2c6cc)"><input type="checkbox" id="mBt"' + (c.bt ? " checked" : "") + "> Include backtest trades from before the scanner went live</label>" +
+      '<div id="mMade" style="display:flex;gap:12px;flex-wrap:wrap"></div></section>' +
+      '<section class="card pad" style="display:flex;flex-direction:column;gap:12px"><div class="eyebrow">MONTH BY MONTH</div><div id="mMonths" style="overflow-x:auto"></div></section>' +
+      '<section class="card pad" style="display:flex;flex-direction:column;gap:12px"><div class="eyebrow">EVERY TRADE</div><div id="mList" style="max-height:460px;overflow:auto"></div></section>';
+  }
+  function drawMechResults(page) {
+    var c = state.mechCalc, MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    var all = mechYearTrades(), mk = function (t) { var d = new Date(t); return d.getUTCFullYear() + "-" + ("0" + (d.getUTCMonth() + 1)).slice(-2); };
+    var months = []; all.forEach(function (t) { var k = mk(t.t); if (months.indexOf(k) < 0) months.push(k); });
+    var mname = function (k) { return MON[+k.slice(5, 7) - 1] + " " + k.slice(0, 4); };
+    var sel = page.querySelector("#mFrom"); if (!sel) return;
+    if (months.indexOf(c.from) < 0) c.from = months[0] || "";
+    sel.innerHTML = months.map(function (k) { return '<option value="' + k + '"' + (k === c.from ? " selected" : "") + ">" + mname(k) + "</option>"; }).join("");
+    var per = (+c.acc || 0) * (+c.risk || 0) / 100;
+    var gbp = function (x) { return (x < 0 ? "-£" : "£") + Math.abs(Math.round(x)).toLocaleString("en-GB"); };
+    var R = function (x) { x = Math.round(x * 10) / 10; return (x > 0 ? "+" : "") + x + "R"; };
+    var col = function (x) { return x > 0 ? "color:var(--t-7fd99a)" : x < 0 ? "color:var(--t-ff8a8a)" : ""; };
+    var sum = function (arr) { var o = { w: 0, l: 0, b: 0, r: 0 }; arr.forEach(function (t) { if (t.res === "tp") o.w++; else if (t.res === "sl") o.l++; else o.b++; o.r += t.r; }); o.wr = o.w + o.l ? Math.round(o.w / (o.w + o.l) * 100) + "%" : "-"; return o; };
+    var tt = all.filter(function (t) { return mk(t.t) >= c.from; }), S = sum(tt);
+    var card = function (l, v, st) { return '<div style="flex:1 1 150px;padding:16px;border-radius:12px;background:var(--t-0a0a0b);box-shadow:inset 0 0 0 1px var(--t-2a2b2f)"><div class="eyebrow">' + l + '</div><div style="font-family:var(--sg);font-size:26px;font-weight:700;margin-top:6px;' + (st || "") + '">' + v + "</div></div>"; };
+    page.querySelector("#mMade").innerHTML = tt.length ? card("YOU WOULD HAVE MADE", gbp(S.r * per), col(S.r)) + card("TOTAL", R(S.r), col(S.r)) + card("WIN RATE", S.wr) +
+      card("TRADES", tt.length + ' <span style="font-size:13px;color:var(--t-8e939b)">' + S.w + "W " + S.l + "L " + S.b + "BE</span>") : '<div class="note">No closed trades yet.</div>';
+    var th = 'style="padding:8px 6px;text-align:left;color:var(--t-8e939b);font-size:11px;letter-spacing:.1em;font-weight:500"';
+    var rows = '<table style="width:100%;border-collapse:collapse;font-size:13px;min-width:560px"><tr><th ' + th + ">MONTH</th><th " + th + ">TRADES</th><th " + th + ">WINS</th><th " + th + ">LOSSES</th><th " + th + ">BE</th><th " + th + ">WIN RATE</th><th " + th + ">R</th><th " + th.replace("left", "right") + ">£</th></tr>";
+    months.filter(function (k) { return k >= c.from; }).forEach(function (k) {
+      var m = sum(tt.filter(function (t) { return mk(t.t) === k; }));
+      rows += '<tr style="border-top:1px solid var(--t-1c1c1e)"><td style="padding:10px 6px;font-weight:600">' + mname(k) + "</td><td>" + (m.w + m.l + m.b) + "</td><td>" + m.w + "</td><td>" + m.l + "</td><td>" + m.b + "</td><td>" + m.wr + '</td><td style="' + col(m.r) + '">' + R(m.r) + '</td><td style="text-align:right;padding-right:6px;font-weight:600;' + col(m.r) + '">' + gbp(m.r * per) + "</td></tr>";
+    });
+    page.querySelector("#mMonths").innerHTML = rows + "</table>";
+    var LAB = { tp: "TAKE PROFIT", sl: "STOP LOSS", be: "BREAKEVEN" };
+    page.querySelector("#mList").innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:13px">' + tt.slice().reverse().map(function (t) {
+      var d = new Date(t.t);
+      return '<tr style="border-top:1px solid var(--t-1c1c1e)"><td style="padding:9px 6px;color:var(--t-8e939b);white-space:nowrap">' + d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Europe/London" }) + " " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" }) +
+        '</td><td style="font-weight:600">XAUUSD ' + t.side + '</td><td><span style="display:flex;gap:6px">' + (t.bt ? '<span class="tag" style="background:var(--t-1c1c1e);color:var(--t-c9ced6)">BACKTEST</span>' : '<span class="tag">LIVE</span>') + '<span class="tag">' + (LAB[t.res] || "") + '</span></span></td><td style="' + col(t.r) + '">' + R(t.r) +
+        '</td><td style="text-align:right;padding-right:6px;' + col(t.r) + '">' + gbp(t.r * per) + "</td></tr>";
+    }).join("") + "</table>";
+  }
+  function renderMechPage(page, liveHtml) {
+    state.mechCalc = state.mechCalc || { acc: 5000, risk: 1.5, from: "2026-01", bt: true };
+    var t = state.mechTab || "overview";
+    if (t === "results" && !(window.SDX_MECHBT && window.SDX_MECHBT.XAUUSD)) { page.innerHTML = '<div class="note">Loading…</div>'; loadBt("XAUUSD").then(function () { renderService(page); }); return; }
+    page.innerHTML = mechHeader() + mechTabs(t) + '<div style="display:flex;flex-direction:column;gap:26px">' + (t === "overview" ? mechOverview() : t === "results" ? mechResults() : liveHtml) + "</div>";
+    page.querySelectorAll("[data-mtab]").forEach(function (b) { b.onclick = function () { state.mechTab = b.getAttribute("data-mtab"); renderService(page); }; });
+    if (t === "results") {
+      var c = state.mechCalc, upd = function () { c.acc = page.querySelector("#mAcc").value; c.risk = page.querySelector("#mRisk").value; c.from = page.querySelector("#mFrom").value; c.bt = page.querySelector("#mBt").checked; drawMechResults(page); };
+      ["#mAcc", "#mRisk", "#mFrom", "#mBt"].forEach(function (id) { var el = page.querySelector(id); el.oninput = upd; el.onchange = upd; });
+      drawMechResults(page);
+    }
+  }
+
   function renderService(page) {
     // #/service = SDX Trade Ideas, #/service/mech = Mech Trade Ideas (gold Failed Break trades)
     var sub = location.hash.replace(/^#\/?/, "").split("/")[1];
+    if (sub === "mech" && !isMechAdmin()) sub = "";
     state.svcGroup = sub !== "mech" ? "ideas" : isOwner() ? (state.mechGroup || "mechpub") : "mechpub";
     var grp = state.svcGroup;
     if (grp !== "ideas") {
@@ -589,11 +708,10 @@
       if (grp !== "tracker" && grp !== "mechpub" && !(window.SDX_MECHBT && window.SDX_MECHBT[grp])) { page.innerHTML = '<div class="note">Loading…</div>'; loadBt(grp).then(function () { renderService(page); }); return; }
       if (grp === "tracker") { renderTrackerTab(page); return; }
       var F = grp === "mechpub" ? mechFeed("XAUUSD", 1) : mechFeed(grp);
-      page.innerHTML =
-        '<div style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">TRADE IDEAS</div><h1 class="title">' + (grp === "ideas" ? 'SDX trade <span class="metal-text">ideas.</span>' : 'Mech trade <span class="metal-text">ideas.</span>') + "</h1></div>" + svcTabs() +
+      renderMechPage(page, svcTabs() +
         '<section class="pinned' + (F.run ? " live" : "") + '"><div style="display:flex;align-items:center;gap:12px"><span class="eyebrow">PINNED</span><span style="font-size:14px;font-weight:600">' + (F.run || "No current running trades") + '</span></div><span class="muted" style="font-size:12px">' + (F.run ? "Running now" : "A running trade pins here first") + "</span></section>" +
         '<section class="card"><div class="feed-head"><div class="who"><div class="pic"><img src="' + LOGO + '" alt=""></div><div><div style="font-size:15px;font-weight:700" class="metal-text">' + esc(F.name) + '</div><div class="muted" style="font-size:11px">' + (grp === "mechpub" ? "Failed Break Model · XAUUSD" : "Mech Model · live from the scanner") + (F.hasBt ? ', earlier trades marked BACKTEST' : '') + '</div></div></div></div>' +
-        '<div class="feed"><div class="feed-inner">' + (F.items || '<div class="note" style="text-align:center;padding:40px">No trades yet.' + "</div>") + "</div></div></section>";
+        '<div class="feed"><div class="feed-inner">' + (F.items || '<div class="note" style="text-align:center;padding:40px">No trades yet.' + "</div>") + "</div></div></section>");
       bindSvc(page);
       page.querySelectorAll("[data-more]").forEach(function (b) { b.onclick = function () { state.mechShow[grp] = (state.mechShow[grp] || 50) + 100; var fi = page.querySelector(".feed"), h0 = fi ? fi.scrollHeight - fi.scrollTop : 0; renderService(page); var f2 = page.querySelector(".feed"); if (f2) f2.scrollTop = f2.scrollHeight - h0; state.keepScroll = 1; }; });
       var fi = page.querySelector(".feed"); if (fi && !state.keepScroll) fi.scrollTop = fi.scrollHeight; state.keepScroll = 0;
