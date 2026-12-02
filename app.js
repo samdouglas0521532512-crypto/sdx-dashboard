@@ -85,7 +85,7 @@
   };
   function svg(name) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICON[name] + "</svg>"; }
   var NAV = [
-    ["WORKSPACE", [["dashboard", "Dashboard", "dashboard"], ["prep", "Daily Prep", "prep"], ["progress", "My Progress", "progress"], ["service", "Trade Ideas", "service", 0, 0, [["", "SDX Trade Ideas", "service"], ["mech", "Mech Model Trade Ideas", "mech"]]], ["live", "Live Sessions", "live"], ["tracker", "Trade Tracker", "tracker"], ["breakdowns", "Trade Breakdowns", "breakdowns"], ["journal", "Journal", "journal"]]],
+    ["WORKSPACE", [["dashboard", "Dashboard", "dashboard"], ["prep", "Daily Prep", "prep"], ["progress", "My Progress", "progress"], ["service", "Trade Ideas", "service", 0, 0, [["", "SDX Trade Ideas", "service"], ["mech", "Mech Trade Ideas", "mech"]]], ["live", "Live Sessions", "live"], ["tracker", "Trade Tracker", "tracker"], ["breakdowns", "Trade Breakdowns", "breakdowns"], ["journal", "Journal", "journal"]]],
     ["LEARN", [["education", "Education", "education"], ["coach", "AI Coach", "coach"], ["review", "Trade Review", "review"], ["calls", "1-1 Booking", "calls"]]],
     ["TOOLKIT", [["calendar", "Calendar", "calendar"], ["scanners", "Scanners", "scanners"], ["lots", "Lot Sizing", "lots"], ["socials", "Socials", "socials"]]],
     ["PARTNERS", [["brokers", "Brokers", "brokers"], ["edu", "Educational Platform", "edu", 0, C.ELITE_PACK_URL]]],
@@ -449,7 +449,7 @@
     return new Promise(function (ok) { var sc = document.createElement("script"); sc.src = "mech-bt-" + pair + ".js?v=1"; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
   }
   function mechFeed(pair, pub) {
-    var cfg = MECH.filter(function (m) { return m[0] === pair; })[0], pip = cfg[2], dec = cfg[3], fname = pub ? "Mech Model Trade Ideas" : cfg[1];
+    var cfg = MECH.filter(function (m) { return m[0] === pair; })[0], pip = cfg[2], dec = cfg[3], fname = pub ? "Mech Trade Ideas" : cfg[1];
     var num = function (x) { return Number(x).toLocaleString("en-GB", { minimumFractionDigits: dec, maximumFractionDigits: dec }); };
     var pips = function (x) { return (Math.round(Math.abs(x) / pip * 100) / 100).toLocaleString("en-GB"); };
     var trades = [], run = null;
@@ -564,7 +564,7 @@
       return '<div style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font:700 16px var(--sg)">' + y + '</span><span style="font:600 14px var(--sg);color:' + trCol(Math.round(tot * 10) / 10) + '">' + trR(tot) + "</span>" + tag + "</div>" +
         '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px">' + boxes + "</div></div>";
     };
-    page.innerHTML = '<div style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">TRADE IDEAS</div><h1 class="title">' + (grp === "ideas" ? 'SDX trade <span class="metal-text">ideas.</span>' : 'Mech Model <span class="metal-text">trade ideas.</span>') + "</h1></div>" + svcTabs() +
+    page.innerHTML = '<div style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">TRADE IDEAS</div><h1 class="title">' + (grp === "ideas" ? 'SDX trade <span class="metal-text">ideas.</span>' : 'Mech trade <span class="metal-text">ideas.</span>') + "</h1></div>" + svcTabs() +
       '<section class="card pad" style="display:flex;flex-direction:column;gap:22px"><div class="eyebrow">TRACKER · MECH MODEL</div>' + trChips(TP, pair, "data-trb") +
       (years.length ? years.map(yearBlock).join("") : '<div class="note">No results yet.</div>') + "</section>";
     bindSvc(page);
@@ -580,7 +580,7 @@
   }
 
   function renderService(page) {
-    // #/service = SDX Trade Ideas, #/service/mech = Mech Model Trade Ideas (gold Failed Break trades)
+    // #/service = SDX Trade Ideas, #/service/mech = Mech Trade Ideas (gold Failed Break trades)
     var sub = location.hash.replace(/^#\/?/, "").split("/")[1];
     state.svcGroup = sub !== "mech" ? "ideas" : isOwner() ? (state.mechGroup || "mechpub") : "mechpub";
     var grp = state.svcGroup;
@@ -590,7 +590,7 @@
       if (grp === "tracker") { renderTrackerTab(page); return; }
       var F = grp === "mechpub" ? mechFeed("XAUUSD", 1) : mechFeed(grp);
       page.innerHTML =
-        '<div style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">TRADE IDEAS</div><h1 class="title">' + (grp === "ideas" ? 'SDX trade <span class="metal-text">ideas.</span>' : 'Mech Model <span class="metal-text">trade ideas.</span>') + "</h1></div>" + svcTabs() +
+        '<div style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">TRADE IDEAS</div><h1 class="title">' + (grp === "ideas" ? 'SDX trade <span class="metal-text">ideas.</span>' : 'Mech trade <span class="metal-text">ideas.</span>') + "</h1></div>" + svcTabs() +
         '<section class="pinned' + (F.run ? " live" : "") + '"><div style="display:flex;align-items:center;gap:12px"><span class="eyebrow">PINNED</span><span style="font-size:14px;font-weight:600">' + (F.run || "No current running trades") + '</span></div><span class="muted" style="font-size:12px">' + (F.run ? "Running now" : "A running trade pins here first") + "</span></section>" +
         '<section class="card"><div class="feed-head"><div class="who"><div class="pic"><img src="' + LOGO + '" alt=""></div><div><div style="font-size:15px;font-weight:700" class="metal-text">' + esc(F.name) + '</div><div class="muted" style="font-size:11px">' + (grp === "mechpub" ? "Failed Break Model · XAUUSD" : "Mech Model · live from the scanner") + (F.hasBt ? ', earlier trades marked BACKTEST' : '') + '</div></div></div></div>' +
         '<div class="feed"><div class="feed-inner">' + (F.items || '<div class="note" style="text-align:center;padding:40px">No trades yet.' + "</div>") + "</div></div></section>";
@@ -615,7 +615,7 @@
         '<span class="time">' + time + (m.edited_at ? " · edited" : "") + "</span></div>";
     });
     page.innerHTML =
-      '<div style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">TRADE IDEAS</div><h1 class="title">' + (grp === "ideas" ? 'SDX trade <span class="metal-text">ideas.</span>' : 'Mech Model <span class="metal-text">trade ideas.</span>') + "</h1></div>" + svcTabs() +
+      '<div style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">TRADE IDEAS</div><h1 class="title">' + (grp === "ideas" ? 'SDX trade <span class="metal-text">ideas.</span>' : 'Mech trade <span class="metal-text">ideas.</span>') + "</h1></div>" + svcTabs() +
       '<section class="pinned' + (run ? " live" : "") + '"><div style="display:flex;align-items:center;gap:12px"><span class="eyebrow">PINNED</span><span style="font-size:14px;font-weight:600">' + (run ? esc(plainFirstLine(run)) : "No current running trades") + '</span></div><span class="muted" style="font-size:12px">' + (run ? "Running now" : "A running trade pins here first") + "</span></section>" +
       '<section class="card"><div class="feed-head"><div class="who"><div class="pic"><img src="' + LOGO + '" alt=""></div><div><div style="font-size:15px;font-weight:700" class="metal-text">SDX Trade Ideas</div><div class="muted" style="font-size:11px">Live from Telegram</div></div></div><a href="#/tracker" class="muted" style="font-size:12px">Results</a></div>' +
       '<div class="feed"><div class="feed-inner">' + (items || '<div class="note" style="text-align:center;padding:40px">No messages yet.</div>') + "</div></div></section>";
