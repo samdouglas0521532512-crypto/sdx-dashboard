@@ -1,0 +1,111 @@
+/* Clean card look: soft glow background, glassy rounded cards, silver accents, outlined pills */
+:root {
+  --pop: "Poppins", Inter, sans-serif;
+  --silver: #d7dce3;
+  --silver-2: #9ea5af;
+  --edge: rgba(215, 220, 227, 0.14);
+  --edge-hi: rgba(215, 220, 227, 0.55);
+  --glass: linear-gradient(180deg, rgba(255,255,255,0.045) 0%, rgba(255,255,255,0.015) 100%);
+  --sg: "Poppins", Inter, sans-serif;
+  --silver-fill: linear-gradient(120deg, #f6f8fb 0%, #dde1e7 40%, #c3c9d1 75%, #d9dde3 100%);
+}
+:root[data-theme=light] {
+  --silver: #4a5059;
+  --silver-2: #6b717a;
+  --edge: rgba(20, 24, 30, 0.10);
+  --edge-hi: rgba(20, 24, 30, 0.45);
+  --glass: linear-gradient(180deg, #ffffff 0%, #f8f9fb 100%);
+}
+
+/* background with a soft silver glow at the top */
+:root:not([data-theme=light]) body {
+  background:
+    radial-gradient(1100px 520px at 72% -120px, rgba(190, 198, 210, 0.10), transparent 70%),
+    radial-gradient(800px 600px at -10% 110%, rgba(150, 160, 175, 0.06), transparent 70%),
+    #07080a;
+  background-attachment: fixed;
+}
+
+/* ---------- sidebar ---------- */
+html .side { background: rgba(8, 9, 11, 0.72); backdrop-filter: blur(10px); border-right: 1px solid var(--edge); padding: 26px 16px; gap: 22px; }
+:root[data-theme=light] .side { background: #fff; }
+html .side .label { font: 700 10px var(--pop); letter-spacing: 0.16em; color: var(--silver-2); }
+html .nav { font: 600 12.5px var(--pop); color: var(--t-c2c6cc); padding: 10px 12px; border-radius: 999px; transition: background .15s, color .15s; }
+html .nav:hover { background: rgba(var(--r-255-255-255), 0.04); color: var(--t-ffffff); }
+html .nav.active, html .nav.sub.active {
+  background: rgba(var(--r-255-255-255), 0.05);
+  color: var(--t-ffffff);
+  box-shadow: inset 0 0 0 1px var(--edge-hi), 0 0 18px rgba(215, 220, 227, 0.12);
+  font-weight: 600;
+}
+html .nav.active svg { color: var(--silver); }
+html .nav-parent.here { color: var(--t-ffffff); }
+html .nav-subs { border-left-color: var(--edge); }
+
+/* ---------- top bar ---------- */
+html .topbar { border-bottom: 1px solid var(--edge); font: 600 13px var(--pop); }
+html .main { gap: 24px; padding: 24px 40px 60px; }
+
+/* ---------- labels and headings ---------- */
+html .eyebrow { font: 700 10.5px var(--pop); letter-spacing: 0.14em; color: var(--silver); }
+html .title { font-family: var(--pop); font-weight: 700; letter-spacing: -0.025em; }
+
+/* ---------- cards ---------- */
+html .card {
+  background: var(--glass);
+  box-shadow: inset 0 0 0 1px var(--edge), 0 10px 30px rgba(0, 0, 0, 0.25);
+  border-radius: 18px;
+}
+:root[data-theme=light] .card { box-shadow: inset 0 0 0 1px var(--edge), 0 6px 18px rgba(20, 24, 30, 0.05); }
+html .card::before { opacity: 0.35; }
+html .hw-link { transition: transform .15s, box-shadow .15s; }
+html .hw-link:hover { box-shadow: inset 0 0 0 1px var(--edge-hi), 0 0 22px rgba(215, 220, 227, 0.10); }
+
+/* ---------- pills / tabs ---------- */
+html .tabs { background: transparent; box-shadow: none; gap: 8px; padding: 0; flex-wrap: wrap; }
+html .tab {
+  border-radius: 999px; min-height: 34px; padding: 0 16px;
+  font: 600 12px var(--pop); color: var(--t-c2c6cc);
+  background: rgba(var(--r-255-255-255), 0.03);
+  box-shadow: inset 0 0 0 1px var(--edge);
+}
+html .tab.on { background: var(--metal); color: #0a0a0a; box-shadow: 0 0 16px rgba(215, 220, 227, 0.22); }
+html .tag { border-radius: 999px; font-family: var(--pop); }
+html .btn { font-family: var(--pop); }
+html .btn-ghost { box-shadow: inset 0 0 0 1px var(--edge-hi); }
+
+/* ---------- welcome header ---------- */
+.welcome { display: flex; flex-direction: column; gap: 6px; padding: 6px 0 2px; }
+.welcome h1 { margin: 0; font: 800 46px/1.05 var(--pop); letter-spacing: -0.03em; color: var(--t-ffffff); }
+.welcome .sub { font: 500 14px var(--pop); color: var(--muted); }
+.welcome .sub span { margin: 0 4px; }
+.welcome .sub b { color: var(--silver); font-weight: 600; }
+
+/* ---------- silver banner ---------- */
+.banner {
+  position: relative; overflow: hidden; border-radius: 20px; padding: 26px 30px;
+  display: flex; flex-direction: column; gap: 10px; align-items: flex-start;
+  background: var(--silver-fill); color: #0a0a0a;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.5) inset, 0 18px 50px rgba(200, 206, 214, 0.12);
+}
+.banner::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(180deg, rgba(255,255,255,0.25), transparent 45%); }
+.banner > * { position: relative; z-index: 1; }
+.banner .b-top { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.banner .eyebrow { color: #2a2d33; }
+.banner .b-pill { font: 700 10px var(--pop); letter-spacing: 0.1em; padding: 5px 11px; border-radius: 999px; background: #0b0c0e; color: #e9edf2; }
+.banner h2 { margin: 0; font: 800 34px/1.05 var(--pop); letter-spacing: -0.025em; }
+.banner p { margin: 0; max-width: 640px; font: 500 14px/1.55 var(--pop); color: #26292e; }
+.banner .b-btn { margin-top: 6px; display: inline-flex; align-items: center; gap: 10px; height: 42px; padding: 0 20px; border-radius: 999px; background: #0b0c0e; color: #f4f4f5; font: 600 13px var(--pop); }
+.banner .b-btn:hover { color: #fff; background: #000; }
+.banner .b-btn span { font-size: 18px; line-height: 1; }
+
+/* hero used on inner pages: same clean silver banner */
+html .hero { border-radius: 20px; }
+html .hero h1 { font-family: var(--pop); font-weight: 800; }
+
+@media (max-width: 700px) {
+  .welcome h1 { font-size: 34px; }
+  .banner { padding: 22px; }
+  .banner h2 { font-size: 26px; }
+  html .main { padding: 18px 16px 48px; }
+}

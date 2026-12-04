@@ -371,7 +371,7 @@
     var run = runningTrade();
     var lv = liveNow();
     page.innerHTML = (lv ? liveBanner(lv) : "") +
-      '<section class="hero"><img class="mark" src="' + LOGO + '" alt="" aria-hidden="true"><div class="eyebrow">SD TRADING EDUCATION</div><h1>Members dashboard.</h1></section>' + verifyCard() +
+      welcomeHead() + liveCta() + verifyCard() +
       '<div id="homeW"></div>' +
       '<section class="card pad" style="display:flex;flex-direction:column;gap:18px"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px"><div class="eyebrow">TRADE SERVICE RESULTS</div><div class="tabs">' + tabs + '</div></div>' +
       '<div class="tiles">' +
@@ -395,6 +395,17 @@
   function liveBanner(m) {
     var t = new Date(m.sent_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" });
     return '<section class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;box-shadow:inset 0 0 0 1px var(--t-c9ccd1),0 0 30px rgba(var(--r-255-255-255),0.06)"><div style="display:flex;align-items:center;gap:14px"><span style="width:12px;height:12px;border-radius:50%;background:var(--t-ff5c5c);box-shadow:0 0 0 6px rgba(var(--r-255-92-92),0.15),0 0 14px var(--t-ff5c5c)"></span><div><div style="font-family:var(--sg);font-size:20px;font-weight:700">Sam is live trading now</div><div class="note" style="font-size:12px">Started ' + t + ' · Live trading session</div></div></div><a class="btn btn-metal" href="' + esc(zoomLink(m)) + '" target="_blank" rel="noopener">Join the session</a></section>';
+  }
+  function welcomeHead() {
+    var nm = (state.member.name || "").split(/\s+/)[0];
+    var day = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/London" });
+    return '<header class="welcome"><div class="eyebrow">SDX MEMBERS COMMUNITY</div><h1>Welcome back' + (nm ? ", " + esc(nm) : "") + '.</h1><div class="sub">' + esc(day) + ' <span>&middot;</span> <b>SD Trading Education</b></div></header>';
+  }
+  function liveCta() {
+    var p = {}; new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+    var t = (parseInt(p.hour, 10) % 24) * 60 + parseInt(p.minute, 10), on = t >= 480 && t < 630, br = t >= 1140 && t < 1200;
+    var tag = on ? "LIVE NOW" : br ? "BREAKDOWN LIVE" : t < 480 ? "LIVE AT 08:00" : t < 1140 ? "BREAKDOWN AT 19:00" : "LIVE TOMORROW 08:00";
+    return '<section class="banner"><div class="b-top"><span class="eyebrow">LIVE SESSIONS &middot; EVERY DAY</span><span class="b-pill">' + tag + '</span></div><h2>Trade live with Sam</h2><p>Live trading 08:00 to 10:30, then the daily breakdown at 19:00. Watch every entry and ask your questions as it happens.</p><a class="b-btn" href="#/live">See the schedule <span>&rsaquo;</span></a></section>';
   }
   function verifyCard() {
     var ok = state.member && state.member.active;
