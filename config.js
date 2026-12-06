@@ -17,6 +17,8 @@ window.SDX_CONFIG = {
   SDX_TELEGRAM_URL: "",
   // Link for the Join Telegram channel button on Mech Trade Ideas (leave empty to hide the button)
   MECH_TELEGRAM_URL: "",
+  // Link for the Join Telegram channel button on XAUUSD Vault (leave empty to hide the button)
+  VAULT_TELEGRAM_URL: "",
   // Only these logins see the Mech Model groups on the Trade Service page
   OWNER_EMAILS: ["samdouglas@sdtradingeducation.com"]
 };

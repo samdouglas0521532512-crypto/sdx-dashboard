@@ -81,11 +81,12 @@
     review: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><polyline points="8 10 11 13 16 8"/>',
     calls: '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>',
     mech: '<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>',
+    vault: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="12" cy="12" r="3.5"/><line x1="12" y1="8.5" x2="12" y2="6.5"/><line x1="7" y1="20" x2="7" y2="22"/><line x1="17" y1="20" x2="17" y2="22"/>',
     edu: '<path d="M22 10L12 5 2 10l10 5 10-5z"/><path d="M6 12v5c3 2 9 2 12 0v-5"/>'
   };
   function svg(name) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICON[name] + "</svg>"; }
   var NAV = [
-    ["WORKSPACE", [["dashboard", "Dashboard", "dashboard"], ["prep", "Daily Prep", "prep"], ["progress", "My Progress", "progress"], ["service", "Trade Ideas", "service", 0, 0, [["", "SDX Trade Ideas", "service"], ["mech", "Mech Trade Ideas", "mech"]]], ["live", "Live Sessions", "live"], ["tracker", "Trade Tracker", "tracker"], ["breakdowns", "Trade Breakdowns", "breakdowns"], ["journal", "Journal", "journal"]]],
+    ["WORKSPACE", [["dashboard", "Dashboard", "dashboard"], ["prep", "Daily Prep", "prep"], ["progress", "My Progress", "progress"], ["service", "Trade Ideas", "service", 0, 0, [["", "SDX Trade Ideas", "service"], ["mech", "Mech Trade Ideas", "mech"], ["vault", "XAUUSD Vault", "vault"]]], ["live", "Live Sessions", "live"], ["tracker", "Trade Tracker", "tracker"], ["breakdowns", "Trade Breakdowns", "breakdowns"], ["journal", "Journal", "journal"]]],
     ["LEARN", [["education", "Education", "education"], ["coach", "AI Coach", "coach"], ["review", "Trade Review", "review"], ["calls", "1-1 Booking", "calls"]]],
     ["TOOLKIT", [["calendar", "Calendar", "calendar"], ["scanners", "Scanners", "scanners"], ["lots", "Lot Sizing", "lots"], ["socials", "Socials", "socials"]]],
     ["PARTNERS", [["brokers", "Brokers", "brokers"], ["edu", "Educational Platform", "edu", 0, C.ELITE_PACK_URL]]],
@@ -270,7 +271,7 @@
     if ((free && ELITE_ONLY.indexOf(cur) > -1) || ((cur === "admin" || cur === "callreqs" || cur === "scanners" || cur === "scandata" || cur === "manualbt" || cur === "fbjournal" || cur === "notion") && !admin)) { location.hash = "#/dashboard"; return; }
     var nav = NAV.filter(function (g) { return g[0] !== "ADMIN" || admin; }).map(function (g) {
       return '<div class="group"><div class="label">' + g[0] + "</div>" + g[1].filter(function (n) { return !(free && ELITE_ONLY.indexOf(n[0]) > -1) && !(!admin && ADMIN_ONLY_NAV.indexOf(n[0]) > -1); }).map(function (n) {
-        var kids = n[5] ? n[5].filter(function (c) { return c[0] !== "mech" || isMechAdmin(); }) : null;
+        var kids = n[5] ? n[5].filter(function (c) { return (c[0] !== "mech" && c[0] !== "vault") || isMechAdmin(); }) : null;
         if (kids && kids.length < 2) { n = n.slice(0, 5); }
         if (n[5]) {
           var open = state.navOpen && state.navOpen[n[0]] !== undefined ? state.navOpen[n[0]] : true, curSub = location.hash.replace(/^#\/?/, "").split("/")[1] || "";
@@ -329,17 +330,22 @@
   // ---------- trade feed data ----------
   async function loadMessages() {
     var r = await sb.from("messages").select("*").order("sent_at", { ascending: true }).limit(1000);
-    state.messages = r.data || [];
+    var all = r.data || [];
+    state.messages = all.filter(function (m) { return !m.feed; });
+    state.vault = all.filter(function (m) { return m.feed === "vault"; });
   }
   function subscribe() {
     if (state.channel) return;
     state.channel = sb.channel("feed").on("postgres_changes", { event: "*", schema: "public", table: "messages" }, function (p) {
       if (p.eventType === "DELETE") {
         state.messages = state.messages.filter(function (m) { return m.id !== p.old.id; });
+        state.vault = (state.vault || []).filter(function (m) { return m.id !== p.old.id; });
       } else {
-        var i = state.messages.findIndex(function (m) { return m.id === p.new.id; });
-        if (i >= 0) state.messages[i] = p.new; else state.messages.push(p.new);
-        state.messages.sort(function (a, b) { return a.sent_at < b.sent_at ? -1 : 1; });
+        var key = p.new.feed === "vault" ? "vault" : "messages";
+        state[key] = state[key] || [];
+        var i = state[key].findIndex(function (m) { return m.id === p.new.id; });
+        if (i >= 0) state[key][i] = p.new; else state[key].push(p.new);
+        state[key].sort(function (a, b) { return a.sent_at < b.sent_at ? -1 : 1; });
       }
       var cur = route();
       if (cur === "service" || cur === "dashboard" || cur === "live") renderShell();
@@ -610,6 +616,19 @@
         ["How the model works", ["Every trade is the same setup: a 1H failed break that sweeps and closes back inside.", "Price then taps into an M1 to M15 breaker or flipped order block and the trade goes off.", "No trend filter, it is fully mechanical.", "You are either following the plan, or you are not in the trade."]]
       ]
     },
+    vault: {
+      name: "XAUUSD Vault", full: "XAUUSD <span class=\"metal-text\">Vault</span>", icon: "vault", tg: "VAULT_TELEGRAM_URL", risk: 1, hasBt: false,
+      desc: "XAUUSD Vault is gold trades built for one thing: making profit. This is where we flip accounts and pass funded challenges. Every trade comes with the entry, SL and TP, plus updates as it plays out.",
+      videos: ["XAUUSD Vault as a Beginner (Must Watch)", "XAUUSD Vault Advanced Training (Must Watch)"],
+      rules: [
+        ["What the Vault is for", ["Gold trades focused on growing accounts.", "Built for flipping accounts and passing funded challenges.", "Every trade has a plan: entry, SL and TP."]],
+        ["Funded and challenge accounts", ["Know your daily drawdown and max drawdown before you take a trade.", "Set your risk so a few losses in a row cannot breach your rules.", "Passing is about staying in the game, not one big trade."]],
+        ["Position sizing", ["Use the risk that is sent with each trade.", "Work your lot size out from the SL pips using the lot size calculator.", "Never size up because a trade looks good or you feel confident."]],
+        ["Entry rules", ["Trades marked NOW are taken at market straight away.", "Limit orders go in at the exact price that is sent.", "If you miss it and price has already moved away, leave it, do not chase."]],
+        ["Stop loss and risk free", ["Every trade has a stop loss on from the start.", "When I say go risk free, move your SL to entry straight away.", "Never widen a stop loss."]],
+        ["Behaviour rules", ["No revenge trading, overtrading, emotional sizing or random entries.", "You are either following the plan, or you are not in the trade."]]
+      ]
+    },
     sdx: {
       name: "SDX", icon: "service", tg: "SDX_TELEGRAM_URL", risk: 1, hasBt: false,
       desc: "SDX Trade Ideas are the trades I take myself, sent straight from my own analysis on gold, the majors and indices. Every idea comes with the entry, SL, TP and risk, plus updates as the trade plays out.",
@@ -632,7 +651,7 @@
       '<div class="note" style="font-size:12px;padding:10px 14px;border-radius:10px;box-shadow:inset 0 0 0 1px var(--t-2a2b2f)">These trade ideas are for education only. Past results do not guarantee future results. Trading carries high risk.</div>' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap"><div style="display:flex;align-items:center;gap:16px">' +
       '<div style="width:56px;height:56px;border-radius:14px;background:var(--t-050506);box-shadow:inset 0 0 0 1px var(--t-3a3d42);display:flex;align-items:center;justify-content:center;color:var(--t-d7dade)"><span style="width:26px;height:26px;display:flex">' + svg(cfg.icon) + '</span></div>' +
-      '<div><div class="eyebrow">TRADE IDEAS</div><h1 class="title" style="font-size:34px">' + cfg.name + ' <span class="metal-text">Trade Ideas</span></h1></div></div>' + join + "</div>" +
+      '<div><div class="eyebrow">TRADE IDEAS</div><h1 class="title" style="font-size:34px">' + (cfg.full || cfg.name + ' <span class="metal-text">Trade Ideas</span>') + '</h1></div></div>' + join + "</div>" +
       '<div style="font-size:15px;line-height:1.6;color:var(--t-d7dade)">' + esc(cfg.desc) + "</div></section>";
   }
   function ideasTabs(t) {
@@ -651,7 +670,7 @@
         r[1].map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ul></div>";
     }).join("");
     return '<div class="eyebrow">TRAINING VIDEOS</div>' + vids +
-      '<section class="card pad" style="display:flex;flex-direction:column;gap:22px"><h2 class="title" style="font-size:34px">How we trade <span class="metal-text">' + cfg.name + " Trade Ideas</span></h2>" + rules + "</section>";
+      '<section class="card pad" style="display:flex;flex-direction:column;gap:22px"><h2 class="title" style="font-size:34px">How we trade <span class="metal-text">' + cfg.name + (cfg.full ? "" : " Trade Ideas") + "</span></h2>" + rules + "</section>";
   }
   // closed trades from 1 Jan 2026 as { t, label, res, r, bt }
   function ideasTrades(key) {
@@ -665,6 +684,7 @@
       });
       return out;
     }
+    if (key === "vault") return out;
     var liveFrom = Infinity;
     (state.mech || []).forEach(function (g) {
       if (mechPair(g.symbol) !== "XAUUSD" || ["tp", "sl", "be"].indexOf(g.status) < 0) return;
@@ -749,7 +769,8 @@
   function renderService(page) {
     // #/service = SDX Trade Ideas, #/service/mech = Mech Trade Ideas (gold Failed Break trades)
     var sub = location.hash.replace(/^#\/?/, "").split("/")[1];
-    if (sub === "mech" && !isMechAdmin()) sub = "";
+    if ((sub === "mech" || sub === "vault") && !isMechAdmin()) sub = "";
+    if (sub === "vault") { state.svcGroup = "ideas"; renderVault(page); return; }
     state.svcGroup = sub !== "mech" ? "ideas" : isOwner() ? (state.mechGroup || "mechpub") : "mechpub";
     var grp = state.svcGroup;
     if (grp !== "ideas") {
@@ -789,6 +810,25 @@
     page.innerHTML =
       '<div style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">TRADE IDEAS</div><h1 class="title">' + (grp === "ideas" ? 'SDX trade <span class="metal-text">ideas.</span>' : 'Mech trade <span class="metal-text">ideas.</span>') + "</h1></div>" + svcTabs() + liveHtml;
     bindSvc(page);
+  }
+
+  // #/service/vault = XAUUSD Vault: posts from the XAUUSD Vault topic in the Trade Service group
+  function renderVault(page) {
+    var lastDay = "", items = "";
+    (state.vault || []).forEach(function (m) {
+      var dt = new Date(m.sent_at);
+      var day = dt.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Europe/London" }).toUpperCase();
+      if (day !== lastDay) { items += '<div class="day">' + esc(day) + "</div>"; lastDay = day; }
+      var time = dt.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" });
+      items += '<div class="bubble k-' + esc(m.kind || "note") + '"><div class="head"><span class="from metal-text">XAUUSD Vault</span></div>' +
+        (m.photo_url ? '<img class="chart" loading="lazy" src="' + esc(img(m.photo_url)) + '" alt="Chart">' : "") +
+        (m.html ? '<div class="body">' + safeHtml(m.html) + "</div>" : "") +
+        '<span class="time">' + time + (m.edited_at ? " · edited" : "") + "</span></div>";
+    });
+    var liveHtml = '<section class="card"><div class="feed-head"><div class="who"><div class="pic"><img src="' + LOGO + '" alt=""></div><div><div style="font-size:15px;font-weight:700" class="metal-text">XAUUSD Vault</div><div class="muted" style="font-size:11px">Live from Telegram</div></div></div></div>' +
+      '<div class="feed"><div class="feed-inner">' + (items || '<div class="note" style="text-align:center;padding:40px">No trades yet.</div>') + "</div></div></section>";
+    renderIdeasPage(page, "vault", liveHtml);
+    var fi = page.querySelector(".feed"); if (fi) fi.scrollTop = fi.scrollHeight;
   }
 
   function renderTracker(page) {
