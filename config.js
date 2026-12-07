@@ -13,12 +13,12 @@ window.SDX_CONFIG = {
     { key: "sam", name: "Sam", image: "call-sam.jpg", blurb: "Go through your trading, your entries and your plan with me, one to one." },
     { key: "harley", name: "Harley", image: "call-harley.jpg", blurb: "Go through your trading and your questions with Harley, one to one." }
   ],
-  // Link for the Join Telegram channel button on SDX Trade Ideas (leave empty to hide the button)
-  SDX_TELEGRAM_URL: "",
-  // Link for the Join Telegram channel button on Mech Trade Ideas (leave empty to hide the button)
-  MECH_TELEGRAM_URL: "",
-  // Link for the Join Telegram channel button on XAUUSD Vault (leave empty to hide the button)
-  VAULT_TELEGRAM_URL: "",
+  // Link for the Open Telegram chat button on SDX Trade Ideas (leave empty to hide the button)
+  SDX_TELEGRAM_URL: "https://t.me/c/3904361216/5",
+  // Link for the Open Telegram chat button on Mech Model (leave empty to hide the button)
+  MECH_TELEGRAM_URL: "https://t.me/c/3904361216/4",
+  // Link for the Open Telegram chat button on XAUUSD Vault (leave empty to hide the button)
+  VAULT_TELEGRAM_URL: "https://t.me/c/3904361216/316",
   // Only these logins see the Mech Model groups on the Trade Service page
   OWNER_EMAILS: ["samdouglas@sdtradingeducation.com"]
 };

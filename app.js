@@ -602,7 +602,7 @@
   function isMechAdmin() { return state.realPlan === "Admin"; }
   var IDEAS = {
     mech: {
-      name: "Mech Model", full: "Mech <span class=\"metal-text\">Model</span>", icon: "mech", tg: "MECH_TELEGRAM_URL", risk: 1.5, hasBt: true,
+      name: "Mech Model", full: "Mech <span class=\"metal-text\">Model</span>", icon: "mech", tg: "MECH_TELEGRAM_URL", risk: 1.5, hasBt: false,
       desc: "The Mech Model sends the Failed Break Model on gold, fully mechanical. Every trade comes from a 1H failed break into a breaker or flipped order block, with the entry, SL, TP and risk free point sent the second it triggers.",
       videos: ["Mech Model as a Beginner (Must Watch)", "Mech Model Advanced Training (Must Watch)"],
       rules: [
@@ -646,7 +646,7 @@
     }
   };
   function ideasHeader(cfg) {
-    var url = C[cfg.tg], join = url ? '<a class="btn btn-metal" href="' + esc(url) + '" target="_blank" rel="noopener">Join Telegram channel</a>' : "";
+    var url = C[cfg.tg], join = url ? '<a class="btn btn-metal" href="' + esc(url) + '" target="_blank" rel="noopener">Open Telegram chat</a>' : "";
     return '<section class="card pad" style="display:flex;flex-direction:column;gap:16px">' +
       '<div class="note" style="font-size:12px;padding:10px 14px;border-radius:10px;box-shadow:inset 0 0 0 1px var(--t-2a2b2f)">These trade ideas are for education only. Past results do not guarantee future results. Trading carries high risk.</div>' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap"><div style="display:flex;align-items:center;gap:16px">' +
@@ -675,7 +675,24 @@
   // closed trades from 1 Jan 2026 as { t, label, res, r, bt }
   // XAUUSD Vault trades from the Trade Tracker sheet: [date, tp/sl/be, R]
   var VAULT_TRADES = [["2026-12-01", "sl", -1], ["2026-12-01", "sl", -1], ["2026-12-03", "tp", 3.7], ["2026-12-07", "tp", 4], ["2026-12-07", "tp", 3]];
+  // Results for every Trade Ideas page come from the Trade Tracker Google Sheet (via the feed server)
+  function loadSheet(key) {
+    state.sheet = state.sheet || {};
+    return fetch(C.AUTH_URL + "/sheet/results?page=" + key).then(function (r) { return r.json(); })
+      .then(function (d) { state.sheet[key] = (d && d.trades) || []; })
+      .catch(function () { state.sheet[key] = state.sheet[key] || []; });
+  }
+  function sheetTrades(key) {
+    var MN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"], out = [];
+    ((state.sheet || {})[key] || []).forEach(function (x, i) {
+      var p = String(x[0]).trim().split(/\s+/), mi = MN.indexOf(p[0]), y = +p[1];
+      if (mi < 0 || !y) { var d = new Date(x[0]); if (isNaN(d)) return; mi = d.getMonth(); y = d.getFullYear(); }
+      out.push({ t: Date.UTC(y, mi, 1) + i, noDay: 1, label: x[1] || "", res: x[2], r: +x[5] || 0, bt: 0 });
+    });
+    return out;
+  }
   function ideasTrades(key) {
+    if (state.sheet && state.sheet[key] && state.sheet[key].length) return sheetTrades(key);
     var start = new Date("2026-01-01T00:00:00Z").getTime(), out = [];
     if (key === "sdx") {
       var MN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
@@ -712,7 +729,7 @@
     var inp = 'style="width:100%;padding:11px 12px;border-radius:10px;border:0;background:var(--t-0a0a0b);box-shadow:inset 0 0 0 1px var(--t-2a2b2f);color:var(--t-e6e8eb);font:500 15px Inter,sans-serif"';
     var lab = 'style="flex:1 1 160px;display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--t-9aa0a8)"';
     return '<section class="card pad" style="display:flex;flex-direction:column;gap:16px"><div style="display:flex;flex-direction:column;gap:6px"><div class="eyebrow">RESULTS</div><h2 class="title" style="font-size:34px">2026 results <span class="metal-text">so far</span></h2>' +
-      '<div class="note" style="font-size:13px">Every ' + cfg.name + ' trade from 1 January 2026 to today. Put in your account size and risk to see what you would have made.</div></div>' +
+      '<div class="note" style="font-size:13px">Every ' + cfg.name + ' trade from the SDX trade tracker, updated daily. Put in your account size and risk to see what you would have made.</div></div>' +
       '<div style="display:flex;gap:14px;flex-wrap:wrap">' +
       '<label ' + lab + '>Account size (£)<input id="mAcc" type="number" min="0" value="' + c.acc + '" ' + inp + "></label>" +
       '<label ' + lab + '>Risk per trade (%)<input id="mRisk" type="number" min="0" step="0.1" value="' + c.risk + '" ' + inp + "></label>" +
@@ -763,7 +780,7 @@
     state.calc[key] = state.calc[key] || { acc: 5000, risk: cfg.risk, from: "2026-01", bt: true };
     state.ideasTab = state.ideasTab || {};
     var t = state.ideasTab[key] || "overview";
-    if (key === "mech" && t === "results" && !(window.SDX_MECHBT && window.SDX_MECHBT.XAUUSD)) { page.innerHTML = '<div class="note">Loading…</div>'; loadBt("XAUUSD").then(function () { renderService(page); }); return; }
+    if (t === "results" && !(state.sheet && state.sheet[key])) { page.innerHTML = '<div class="note">Loading…</div>'; loadSheet(key).then(function () { renderService(page); }); return; }
     page.innerHTML = ideasHeader(cfg) + ideasTabs(t) + '<div style="display:flex;flex-direction:column;gap:26px">' + (t === "overview" ? ideasOverview(cfg) : t === "results" ? ideasResults(key) : liveHtml) + "</div>";
     page.querySelectorAll("[data-mtab]").forEach(function (b) { b.onclick = function () { state.ideasTab[key] = b.getAttribute("data-mtab"); renderService(page); }; });
     if (t === "results") {
