@@ -762,7 +762,8 @@
     months.filter(function (k) { return k >= c.from; }).forEach(function (k) {
       var m = sum(tt.filter(function (t) { return mk(t.t) === k; })), made = m.r * per, pct = bal ? made / bal * 100 : 0;
       bal += made;
-      rows += '<tr style="border-top:1px solid var(--t-1c1c1e)"><td style="padding:10px 6px;font-weight:600">' + mname(k) + "</td><td>" + (m.w + m.l + m.b) + "</td><td>" + m.w + "</td><td>" + m.l + "</td><td>" + m.b + "</td><td>" + m.wr + '</td><td style="' + col(m.r) + '">' + R(m.r) +
+      var tint = m.r > 0 ? "background:rgba(127,217,154,.10);box-shadow:inset 3px 0 0 var(--t-7fd99a)" : m.r < 0 ? "background:rgba(255,138,138,.10);box-shadow:inset 3px 0 0 var(--t-ff8a8a)" : "";
+      rows += '<tr style="border-top:1px solid var(--t-1c1c1e);' + tint + '"><td style="padding:10px 10px;font-weight:600;' + col(m.r) + '">' + mname(k) + "</td><td>" + (m.w + m.l + m.b) + "</td><td>" + m.w + "</td><td>" + m.l + "</td><td>" + m.b + "</td><td>" + m.wr + '</td><td style="' + col(m.r) + '">' + R(m.r) +
         '</td><td style="text-align:right;padding-right:6px;font-weight:600;' + col(m.r) + '">' + gbp(made) + '</td><td style="text-align:right;padding-right:6px;' + col(pct) + '">' + (pct > 0 ? "+" : "") + (Math.round(pct * 10) / 10) + '%</td><td style="text-align:right;padding-right:6px;font-weight:600">' + gbp(bal) + "</td></tr>";
     });
     page.querySelector("#mMonths").innerHTML = '<div class="note" style="font-size:12px;margin-bottom:8px">Starting with ' + gbp(+c.acc || 0) + " and risking " + (+c.risk || 0) + "% of that on every trade.</div>" + rows + "</table>";
