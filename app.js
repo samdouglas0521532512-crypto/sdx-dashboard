@@ -86,7 +86,7 @@
   };
   function svg(name) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICON[name] + "</svg>"; }
   var NAV = [
-    ["WORKSPACE", [["dashboard", "Dashboard", "dashboard"], ["prep", "Daily Prep", "prep"], ["progress", "My Progress", "progress"], ["service", "Trade Ideas", "service", 0, 0, [["", "SDX Trade Ideas", "service"], ["mech", "Mech Trade Ideas", "mech"], ["vault", "XAUUSD Vault", "vault"]]], ["live", "Live Sessions", "live"], ["tracker", "Trade Tracker", "tracker"], ["breakdowns", "Trade Breakdowns", "breakdowns"], ["journal", "Journal", "journal"]]],
+    ["WORKSPACE", [["dashboard", "Dashboard", "dashboard"], ["prep", "Daily Prep", "prep"], ["progress", "My Progress", "progress"], ["service", "Trade Ideas", "service", 0, 0, [["vault", "XAUUSD Vault", "vault"], ["mech", "Mech Model", "mech"], ["", "SDX Trade Ideas", "service"]]], ["live", "Live Sessions", "live"], ["tracker", "Trade Tracker", "tracker"], ["breakdowns", "Trade Breakdowns", "breakdowns"], ["journal", "Journal", "journal"]]],
     ["LEARN", [["education", "Education", "education"], ["coach", "AI Coach", "coach"], ["review", "Trade Review", "review"], ["calls", "1-1 Booking", "calls"]]],
     ["TOOLKIT", [["calendar", "Calendar", "calendar"], ["scanners", "Scanners", "scanners"], ["lots", "Lot Sizing", "lots"], ["socials", "Socials", "socials"]]],
     ["PARTNERS", [["brokers", "Brokers", "brokers"], ["edu", "Educational Platform", "edu", 0, C.ELITE_PACK_URL]]],
@@ -271,7 +271,7 @@
     if ((free && ELITE_ONLY.indexOf(cur) > -1) || ((cur === "admin" || cur === "callreqs" || cur === "scanners" || cur === "scandata" || cur === "manualbt" || cur === "fbjournal" || cur === "notion") && !admin)) { location.hash = "#/dashboard"; return; }
     var nav = NAV.filter(function (g) { return g[0] !== "ADMIN" || admin; }).map(function (g) {
       return '<div class="group"><div class="label">' + g[0] + "</div>" + g[1].filter(function (n) { return !(free && ELITE_ONLY.indexOf(n[0]) > -1) && !(!admin && ADMIN_ONLY_NAV.indexOf(n[0]) > -1); }).map(function (n) {
-        var kids = n[5] ? n[5].filter(function (c) { return (c[0] !== "mech" && c[0] !== "vault") || isMechAdmin(); }) : null;
+        var kids = n[5] || null;
         if (kids && kids.length < 2) { n = n.slice(0, 5); }
         if (n[5]) {
           var open = state.navOpen && state.navOpen[n[0]] !== undefined ? state.navOpen[n[0]] : true, curSub = location.hash.replace(/^#\/?/, "").split("/")[1] || "";
@@ -468,7 +468,7 @@
     return new Promise(function (ok) { var sc = document.createElement("script"); sc.src = "mech-bt-" + pair + ".js?v=1"; sc.onload = ok; sc.onerror = ok; document.head.appendChild(sc); });
   }
   function mechFeed(pair, pub) {
-    var cfg = MECH.filter(function (m) { return m[0] === pair; })[0], pip = cfg[2], dec = cfg[3], fname = pub ? "Mech Trade Ideas" : cfg[1];
+    var cfg = MECH.filter(function (m) { return m[0] === pair; })[0], pip = cfg[2], dec = cfg[3], fname = pub ? "Mech Model" : cfg[1];
     var num = function (x) { return Number(x).toLocaleString("en-GB", { minimumFractionDigits: dec, maximumFractionDigits: dec }); };
     var pips = function (x) { return (Math.round(Math.abs(x) / pip * 100) / 100).toLocaleString("en-GB"); };
     var trades = [], run = null;
@@ -583,7 +583,7 @@
       return '<div style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font:700 16px var(--sg)">' + y + '</span><span style="font:600 14px var(--sg);color:' + trCol(Math.round(tot * 10) / 10) + '">' + trR(tot) + "</span>" + tag + "</div>" +
         '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,1fr));gap:10px">' + boxes + "</div></div>";
     };
-    page.innerHTML = '<div style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">TRADE IDEAS</div><h1 class="title">' + (grp === "ideas" ? 'SDX trade <span class="metal-text">ideas.</span>' : 'Mech trade <span class="metal-text">ideas.</span>') + "</h1></div>" + svcTabs() +
+    page.innerHTML = '<div style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">TRADE IDEAS</div><h1 class="title">' + (grp === "ideas" ? 'SDX trade <span class="metal-text">ideas.</span>' : 'Mech <span class="metal-text">Model.</span>') + "</h1></div>" + svcTabs() +
       '<section class="card pad" style="display:flex;flex-direction:column;gap:22px"><div class="eyebrow">TRACKER · MECH MODEL</div>' + trChips(TP, pair, "data-trb") +
       (years.length ? years.map(yearBlock).join("") : '<div class="note">No results yet.</div>') + "</section>";
     bindSvc(page);
@@ -598,13 +598,13 @@
     });
   }
 
-  // ---------- Trade Ideas pages: SDX Trade Ideas + Mech Trade Ideas (new layout is admins only for now) ----------
+  // ---------- Trade Ideas pages: SDX Trade Ideas + Mech Model + XAUUSD Vault ----------
   function isMechAdmin() { return state.realPlan === "Admin"; }
   var IDEAS = {
     mech: {
-      name: "Mech", icon: "mech", tg: "MECH_TELEGRAM_URL", risk: 1.5, hasBt: true,
-      desc: "Mech Trade Ideas sends the Failed Break Model on gold, fully mechanical. Every trade comes from a 1H failed break into a breaker or flipped order block, with the entry, SL, TP and risk free point sent the second it triggers.",
-      videos: ["Mech Trade Ideas as a Beginner (Must Watch)", "Mech Trade Ideas Advanced Training (Must Watch)"],
+      name: "Mech Model", full: "Mech <span class=\"metal-text\">Model</span>", icon: "mech", tg: "MECH_TELEGRAM_URL", risk: 1.5, hasBt: true,
+      desc: "The Mech Model sends the Failed Break Model on gold, fully mechanical. Every trade comes from a 1H failed break into a breaker or flipped order block, with the entry, SL, TP and risk free point sent the second it triggers.",
+      videos: ["Mech Model as a Beginner (Must Watch)", "Mech Model Advanced Training (Must Watch)"],
       rules: [
         ["Discipline and consistency", ["Take every Mech signal the same way.", "Follow the model mechanically, no picking and choosing.", "Keep your risk the same on every trade.", "Take the emotion out of it, the model does the work."]],
         ["Position sizing", ["Risk the same percentage on every trade, the signal tells you the risk.", "Work your lot size out from the SL pips using the lot size calculator.", "Never size up because a trade looks good or you feel confident."]],
@@ -673,6 +673,8 @@
       '<section class="card pad" style="display:flex;flex-direction:column;gap:22px"><h2 class="title" style="font-size:34px">How we trade <span class="metal-text">' + cfg.name + (cfg.full ? "" : " Trade Ideas") + "</span></h2>" + rules + "</section>";
   }
   // closed trades from 1 Jan 2026 as { t, label, res, r, bt }
+  // XAUUSD Vault trades from the Trade Tracker sheet: [date, tp/sl/be, R]
+  var VAULT_TRADES = [["2026-12-01", "sl", -1], ["2026-12-01", "sl", -1], ["2026-12-03", "tp", 3.7], ["2026-12-07", "tp", 4], ["2026-12-07", "tp", 3]];
   function ideasTrades(key) {
     var start = new Date("2026-01-01T00:00:00Z").getTime(), out = [];
     if (key === "sdx") {
@@ -684,7 +686,13 @@
       });
       return out;
     }
-    if (key === "vault") return out;
+    if (key === "vault") {
+      VAULT_TRADES.forEach(function (x, i) {
+        var t = new Date(x[0] + "T12:00:00Z").getTime() + i; if (t < start) return;
+        out.push({ t: t, label: "XAUUSD", res: x[1], r: x[2], bt: 0 });
+      });
+      return out;
+    }
     var liveFrom = Infinity;
     (state.mech || []).forEach(function (g) {
       if (mechPair(g.symbol) !== "XAUUSD" || ["tp", "sl", "be"].indexOf(g.status) < 0) return;
@@ -767,9 +775,8 @@
   }
 
   function renderService(page) {
-    // #/service = SDX Trade Ideas, #/service/mech = Mech Trade Ideas (gold Failed Break trades)
+    // #/service = SDX Trade Ideas, #/service/mech = Mech Model (gold Failed Break trades)
     var sub = location.hash.replace(/^#\/?/, "").split("/")[1];
-    if ((sub === "mech" || sub === "vault") && !isMechAdmin()) sub = "";
     if (sub === "vault") { state.svcGroup = "ideas"; renderVault(page); return; }
     state.svcGroup = sub !== "mech" ? "ideas" : isOwner() ? (state.mechGroup || "mechpub") : "mechpub";
     var grp = state.svcGroup;
@@ -806,10 +813,7 @@
       '<section class="pinned' + (run ? " live" : "") + '"><div style="display:flex;align-items:center;gap:12px"><span class="eyebrow">PINNED</span><span style="font-size:14px;font-weight:600">' + (run ? esc(plainFirstLine(run)) : "No current running trades") + '</span></div><span class="muted" style="font-size:12px">' + (run ? "Running now" : "A running trade pins here first") + "</span></section>" +
       '<section class="card"><div class="feed-head"><div class="who"><div class="pic"><img src="' + LOGO + '" alt=""></div><div><div style="font-size:15px;font-weight:700" class="metal-text">SDX Trade Ideas</div><div class="muted" style="font-size:11px">Live from Telegram</div></div></div><a href="#/tracker" class="muted" style="font-size:12px">Results</a></div>' +
       '<div class="feed"><div class="feed-inner">' + (items || '<div class="note" style="text-align:center;padding:40px">No messages yet.</div>') + "</div></div></section>";
-    if (isMechAdmin()) { renderIdeasPage(page, "sdx", liveHtml); bindSvc(page); return; }
-    page.innerHTML =
-      '<div style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">TRADE IDEAS</div><h1 class="title">' + (grp === "ideas" ? 'SDX trade <span class="metal-text">ideas.</span>' : 'Mech trade <span class="metal-text">ideas.</span>') + "</h1></div>" + svcTabs() + liveHtml;
-    bindSvc(page);
+    renderIdeasPage(page, "sdx", liveHtml); bindSvc(page);
   }
 
   // #/service/vault = XAUUSD Vault: posts from the XAUUSD Vault topic in the Trade Service group
