@@ -105,6 +105,10 @@
   var ADMIN_ONLY_NAV = ["scanners"]; // scanners hidden from Elite and free members
   function isFree() { return !state.member || (state.member.plan || "") === "Trade Service" || state.member.plan === "Public"; }
   function brand() {
+    if (isPublic()) {
+      // free public dashboard: QTX x SD Trading Education partnership
+      return '<div class="brand-row collab"><img class="qtx" src="qtx-logo.png?v=1" alt="QTX"><span class="x">\u00d7</span><img class="logo-d" src="' + LOGO + '" alt="SD"><img class="logo-l" src="' + LOGO_DARK + '" alt="SD"><span class="sep"></span><span class="word">TRADING<br>EDUCATION</span></div>';
+    }
     return '<div class="brand-row"><img class="logo-d" src="' + LOGO + '" alt="SD"><img class="logo-l" src="' + LOGO_DARK + '" alt="SD"><span class="sep"></span><span class="word">TRADING<br>EDUCATION</span></div>';
   }
   function route() { return (location.hash.replace(/^#\/?/, "") || "dashboard").split("/")[0]; }
