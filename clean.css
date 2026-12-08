@@ -222,3 +222,14 @@ html .tab.on { background: var(--blue); color: #fff !important; }
 .bubble .body a, .note a { color: var(--blue-text); }
 html[data-theme=light] .tabs .tab.on, html[data-theme=light] .viewas .tab.on { color: #fff !important; }
 :root:not([data-theme=light]) { --t-070708: #070d19; --t-050506: #050912; --t-060606: #060a14; }
+
+/* ---------- little bits of gold ---------- */
+:root { --gold: #c9a45c; --gold-soft: rgba(201, 164, 92, 0.35); }
+:root[data-theme=light] { --gold: #a7802f; --gold-soft: rgba(167, 128, 47, 0.35); }
+html .side .label, html .eyebrow { color: var(--gold); }
+html .nav.active, html .nav.sub.active { box-shadow: inset 2px 0 0 var(--gold); }
+.brand-row .sep { background: var(--gold-soft); }
+.avatar { box-shadow: 0 0 0 1.5px var(--gold); }
+.dnext .dot, .live-dot::before { background: var(--gold); }
+.hw-sum .go span:last-child, .go span[style*="accent"] { color: var(--gold) !important; }
+.dhead h1::after { content: ""; display: block; width: 28px; height: 2px; margin-top: 10px; border-radius: 2px; background: var(--gold); }
