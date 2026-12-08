@@ -104,8 +104,8 @@
   var ELITE_ONLY = ["journal", "review", "calls"];
   var ADMIN_ONLY_NAV = ["scanners"]; // scanners hidden from Elite and free members
   function isFree() { return !state.member || (state.member.plan || "") === "Trade Service" || state.member.plan === "Public"; }
-  function brand() {
-    if (isPublic()) {
+  function brand(collab) {
+    if (collab || isPublic()) {
       // free public dashboard: QTX x SD Trading Education partnership
       return '<div class="brand-row collab"><img class="qtx" src="qtx-logo.png?v=1" alt="QTX"><span class="x">\u00d7</span><img class="logo-d" src="' + LOGO + '" alt="SD"><img class="logo-l" src="' + LOGO_DARK + '" alt="SD"><span class="sep"></span><span class="word">TRADING<br>EDUCATION</span></div>';
     }
@@ -129,7 +129,7 @@
   function renderLogin(msg) {
     var svc = loginTab === "service", pub = loginTab === "free";
     app.innerHTML =
-      '<div class="center-screen"><div class="login" style="max-width:460px">' + brand() +
+      '<div class="center-screen"><div class="login" style="max-width:460px">' + brand(pub) +
       '<div class="login-card"><div class="eyebrow">' + (pub ? "FREE TRADING DASHBOARD" : "MEMBERS DASHBOARD") + '</div>' +
       '<h1>Sign <span class="metal-text">in.</span></h1>' +
       '<div class="tabs" style="align-self:stretch">' + [["free", "Free Account"], ["service", "Trade Service"], ["elite", "Elite Pack"]].map(function (t) { return '<button class="tab' + (loginTab === t[0] ? " on" : "") + '" data-lt="' + t[0] + '" style="flex:1;min-height:42px;font-size:13px">' + t[1] + "</button>"; }).join("") + "</div>" +
