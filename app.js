@@ -287,7 +287,7 @@
     }).join("");
     var nm = state.member.name || state.session.user.email.split("@")[0];
     var initials = nm.split(/\s+/).map(function (w) { return w[0]; }).join("").slice(0, 2).toUpperCase();
-    var titles = { dashboard: "Dashboard", service: "Trade Ideas", tracker: "Trade Tracker", breakdowns: "Trade Breakdowns", live: "Live Sessions", journal: "Journal", calendar: "Calendar", lots: "Lot Sizing", education: "Education", results: "My Results", coach: "AI Coach", review: "Trade Review", calls: "1-1 Booking", callreqs: "1-1 Requests", support: "Support", admin: "Admin", scandata: "Entry model data", manualbt: "Manual backtest", fbjournal: "Failed Break journal", socials: "Socials", brokers: "Brokers" };
+    var titles = { dashboard: "Dashboard", prep: "Daily Prep", progress: "My Progress", service: "Trade Ideas", tracker: "Trade Tracker", breakdowns: "Trade Breakdowns", live: "Live Sessions", journal: "Journal", calendar: "Calendar", lots: "Lot Sizing", education: "Education", results: "My Results", coach: "AI Coach", review: "Trade Review", calls: "1-1 Booking", callreqs: "1-1 Requests", support: "Support", admin: "Admin", scandata: "Entry model data", manualbt: "Manual backtest", fbjournal: "Failed Break journal", socials: "Socials", brokers: "Brokers" };
     app.innerHTML =
       '<div class="mbar"><button class="mbtn" id="menuBtn" aria-label="Open menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>' + brand() + '<button class="theme-btn" type="button"></button></div>' +
       '<div class="shell"><div class="scrim" id="scrim"></div><nav class="side" id="side" aria-label="Main menu">' + brand() + nav +
@@ -377,16 +377,16 @@
     var run = runningTrade();
     var lv = liveNow();
     page.innerHTML = (lv ? liveBanner(lv) : "") +
-      welcomeHead() + liveCta() + verifyCard() +
-      '<div id="homeW"></div>' +
-      '<section class="card pad" style="display:flex;flex-direction:column;gap:18px"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px"><div class="eyebrow">TRADE SERVICE RESULTS</div><div class="tabs">' + tabs + '</div></div>' +
+      welcomeHead() +
+      '<section class="card pad" style="display:flex;flex-direction:column;gap:18px"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px"><div class="sec-t">Trade service results</div><div class="tabs">' + tabs + '</div></div>' +
       '<div class="tiles">' +
       tile("Trades sent", d[0]) + tile("Won", d[1], "pos") + tile("Lost", d[2], "neg") + tile("Breakeven", d[3]) + tile("Win rate", d[4]) + tile("Profit", d[5], pc) +
       "</div></section>" +
-      '<div class="row"><section class="card pad" style="flex:3 1 440px;min-width:0;display:flex;flex-direction:column;gap:14px"><div style="display:flex;justify-content:space-between"><div class="eyebrow">CURRENT ACTIVE TRADES</div><a href="#/service" class="muted" style="font-size:12px">Trade service</a></div>' +
+      '<div class="row"><section class="card pad" style="flex:3 1 440px;min-width:0;display:flex;flex-direction:column;gap:14px"><div style="display:flex;justify-content:space-between"><div class="sec-t">Active trades</div><a href="#/service" class="muted" style="font-size:12px">All trade ideas &rarr;</a></div>' +
       (run ? '<div class="bubble k-signal" style="max-width:none"><div class="head"><span class="from metal-text">SDX Trade Ideas</span><span class="tag">RUNNING</span></div>' + (run.photo_url ? '<img class="chart" src="' + esc(img(run.photo_url)) + '" alt="Chart">' : "") + '<div class="body">' + safeHtml(run.html) + "</div></div>"
-        : '<div style="min-height:200px;border-radius:12px;background:radial-gradient(90% 120% at 50% 0%,var(--t-18191b) 0%,var(--t-0a0a0b) 70%);box-shadow:inset 0 0 0 1px var(--t-1a1a1c);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center"><div style="font-family:var(--sg);font-size:20px;font-weight:600">No current running trades</div><div class="note">When a trade is sent it shows here live.</div></div>') +
-      '</section><section class="card pad" style="flex:2 1 300px;display:flex;flex-direction:column;gap:14px"><div style="display:flex;justify-content:space-between"><div class="eyebrow">THE MARKET</div><span class="muted" id="clock" style="font-size:13px"></span></div><div id="sessions"></div></section></div>';
+        : '<div style="min-height:160px;border-radius:8px;border:1px dashed var(--edge-hi);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center"><div style="font-size:15px;font-weight:500">No trades running right now</div><div class="note">When a trade is sent it shows here live.</div></div>') +
+      '</section><section class="card pad" style="flex:2 1 300px;display:flex;flex-direction:column;gap:14px"><div style="display:flex;justify-content:space-between"><div class="sec-t">Market sessions</div><span class="muted" id="clock" style="font-size:13px"></span></div><div id="sessions"></div></section></div>' +
+      '<div id="homeW"></div>' + verifyCard();
     page.querySelectorAll(".tab").forEach(function (b) { b.onclick = function () { state.period = b.dataset.p; renderShell(); }; });
     drawSessions();
     if (window.SDX_PAGES && window.SDX_PAGES.fillBalance) window.SDX_PAGES.fillBalance(document.getElementById("dashBal"));
@@ -404,8 +404,13 @@
   }
   function welcomeHead() {
     var nm = (state.member.name || "").split(/\s+/)[0];
+    var p = {}; new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
+    var h = parseInt(p.hour, 10) % 24, t = h * 60 + parseInt(p.minute, 10), on = t >= 480 && t < 630, br = t >= 1140 && t < 1200;
+    var hi = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
     var day = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/London" });
-    return '<header class="welcome"><div class="eyebrow">SDX MEMBERS COMMUNITY</div><h1>Welcome back' + (nm ? ", " + esc(nm) : "") + '.</h1><div class="sub">' + esc(day) + ' <span>&middot;</span> <b>SD Trading Education</b></div></header>';
+    var next = on ? "Live trading is on now" : br ? "Daily breakdown is on now" : t < 480 ? "Live trading at 08:00" : t < 1140 ? "Daily breakdown at 19:00" : "Live trading tomorrow at 08:00";
+    return '<header class="dhead"><div><h1>' + hi + (nm ? ", " + esc(nm) : "") + '</h1><div class="sub">' + esc(day) + '</div></div>' +
+      '<a class="dnext' + (on || br ? " on" : "") + '" href="#/live"><span class="dot"></span><span>' + next + '</span><span class="muted">Schedule &rarr;</span></a></header>';
   }
   function liveCta() {
     var p = {}; new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
@@ -416,10 +421,10 @@
   function verifyCard() {
     var ok = state.member && state.member.active;
     return '<section class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px">' +
-      '<div style="display:flex;align-items:center;gap:14px"><span style="width:44px;height:44px;border-radius:50%;background:var(--metal);display:flex;align-items:center;justify-content:center;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0a0a0a" stroke-width="2.2"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><polyline points="8.5 12 11 14.5 15.5 9.5"/></svg></span>' +
-      '<div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-family:var(--sg);font-size:18px;font-weight:700">Account verification</span><span class="tag" style="background:' + (ok ? "rgba(var(--r-127-217-154),.14);color:var(--t-7fd99a)" : "rgba(var(--r-255-159-67),.14);color:var(--t-ff9f43)") + '">' + (ok ? "VERIFIED" : "PENDING") + '</span></div>' +
+      '<div style="display:flex;align-items:center;gap:14px"><span style="width:36px;height:36px;border-radius:8px;background:rgba(var(--r-255-255-255),.06);display:flex;align-items:center;justify-content:center;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l8 4v6c0 5-3.5 8.5-8 10-4.5-1.5-8-5-8-10V6z"/><polyline points="8.5 12 11 14.5 15.5 9.5"/></svg></span>' +
+      '<div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:14px;font-weight:600">Account verification</span><span class="tag" style="background:' + (ok ? "rgba(var(--r-127-217-154),.14);color:var(--t-7fd99a)" : "rgba(var(--r-255-159-67),.14);color:var(--t-ff9f43)") + '">' + (ok ? "VERIFIED" : "PENDING") + '</span></div>' +
       '<div class="note" style="font-size:13px">Minimum account balance <b style="color:var(--t-ffffff)">$500</b>. Support checks every Friday to make sure you are allowed to stay.</div></div></div>' +
-      '<div style="display:flex;align-items:center;gap:12px"><div style="text-align:right"><div class="eyebrow" style="font-size:9px">YOUR BALANCE</div><div id="dashBal" style="font-family:var(--sg);font-size:22px;font-weight:700">—</div></div><a class="btn btn-ghost" href="#/tracker/mine" style="height:40px">Update</a></div></section>';
+      '<div style="display:flex;align-items:center;gap:12px"><div style="text-align:right"><div class="muted" style="font-size:11px">Your balance</div><div id="dashBal" style="font-size:17px;font-weight:600">—</div></div><a class="btn btn-ghost" href="#/tracker/mine" style="height:40px">Update</a></div></section>';
   }
   function tile(k, v, cls) { return '<div class="tile"><span class="k">' + k + '</span><span class="v ' + (cls || "") + '">' + esc(v) + "</span></div>"; }
   function drawSessions() {

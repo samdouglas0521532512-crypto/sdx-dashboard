@@ -142,7 +142,7 @@
     var fr = month.length ? Math.round(took.length / month.length * 100) : 0;
     var act = L.map(function (x) { return x.created_at; }), stk = streak(act), days = last14(act);
     if (view === "home") {
-      sumCard(el, "#hwSumProg", "MY PROGRESS", "Your numbers", "Signals taken, profit, streak and achievements.", "#/progress", '<span style="font:700 26px var(--sg)">' + fr + '%</span><span class="muted"> follow rate · </span><span class="' + (pnl > 0 ? "pos" : pnl < 0 ? "neg" : "") + '" style="font:600 16px var(--sg)">' + (pnl < 0 ? "-$" : "$") + Math.abs(pnl).toFixed(0) + "</span><span class=\"muted\"> this month</span>");
+      sumCard(el, "#hwSumProg", "MY PROGRESS", "Your numbers", "Signals taken, profit, streak and achievements.", "#/progress", '<span style="font:600 22px var(--sg)">' + fr + '%</span><span class="muted"> follow rate · </span><span class="' + (pnl > 0 ? "pos" : pnl < 0 ? "neg" : "") + '" style="font:600 16px var(--sg)">' + (pnl < 0 ? "-$" : "$") + Math.abs(pnl).toFixed(0) + "</span><span class=\"muted\"> this month</span>");
       return;
     }
     if (!host) return;
@@ -166,7 +166,8 @@
 
   function sumCard(el, sel, eyebrow, title, sub, href, big, pct) {
     var host = $(sel, el); if (!host) return;
-    host.innerHTML = '<a class="card pad hw-link" href="' + href + '" style="height:100%"><span class="eyebrow">' + eyebrow + '</span><div style="font:600 19px var(--sg)">' + esc(title) + '</div><div class="note" style="font-size:13px">' + esc(sub) + "</div>" + (big ? '<div style="margin-top:6px">' + big + "</div>" : "") + (pct != null ? '<div class="hw-bar"><div style="width:' + Math.max(0, Math.min(100, pct)) + '%"></div></div>' : "") + '<div class="go"><span>Open</span><span style="color:var(--accent)">&rarr;</span></div></a>';
+    var name = eyebrow.charAt(0) + eyebrow.slice(1).toLowerCase();
+    host.innerHTML = '<a class="card pad hw-link hw-sum" href="' + href + '" style="height:100%"><div style="font-size:14px;font-weight:600">' + esc(name) + '</div><div class="note" style="font-size:13px;line-height:1.5">' + esc(sub) + "</div>" + (big ? '<div style="margin-top:6px">' + big + "</div>" : "") + (pct != null ? '<div class="hw-bar"><div style="width:' + Math.max(0, Math.min(100, pct)) + '%"></div></div>' : "") + '<div class="go"><span>Open</span><span style="color:var(--accent)">&rarr;</span></div></a>';
   }
 
   async function homeWidgets(el, opts) {
@@ -180,8 +181,8 @@
         '<div style="display:flex;align-items:center;gap:12px;border-radius:12px;padding:12px 14px;background:var(--t-0b0b0c);box-shadow:inset 0 0 0 1px ' + (ses.live ? "rgba(var(--r-255-92-92),.45)" : "var(--t-1f2023)") + '"><span style="width:10px;height:10px;border-radius:50%;flex:none;background:' + (ses.live ? "var(--t-ff5c5c);box-shadow:0 0 10px var(--t-ff5c5c)" : "var(--accent)") + '"></span><div style="flex:1"><div style="font:600 14px var(--sg)">' + (ses.live ? esc(ses.name) + " is live" : "Next: " + esc(ses.name) + (ses.at ? " at " + ses.at : "")) + '</div><div class="muted" style="font-size:12px">' + esc(ses.text) + '</div></div><a class="btn ' + (ses.live ? "btn-metal" : "btn-ghost") + '" href="#/live" style="height:38px;font-size:12px">' + (ses.live ? "Join" : "Schedule") + "</a></div>" +
         '<div class="hw-acts">' + (elite ? [["Log a trade", "#/journal/trades"], ["Pre-session TA", "#/journal/t/presession"], ["AI review", "#/journal/ai"], ["Signal journal", "#/tracker/mine"]] : [["Signal journal", "#/tracker/mine"], ["Trade service", "#/service"], ["Lot sizing", "#/lots"], ["News calendar", "#/calendar"]]).map(function (a) { return '<a href="' + a[1] + '">' + a[0] + "<span>&rarr;</span></a>"; }).join("") + "</div>", "height:100%;grid-row:span 2");
     var html;
-    if (view === "home") html = '<div class="hw-grid">' + greetCard +
-      '<div id="hwSumPrep"></div><div id="hwSumProg"></div><div id="hwSumEdu"></div><div id="hwSumMore"></div></div>';
+    if (view === "home") html = '<div class="hw-quick"><span class="sec-t">Shortcuts</span>' + (elite ? [["Log a trade", "#/journal/trades"], ["Pre-session TA", "#/journal/t/presession"], ["AI review", "#/journal/ai"], ["Signal journal", "#/tracker/mine"]] : [["Signal journal", "#/tracker/mine"], ["Trade ideas", "#/service"], ["Lot sizing", "#/lots"], ["News calendar", "#/calendar"]]).map(function (a) { return '<a class="btn btn-ghost" href="' + a[1] + '">' + a[0] + "</a>"; }).join("") + '</div>' +
+      '<div class="hw-grid hw-four"><div id="hwSumPrep"></div><div id="hwSumProg"></div><div id="hwSumEdu"></div><div id="hwSumMore"></div></div>';
     else if (view === "prep") html = '<div class="hw-grid hw-two"><div id="hwChecklist"></div><div id="hwPlan"></div><div id="hwNews"></div>' + lotCalc() + "</div>";
     else html = '<div style="display:flex;flex-direction:column;gap:16px"><div class="hw-grid"><div id="hwMonth"></div><div id="hwCal" class="hw-span2"></div></div><div class="hw-grid hw-two"><div id="hwFunded"></div><div id="hwGoals"></div></div><div class="hw-grid"><div id="hwAch" class="hw-full"></div></div></div>';
     el.innerHTML = html;
@@ -191,7 +192,7 @@
     if (view === "home") {
       sumCard(el, "#hwSumPrep", "DAILY PREP", elite ? "Get ready for today" : "Today's news & lot size", elite ? "Checklist, today's plan, news and lot size." : "What's on the news today and your lot size.", "#/prep", "Loading…");
       sumCard(el, "#hwSumProg", "MY PROGRESS", "Your numbers", elite ? "Win rate, R, P&L calendar, funded accounts and achievements." : "Signals taken, profit, streak and achievements.", "#/progress", "Loading…");
-      eduP.then(function () { var v = vidDone(); sumCard(el, "#hwSumEdu", "EDUCATION", v.total && v.done >= v.total ? "All videos watched" : "Keep learning", v.total && v.done >= v.total ? "Every video done. Rewatch any time." : (v.total - v.done) + " video" + (v.total - v.done === 1 ? "" : "s") + " left to watch.", "#/education", '<span style="font:700 26px var(--sg)">' + v.done + '</span><span class="muted"> / ' + v.total + " watched</span>", v.total ? v.done / v.total * 100 : 0); });
+      eduP.then(function () { var v = vidDone(); sumCard(el, "#hwSumEdu", "EDUCATION", v.total && v.done >= v.total ? "All videos watched" : "Keep learning", v.total && v.done >= v.total ? "Every video done. Rewatch any time." : (v.total - v.done) + " video" + (v.total - v.done === 1 ? "" : "s") + " left to watch.", "#/education", '<span style="font:600 22px var(--sg)">' + v.done + '</span><span class="muted"> / ' + v.total + " watched</span>", v.total ? v.done / v.total * 100 : 0); });
       sumCard(el, "#hwSumMore", elite ? "JOURNAL" : "SIGNAL JOURNAL", elite ? "Your journal" : "Track the signals you take", elite ? "Plans, trades, backtests, reviews and your AI review." : "Tick each signal you take and see your own results.", elite ? "#/journal" : "#/tracker/mine");
     }
     if (!elite) { ["#hwChecklist", "#hwPlan", "#hwCal", "#hwFunded", "#hwGoals"].forEach(function (x) { var n2 = $(x, el); if (n2) n2.remove(); }); $$(".hw-two", el).forEach(function (g) { if (!g.children.length) g.remove(); }); if (view === "progress" && window.SDX_PAGES && window.SDX_PAGES.eduCard) { var eh = document.createElement("div"); eh.id = "hwEdu"; eh.className = "hw-span2"; var g1 = $(".hw-grid", el); if (g1) g1.appendChild(eh); window.SDX_PAGES.eduCard(eh).then(function () { var e = $("#hwEdu section", el); if (e) e.style.height = "100%"; }); } await eduP; freeMonth(el, view); return; }
@@ -219,8 +220,8 @@
     if (view === "home") {
       var ck0 = J.docBy("checklist"), ci = 0, cd = 0; (ck0 ? ck0.data.blocks : []).forEach(function (b) { if (b.type === "check") b.items.forEach(function (x) { ci++; if (x.d) cd++; }); });
       var tp = J.of("t:presession").filter(function (x) { return x.data.date === J.todayUK(); }).length;
-      sumCard(el, "#hwSumPrep", "DAILY PREP", ci && cd === ci ? "Ready to trade" : "Get ready for today", "Checklist, today's plan, news and lot size.", "#/prep", ci ? '<span style="font:700 26px var(--sg)">' + cd + '</span><span class="muted"> / ' + ci + " checklist ticked · " + tp + " pair" + (tp === 1 ? "" : "s") + " planned</span>" : '<span class="muted">Set up your checklist</span>', ci ? cd / ci * 100 : 0);
-      sumCard(el, "#hwSumProg", "MY PROGRESS", "Your numbers", "Win rate, R, P&L calendar, funded accounts and achievements.", "#/progress", '<span style="font:700 26px var(--sg)">' + (monthT.length ? Math.round(w / monthT.length * 100) : 0) + '%</span><span class="muted"> win rate · </span><span class="' + (R > 0 ? "pos" : R < 0 ? "neg" : "") + '" style="font:600 16px var(--sg)">' + (R > 0 ? "+" : "") + R.toFixed(1) + 'R</span><span class="muted"> this month</span>');
+      sumCard(el, "#hwSumPrep", "DAILY PREP", ci && cd === ci ? "Ready to trade" : "Get ready for today", "Checklist, today's plan, news and lot size.", "#/prep", ci ? '<span style="font:600 22px var(--sg)">' + cd + '</span><span class="muted"> / ' + ci + " checklist ticked · " + tp + " pair" + (tp === 1 ? "" : "s") + " planned</span>" : '<span class="muted">Set up your checklist</span>', ci ? cd / ci * 100 : 0);
+      sumCard(el, "#hwSumProg", "MY PROGRESS", "Your numbers", "Win rate, R, P&L calendar, funded accounts and achievements.", "#/progress", '<span style="font:600 22px var(--sg)">' + (monthT.length ? Math.round(w / monthT.length * 100) : 0) + '%</span><span class="muted"> win rate · </span><span class="' + (R > 0 ? "pos" : R < 0 ? "neg" : "") + '" style="font:600 16px var(--sg)">' + (R > 0 ? "+" : "") + R.toFixed(1) + 'R</span><span class="muted"> this month</span>');
     }
     // ---- risk guard: warn after a rough day, praise after a good one
     var today = J.todayUK(), tT = trades.filter(function (t) { return t.trade_date === today; }), tR = tT.reduce(function (a, t) { return a + (Number(t.r) || 0); }, 0), tL = tT.filter(function (t) { return t.result === "Loss"; }).length;
