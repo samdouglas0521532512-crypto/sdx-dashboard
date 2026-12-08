@@ -320,7 +320,7 @@
     else if (cur === "service") renderService(page);
     else if (cur === "tracker") {
       var tsub = location.hash.replace(/^#\/?/, "").split("/")[1] === "mine" ? "mine" : "sdx";
-      page.innerHTML = '<section class="hero"><h1>Trade tracker</h1><div>' + (tsub === "sdx" ? "The trade service results, month by month." : "Tick every signal you take and track your own balance.") + '</div></section>' +
+      page.innerHTML = '<section class="hero"><h1>Trade tracker</h1><div>' + (tsub === "sdx" ? "XAUUSD Vault, Mech Model and SDX Trade Ideas results, month by month." : "Tick every signal you take and track your own balance.") + '</div></section>' +
         '<div class="tabs"><a class="tab' + (tsub === "sdx" ? " on" : "") + '" href="#/tracker" style="display:inline-flex;align-items:center">Trade Service Tracker</a><a class="tab' + (tsub === "mine" ? " on" : "") + '" href="#/tracker/mine" style="display:inline-flex;align-items:center">My Trade Tracker</a></div><div id="tpage" class="tpage" style="display:flex;flex-direction:column;gap:22px"></div>';
       var tp = document.getElementById("tpage");
       if (tsub === "mine" && window.SDX_PAGES && window.SDX_PAGES.results) window.SDX_PAGES.results(tp); else renderTracker(tp);
@@ -851,22 +851,50 @@
     var fi = page.querySelector(".feed"); if (fi) fi.scrollTop = fi.scrollHeight;
   }
 
-  function renderTracker(page) {
-    var pnum = function (x) { return parseFloat(String(x).replace(/[^0-9.\-]/g, "")) || 0; };
-    var col = function (x) { return x > 0 ? "pos" : x < 0 ? "neg" : ""; };
-    var stat = function (k, v, c) { return '<div class="tile"><span class="k">' + k + '</span><span class="v ' + (c || "") + '">' + esc(v) + "</span></div>"; };
-    var cards = MONTHS.slice().reverse().map(function (m) {
-      var g = pnum(m[6]);
-      return '<div class="card mcard ' + (g > 0 ? "up" : g < 0 ? "down" : "") + '"><div class="mc-top"><span class="mc-m">' + esc(m[0]) + '</span><span class="mc-r ' + col(pnum(m[7])) + '">' + esc(m[7]) + '</span></div>' +
-        '<div class="mc-g ' + col(g) + '">' + esc(m[6]) + '</div><div class="mc-k">gain on the account</div>' +
-        '<div class="mc-row"><span><b>' + m[1] + '</b> trades</span><span><b class="pos">' + m[2] + '</b> W</span><span><b class="neg">' + m[3] + '</b> L</span><span><b>' + m[4] + '</b> BE</span><span><b>' + esc(m[5]) + "</b> win rate</span></div></div>";
-    }).join("");
-    page.innerHTML =
-      '<section class="card pad" style="display:flex;flex-direction:column;gap:14px"><div class="sec-t">All time</div><div class="tiles">' +
-        stat("Months", MONTHS.length) + stat("Trades", TOTAL[1]) + stat("Win rate", TOTAL[5]) + stat("Gain on the account", TOTAL[6], col(pnum(TOTAL[6]))) + stat("Total R", TOTAL[7], col(pnum(TOTAL[7]))) + "</div></section>" +
-      '<div class="sec-t">Month by month</div><div class="mgrid">' + cards + "</div>" +
-      '<div class="note">Results tracked from the start of the group · 01/10/2026. Win rate counts wins and losses only.</div>';
+  var TR_KEYS = [["vault", "XAUUSD Vault"], ["mech", "Mech Model"], ["sdx", "SDX Trade Ideas"]];
+  function trackerTrades(key) {
+    state.calc = state.calc || {};
+    var c = state.calc[key] = state.calc[key] || { acc: 5000, risk: IDEAS[key].risk, from: "2026-01", bt: false };
+    var keep = c.bt; c.bt = false;
+    var out = ideasTrades(key).filter(function (t) { return !t.bt; });
+    c.bt = keep;
+    return out;
   }
+  function renderTracker(page) {
+    var key = state.trKey || "vault";
+    if (!(state.sheet && state.sheet[key])) {
+      page.innerHTML = trTabs(key) + '<div class="note">Loading…</div>'; bindTr(page);
+      var waits = [loadSheet(key)]; if (key === "mech" && !state.mech) waits.push(loadMech());
+      Promise.all(waits).then(function () { if (route() === "tracker" && (state.trKey || "vault") === key) renderTracker(page); });
+      return;
+    }
+    var MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+    var all = trackerTrades(key), mk = function (t) { var d = new Date(t.t); return d.getUTCFullYear() + "-" + ("0" + (d.getUTCMonth() + 1)).slice(-2); };
+    var R = function (x) { x = Math.round(x * 10) / 10; return (x > 0 ? "+" : "") + x + "R"; };
+    var col = function (x) { return x > 0 ? "pos" : x < 0 ? "neg" : ""; };
+    var sum = function (arr) { var o = { w: 0, l: 0, b: 0, r: 0 }; arr.forEach(function (t) { if (t.res === "tp") o.w++; else if (t.res === "sl") o.l++; else o.b++; o.r += t.r; }); o.n = arr.length; o.wr = o.w + o.l ? Math.round(o.w / (o.w + o.l) * 100) + "%" : "-"; return o; };
+    var months = []; all.forEach(function (t) { var k = mk(t); if (months.indexOf(k) < 0) months.push(k); });
+    months.sort().reverse();
+    var S = sum(all), best = null;
+    var cards = months.map(function (k) {
+      var m = sum(all.filter(function (t) { return mk(t) === k; }));
+      if (!best || m.r > best.r) best = { k: k, r: m.r };
+      return '<div class="card mcard ' + (m.r > 0 ? "up" : m.r < 0 ? "down" : "") + '"><div class="mc-top"><span class="mc-m">' + MON[+k.slice(5) - 1] + " " + k.slice(0, 4) + '</span><span class="mc-r">' + m.n + " trade" + (m.n === 1 ? "" : "s") + "</span></div>" +
+        '<div class="mc-g ' + col(m.r) + '">' + R(m.r) + '</div><div class="mc-k">' + m.wr + " win rate</div>" +
+        '<div class="mc-row"><span><b class="pos">' + m.w + '</b> wins</span><span><b class="neg">' + m.l + '</b> losses</span><span><b>' + m.b + "</b> breakeven</span></div></div>";
+    }).join("");
+    var stat = function (k, v, c) { return '<div class="tile"><span class="k">' + k + '</span><span class="v ' + (c || "") + '">' + esc(String(v)) + "</span></div>"; };
+    var label = TR_KEYS.filter(function (k) { return k[0] === key; })[0][1];
+    page.innerHTML = trTabs(key) +
+      (all.length ? '<section class="card pad" style="display:flex;flex-direction:column;gap:14px"><div class="sec-t">' + esc(label) + " · all time</div><div class=\"tiles\">" +
+        stat("Trades", S.n) + stat("Win rate", S.wr) + stat("Wins / losses / BE", S.w + " / " + S.l + " / " + S.b) + stat("Total", R(S.r), col(S.r)) + stat("Best month", best ? MON[+best.k.slice(5) - 1].slice(0, 3) + " " + R(best.r) : "-") + "</div></section>" +
+        '<div class="sec-t">Month by month</div><div class="mgrid">' + cards + "</div>"
+        : '<section class="card pad note">No closed ' + esc(label) + " trades yet.</section>") +
+      '<div class="note">From the SDX trade tracker, updated daily. Results in R, so they work on any account size. Win rate counts wins and losses only.</div>';
+    bindTr(page);
+  }
+  function trTabs(key) { return '<div class="lc-quick">' + TR_KEYS.map(function (k) { return '<button class="lc-chip' + (k[0] === key ? " on" : "") + '" data-trk="' + k[0] + '">' + k[1] + "</button>"; }).join("") + "</div>"; }
+  function bindTr(page) { page.querySelectorAll("[data-trk]").forEach(function (b) { b.onclick = function () { state.trKey = b.getAttribute("data-trk"); renderTracker(page); }; }); }
 
   window.SDX = { liveNow: function () { return liveNow(); }, zoomLink: function (m) { return zoomLink(m); }, isLive: function (m) { return isLive(m); }, liveBanner: function (m) { return liveBanner(m); }, sb: sb, state: state, esc: esc, safeHtml: safeHtml, img: function (u) { return img(u); }, TRADES: TRADES, LOGO: LOGO, rerender: function () { renderShell(); } };
 
