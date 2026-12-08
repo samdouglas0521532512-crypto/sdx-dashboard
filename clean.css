@@ -177,3 +177,48 @@ html .hero h1, html .title { font-size: 26px !important; font-weight: 600 !impor
 html .hero > div:not(.eyebrow) { font-size: 14px !important; color: var(--muted) !important; }
 html .hero img.mark { display: none; }
 @media (max-width: 760px) { html .tabs { flex-wrap: nowrap; overflow-x: auto; max-width: 100%; } html .tab { white-space: nowrap; } }
+
+/* ---------- dark blue ---------- */
+:root:not([data-theme=light]) {
+  --bg: #060a14;
+  --panel: #0b1222;
+  --glass: #0b1222;
+  --edge: rgba(120, 150, 220, 0.12);
+  --edge-hi: rgba(120, 150, 220, 0.28);
+  --blue: #2f5bd3;
+  --blue-hi: #3d6ae6;
+  --blue-soft: rgba(47, 91, 211, 0.16);
+  --blue-text: #9db6ff;
+  --accent: #4a74e8 !important;
+  --t-0b0b0c: #08101e; --t-09090a: #070d19; --t-0a0a0b: #08101e; --t-0e0e10: #0b1222; --t-111113: #0d1526; --t-121214: #0d1526;
+  --t-16171a: #111b30; --t-18181a: #16203a; --t-1a1a1c: #16203a; --t-1f2023: #1a2540; --t-17181a: #141d33; --t-151618: #131c30; --t-161618: #131c30;
+}
+:root[data-theme=light] {
+  --blue: #1e40af;
+  --blue-hi: #1d3a9e;
+  --blue-soft: rgba(30, 64, 175, 0.09);
+  --blue-text: #1e40af;
+  --accent: #1e40af !important;
+}
+html .side { background: #070c18; }
+:root[data-theme=light] .side { background: #fff; }
+
+/* main buttons and highlights in blue */
+.btn-metal, :root[data-theme=light] .btn-metal, .banner .b-btn { background: var(--blue); color: #fff !important; }
+.btn-metal:hover, :root[data-theme=light] .btn-metal:hover, .banner .b-btn:hover { background: var(--blue-hi); color: #fff; }
+html .nav.active, html .nav.sub.active { background: var(--blue-soft); color: var(--t-ffffff); box-shadow: inset 2px 0 0 var(--blue); }
+html .nav.active svg { color: var(--blue-text); }
+html .tab.on { background: var(--blue); color: #fff !important; }
+:root[data-theme=light] .tab.on { background: var(--blue); box-shadow: none; }
+.avatar { background: var(--blue); color: #fff !important; }
+.k-signal { box-shadow: inset 0 0 0 1px rgba(74, 116, 232, .45); }
+.k-signal .tag, :root[data-theme=light] .k-signal .tag { background: var(--blue); color: #fff !important; }
+.sess.on .fill, .jbar span, .hw-bar > div, .jcheck.on .jbox, .hdot.on, .jblk-c.full, .jhab th.now .dd { background: var(--blue) !important; color: #fff !important; }
+.dnext .dot { background: var(--blue-text); }
+.dnext:hover, html .hw-link:hover, .jcardlink:hover { box-shadow: inset 0 0 0 1px rgba(74, 116, 232, .5); }
+.input:focus { border-color: var(--blue); }
+.jday.today { box-shadow: inset 0 0 0 1.5px var(--blue); }
+.live-dot::before { background: var(--blue-text); }
+.bubble .body a, .note a { color: var(--blue-text); }
+html[data-theme=light] .tabs .tab.on, html[data-theme=light] .viewas .tab.on { color: #fff !important; }
+:root:not([data-theme=light]) { --t-070708: #070d19; --t-050506: #050912; --t-060606: #060a14; }
