@@ -602,10 +602,8 @@ html .main { max-width: none; }
 .mt-tot td { border-top: 2px solid var(--t-26272a); font-weight: 700; }
 
 /* QTX x SD collab brand (free public dashboard) */
-html .brand-row.collab { gap: 9px; }
-html .brand-row.collab img.qtx { height: 30px; width: auto; }
-html .brand-row.collab .cx { font: 400 14px/1 Inter, sans-serif; color: #7c8088; }
-html .brand-row.collab img { height: 28px; }
-html .brand-row.collab .sep { height: 22px; }
-html .brand-row.collab .word { font-size: 9px; letter-spacing: 0.22em; }
-html .side .brand-row.collab { justify-content: center; align-self: stretch; }
+html .brand-row.collab { gap: 14px; }
+html .brand-row.collab img.qtx { height: 38px; width: auto; }
+html .brand-row.collab .cx { font: 400 18px/1 Inter, sans-serif; color: #7c8088; }
+html .brand-row.collab img { height: 38px; }
+html .side .brand-row.collab { display: flex !important; justify-content: center !important; width: 100% !important; align-self: stretch !important; margin-left: 0 !important; margin-right: 0 !important; padding: 4px 0 !important; }
