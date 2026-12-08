@@ -603,8 +603,8 @@ html .main { max-width: none; }
 
 /* QTX x SD collab brand (free public dashboard) */
 html .brand-row.collab { gap: 9px; }
-html .brand-row.collab img.qtx { height: 30px; width: auto; display: inline; }
-html .brand-row.collab .x { font: 400 14px/1 Inter, sans-serif; color: #7c8088; }
+html .brand-row.collab img.qtx { height: 30px; width: auto; }
+html .brand-row.collab .cx { font: 400 14px/1 Inter, sans-serif; color: #7c8088; }
 html .brand-row.collab img { height: 28px; }
 html .brand-row.collab .sep { height: 22px; }
 html .brand-row.collab .word { font-size: 9px; letter-spacing: 0.22em; }

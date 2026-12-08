@@ -107,7 +107,7 @@
   function brand(collab) {
     if (collab || isPublic()) {
       // free public dashboard: QTX x SD Trading Education partnership
-      return '<div class="brand-row collab"><img class="qtx" src="qtx-logo.png?v=1" alt="QTX"><span class="x">\u00d7</span><img class="logo-d" src="' + LOGO + '" alt="SD"><img class="logo-l" src="' + LOGO_DARK + '" alt="SD"><span class="sep"></span><span class="word">TRADING<br>EDUCATION</span></div>';
+      return '<div class="brand-row collab"><img class="qtx logo-d" src="qtx-logo-silver.png?v=1" alt="QTX"><img class="qtx logo-l" src="qtx-logo-silver-dark.png?v=1" alt="QTX"><span class="cx">\u00d7</span><img class="logo-d" src="' + LOGO + '" alt="SD"><img class="logo-l" src="' + LOGO_DARK + '" alt="SD"></div>';
     }
     return '<div class="brand-row"><img class="logo-d" src="' + LOGO + '" alt="SD"><img class="logo-l" src="' + LOGO_DARK + '" alt="SD"><span class="sep"></span><span class="word">TRADING<br>EDUCATION</span></div>';
   }
