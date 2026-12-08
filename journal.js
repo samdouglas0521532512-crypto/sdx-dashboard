@@ -10,7 +10,13 @@
   function head(eyebrow, a, b, sub) {
     return '<div style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">' + eyebrow + '</div><h1 class="title">' + esc(a) + (b ? ' <span class="metal-text">' + esc(b) + "</span>" : "") + "</h1>" + (sub ? '<div class="note">' + esc(sub) + "</div>" : "") + "</div>";
   }
-  function crumb(name) { return '<div class="note" style="font-size:13px;margin-bottom:-10px"><a href="#/journal" class="muted">Journal</a> / <span style="color:var(--t-e6e8eb)">' + esc(name) + "</span></div>"; }
+  var EMO = [[/entry model data/i, "📊"], [/entry model|new plan/i, "🎯"], [/setup/i, "🧩"], [/check ?list/i, "✅"], [/risk/i, "🛡️"], [/scaling/i, "🪜"], [/pre ?session/i, "🔍"], [/mech/i, "⚙️"], [/futures/i, "📉"],
+    [/funded discount/i, "🏷️"], [/funded/i, "🏦"], [/ai review/i, "🤖"], [/signal/i, "📡"], [/trade journal/i, "📓"], [/account progress/i, "📈"], [/live trade/i, "🔴"], [/gallery/i, "🖼️"], [/course/i, "📝"], [/book/i, "📚"],
+    [/habit/i, "🔁"], [/goals annually/i, "🏆"], [/goal/i, "🥇"], [/monthly/i, "🗓️"], [/weekly/i, "📅"], [/currency|pairs/i, "💱"], [/pips/i, "📏"], [/drawdown/i, "🧮"], [/gym/i, "🏋️"], [/cardio/i, "🏃"], [/meal/i, "🥗"],
+    [/lot siz/i, "⚖️"], [/calendar/i, "🗓️"], [/broker/i, "🏛️"], [/tradingview/i, "📈"]];
+  function emo(name) { for (var i = 0; i < EMO.length; i++) if (EMO[i][0].test(name || "")) return EMO[i][1]; return "📄"; }
+  var SEC_STYLE = { "PLANNING": ["🧠", "blue"], "DATA": ["📊", "teal"], "JOURNAL": ["📓", "red"], "TRADING TOOLS": ["🧰", "amber"], "GOALS": ["🏆", "gold"], "TRADING": ["💹", "green"], "HEALTH & FITNESS": ["💪", "pink"], "TRADING ESSENTIALS": ["⚡", "purple"], "FUNDED DISCOUNTS": ["🏷️", "orange"] };
+  function crumb(name) { return '<div class="note nt-crumb" style="font-size:13px"><a href="#/journal" class="muted">📓 Journal</a> / <span style="color:var(--t-e6e8eb)">' + emo(name) + " " + esc(name) + '</span></div><div class="nt-emoji">' + emo(name) + "</div>"; }
   function tile(k, v, cls) { return '<div class="tile"><span class="k">' + esc(k) + '</span><span class="v ' + (cls || "") + '">' + esc(v) + "</span></div>"; }
   function money(n) { if (n == null || isNaN(n)) return "—"; var v = Math.abs(Math.round(n * 100) / 100); return (n < 0 ? "-$" : "$") + v.toLocaleString("en-US", { maximumFractionDigits: 2 }); }
   function num(x) { return x === "" || x == null || isNaN(parseFloat(x)) ? null : parseFloat(x); }
@@ -148,10 +154,11 @@
   var EXT = '<svg class="nt-pg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v6H4V6h6"/></svg>';
   function sectionCard(sec) {
     var items = sec[1].filter(function (it) { return !/^\+ /.test(it[0]); }), adds = sec[1].filter(function (it) { return /^\+ /.test(it[0]); });
-    return '<section class="nt-sec"><div class="nt-h">' + esc(sec[0].charAt(0) + sec[0].slice(1).toLowerCase()) + '</div><div class="nt-d">' + esc(SEC_INFO[sec[0]] || "") + "</div>" +
+    var st = SEC_STYLE[sec[0]] || ["📁", "blue"];
+    return '<section class="nt-sec c-' + st[1] + '"><div class="nt-h"><span class="nt-se">' + st[0] + "</span>" + esc(sec[0].charAt(0) + sec[0].slice(1).toLowerCase()) + '</div><div class="nt-d">' + esc(SEC_INFO[sec[0]] || "") + "</div>" +
       items.map(function (it) {
         var ext = it[2], dead = it[1] === "javascript:void(0)";
-        return '<a class="nt-link' + (dead ? " dead" : "") + '" href="' + esc(it[1]) + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + ">" + (ext ? EXT : PG) + "<span>" + esc(it[0]) + "</span>" + (dead ? '<em>soon</em>' : "") + "</a>";
+        return '<a class="nt-link' + (dead ? " dead" : "") + '" href="' + esc(it[1]) + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + ">" + '<i class="nt-e">' + emo(it[0]) + "</i><span>" + esc(it[0]) + "</span>" + (ext ? EXT : "") + (dead ? '<em>soon</em>' : "") + "</a>";
       }).join("") +
       adds.map(function (it) { return '<a class="nt-link nt-add" href="' + esc(it[1]) + '"><span class="nt-plus">+</span><span>' + esc(it[0].replace(/^\+ /, "")) + "</span></a>"; }).join("") + "</section>";
   }
@@ -233,7 +240,7 @@
   }
 
   async function hub(page) {
-    var heroHtml = '<header class="nt-head"><div class="nt-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="14" y2="13"/></svg></div><h1 class="nt-title">My journal</h1><div class="nt-sub">Everything you log, in one place. Your plans, your data, your trades and your goals.</div></header>';
+    var heroHtml = '<header class="nt-head"><div class="nt-emoji big">📓</div><h1 class="nt-title">My journal</h1><div class="nt-sub">Everything you log, in one place. Your plans, your data, your trades and your goals.</div></header>';
     page.innerHTML = heroHtml + '<div class="note">Loading your journal…</div>';
     var err = await load(); if (err) { page.innerHTML = heroHtml + setupNote(err); return; }
     try { OV.data = await gatherAll(); } catch (e) { OV.data = { trades: [], signals: [] }; }

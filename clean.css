@@ -457,3 +457,33 @@ html .main { max-width: none; }
 .nt-page .tiles .tile { border-top-color: var(--edge); }
 .nt-block summary::-webkit-details-marker { display: none; }
 @media (max-width: 760px) { html .tab { padding: 0 10px; font-size: 12.5px; } }
+
+/* ---------- journal: emojis and colour ---------- */
+.nt-crumb { margin-bottom: -6px; }
+.nt-emoji { font-size: 44px; line-height: 1; margin: 6px 0 -8px; }
+.nt-emoji.big { font-size: 56px; margin: 4px 0 6px; }
+.nt-e { font-style: normal; width: 20px; text-align: center; flex: none; font-size: 15px; }
+.nt-link .nt-pg { margin-left: auto; width: 13px; height: 13px; }
+.nt-se { display: inline-flex; width: 28px; height: 28px; border-radius: 7px; align-items: center; justify-content: center; font-size: 15px; margin-right: 10px; background: var(--sc-bg); }
+.nt-h { display: flex; align-items: center; border-bottom: 2px solid var(--sc); color: var(--sc-t) !important; }
+.nt-sec { --sc: #4a74e8; --sc-bg: rgba(74,116,232,.16); --sc-t: #a9bff7; }
+.c-blue   { --sc: #4a74e8; --sc-bg: rgba(74,116,232,.16); --sc-t: #a9bff7; }
+.c-teal   { --sc: #2bb3a3; --sc-bg: rgba(43,179,163,.16); --sc-t: #8fe0d6; }
+.c-red    { --sc: #c2414f; --sc-bg: rgba(194,65,79,.18); --sc-t: #f0a3ad; }
+.c-amber  { --sc: #d98b2b; --sc-bg: rgba(217,139,43,.16); --sc-t: #f2c48d; }
+.c-gold   { --sc: #c9a45c; --sc-bg: rgba(201,164,92,.18); --sc-t: #ead39f; }
+.c-green  { --sc: #3fae6b; --sc-bg: rgba(63,174,107,.16); --sc-t: #9fe0b8; }
+.c-pink   { --sc: #d0569a; --sc-bg: rgba(208,86,154,.16); --sc-t: #f2a9d1; }
+.c-purple { --sc: #8b63d9; --sc-bg: rgba(139,99,217,.18); --sc-t: #c9b3f4; }
+.c-orange { --sc: #e06a3b; --sc-bg: rgba(224,106,59,.16); --sc-t: #f5b294; }
+:root[data-theme=light] .nt-sec { --sc-t: var(--sc); }
+.nt-sec .nt-link:hover { background: var(--sc-bg); }
+.nt-sec .nt-add .nt-plus { color: var(--sc); }
+/* coloured section headings inside journal pages */
+.nt-block:nth-child(6n+1) .jblk-h { border-bottom-color: rgba(74,116,232,.5); }
+.nt-block:nth-child(6n+2) .jblk-h { border-bottom-color: rgba(43,179,163,.5); }
+.nt-block:nth-child(6n+3) .jblk-h { border-bottom-color: rgba(217,139,43,.5); }
+.nt-block:nth-child(6n+4) .jblk-h { border-bottom-color: rgba(139,99,217,.5); }
+.nt-block:nth-child(6n+5) .jblk-h { border-bottom-color: rgba(208,86,154,.5); }
+.nt-block:nth-child(6n+6) .jblk-h { border-bottom-color: rgba(63,174,107,.5); }
+.nt-callout { background: rgba(201,164,92,.08); box-shadow: inset 3px 0 0 var(--gold); }
