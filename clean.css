@@ -233,3 +233,26 @@ html .nav.active, html .nav.sub.active { box-shadow: inset 2px 0 0 var(--gold); 
 .dnext .dot, .live-dot::before { background: var(--gold); }
 .hw-sum .go span:last-child, .go span[style*="accent"] { color: var(--gold) !important; }
 .dhead h1::after { content: ""; display: block; width: 28px; height: 2px; margin-top: 10px; border-radius: 2px; background: var(--gold); }
+
+/* ---------- dark red + silver (replaces the blue and gold above) ---------- */
+:root:not([data-theme=light]) {
+  --bg: #0a0b0d; --panel: #111316; --glass: #111316;
+  --edge: rgba(255, 255, 255, 0.07); --edge-hi: rgba(255, 255, 255, 0.16);
+  --blue: #7a1c2a; --blue-hi: #8e2232; --blue-soft: rgba(122, 28, 42, 0.24); --blue-text: #e3a0aa;
+  --accent: #8e2232 !important;
+  --gold: #c9ced6; --gold-soft: rgba(201, 206, 214, 0.35);
+  --t-0b0b0c: #0c0d10; --t-09090a: #0b0c0e; --t-0a0a0b: #0c0d10; --t-0e0e10: #111316; --t-111113: #131518; --t-121214: #131518;
+  --t-16171a: #181a1e; --t-18181a: #1c1e22; --t-1a1a1c: #1c1e22; --t-1f2023: #202226; --t-17181a: #1a1c20; --t-151618: #17191c; --t-161618: #17191c;
+  --t-070708: #0b0c0e; --t-050506: #08090a; --t-060606: #0a0b0d;
+}
+:root[data-theme=light] {
+  --blue: #7a1c2a; --blue-hi: #8e2232; --blue-soft: rgba(122, 28, 42, 0.08); --blue-text: #7a1c2a;
+  --accent: #7a1c2a !important;
+  --gold: #6b717a; --gold-soft: rgba(107, 113, 122, 0.35);
+}
+html .side { background: #0c0d10; }
+:root[data-theme=light] .side { background: #fff; }
+html .side .label, html .eyebrow { color: #9aa0a8; }
+:root[data-theme=light] .side .label, :root[data-theme=light] .eyebrow { color: #6b717a; }
+.k-signal { box-shadow: inset 0 0 0 1px rgba(142, 34, 50, 0.55); }
+.dnext:hover, html .hw-link:hover, .jcardlink:hover { box-shadow: inset 0 0 0 1px rgba(142, 34, 50, 0.6); }
