@@ -97,12 +97,9 @@
 
   // Free public account (anyone who signs up with their email)
   var PUBLIC_NAV = [
-    ["START", [["dashboard", "Dashboard", "dashboard"], ["journal", "Trade Journal", "journal"]]],
-    ["LEARN", [["education", "Free Education", "education"]]],
-    ["TOOLKIT", [["calendar", "News Calendar", "calendar"], ["lots", "Lot Sizing", "lots"], ["propcalc", "Prop Firm Calculator", "progress"]]],
-    ["RESULTS", [["tracker", "SDX Results", "tracker"], ["upgrade", "Upgrade", "edu"]]]
+    ["MENU", [["dashboard", "Dashboard", "dashboard"], ["journal", "Trade Journal", "journal"], ["education", "Free Bootcamp", "education"], ["toolkit", "Tool Kit", "lots"], ["indicator", "Indicator", "indicator"], ["service", "Trade Service", "service"], ["upgrade", "Upgrade", "edu"]]]
   ];
-  var PUBLIC_ROUTES = ["dashboard", "journal", "education", "calendar", "lots", "propcalc", "tracker", "upgrade"];
+  var PUBLIC_ROUTES = ["dashboard", "journal", "education", "toolkit", "indicator", "service", "upgrade", "calendar", "lots", "propcalc", "tracker"];
   function isPublic() { return !!state.member && state.member.plan === "Public"; }
   var ELITE_ONLY = ["journal", "review", "calls"];
   var ADMIN_ONLY_NAV = ["scanners"]; // scanners hidden from Elite and free members
@@ -305,7 +302,7 @@
     }).join("");
     var nm = state.member.name || state.session.user.email.split("@")[0];
     var initials = nm.split(/\s+/).map(function (w) { return w[0]; }).join("").slice(0, 2).toUpperCase();
-    var titles = { propcalc: "Prop Firm Calculator", upgrade: "Upgrade", dashboard: "Dashboard", prep: "Daily Prep", progress: "My Progress", service: "Trade Ideas", tracker: "Trade Tracker", indicator: "Custom Indicator", breakdowns: "Trade Breakdowns", live: "Live Sessions", journal: "Journal", calendar: "Calendar", lots: "Lot Sizing", education: "Education", results: "My Results", coach: "AI Coach", review: "Trade Review", calls: "1-1 Booking", callreqs: "1-1 Requests", support: "Support", admin: "Admin", scandata: "Entry model data", manualbt: "Manual backtest", fbjournal: "Failed Break journal", socials: "Socials", brokers: "Brokers" };
+    var titles = pubAcc ? { dashboard: "Dashboard", journal: "Trade Journal", education: "Free Bootcamp", toolkit: "Tool Kit", indicator: "Indicator", service: "Trade Service", upgrade: "Upgrade", tracker: "Trade Service", calendar: "Tool Kit", lots: "Tool Kit", propcalc: "Tool Kit" } : { propcalc: "Prop Firm Calculator", upgrade: "Upgrade", dashboard: "Dashboard", prep: "Daily Prep", progress: "My Progress", service: "Trade Ideas", tracker: "Trade Tracker", indicator: "Custom Indicator", breakdowns: "Trade Breakdowns", live: "Live Sessions", journal: "Journal", calendar: "Calendar", lots: "Lot Sizing", education: "Education", results: "My Results", coach: "AI Coach", review: "Trade Review", calls: "1-1 Booking", callreqs: "1-1 Requests", support: "Support", admin: "Admin", scandata: "Entry model data", manualbt: "Manual backtest", fbjournal: "Failed Break journal", socials: "Socials", brokers: "Brokers" };
     app.innerHTML =
       '<div class="mbar"><button class="mbtn" id="menuBtn" aria-label="Open menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>' + brand() + '<button class="theme-btn" type="button"></button></div>' +
       '<div class="shell"><div class="scrim" id="scrim"></div><nav class="side" id="side" aria-label="Main menu">' + brand() + nav +
@@ -333,7 +330,19 @@
     var page = document.getElementById("page");
     if (pubAcc && cur === "dashboard") window.SDX_PAGES.pubhome(page);
     else if (pubAcc && cur === "journal") window.SDX_PAGES.pubjournal(page);
-    else if (pubAcc && cur === "tracker") { renderTracker(page); page.insertAdjacentHTML("beforeend", window.SDX_PAGES.upgradeStrip()); }
+    else if (pubAcc && (cur === "toolkit" || cur === "calendar" || cur === "lots" || cur === "propcalc")) {
+      var tk = cur === "toolkit" ? (location.hash.replace(/^#\/?/, "").split("/")[1] || "calendar") : cur;
+      if (["calendar", "lots", "propcalc"].indexOf(tk) < 0) tk = "calendar";
+      page.innerHTML = '<div class="tabs">' + [["calendar", "News Calendar"], ["lots", "Lot Size Calculator"], ["propcalc", "Prop Firm Calculator"]].map(function (t) { return '<a class="tab' + (t[0] === tk ? " on" : "") + '" href="#/toolkit/' + t[0] + '" style="display:inline-flex;align-items:center">' + t[1] + "</a>"; }).join("") + '</div><div id="tkpage" style="display:flex;flex-direction:column;gap:20px"></div>';
+      window.SDX_PAGES[tk](document.getElementById("tkpage"));
+    }
+    else if (pubAcc && (cur === "service" || cur === "tracker")) {
+      var tg = window.SDX_CONFIG.FREE_TRADE_SERVICE_URL || "#/upgrade";
+      page.innerHTML = '<section class="hero"><h1>Trade Service</h1><div>My trade ideas, sent live on Telegram for free. Here are the results so far, month by month.</div></section>' +
+        '<section class="card pad" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap"><div><div style="font-size:15px;font-weight:600">Get the trades as I take them</div><div class="note" style="font-size:13px">XAUUSD Vault, Mech Model and SDX Trade Ideas. Entry, stop loss and take profit on every trade.</div></div><a class="btn btn-metal" href="' + esc(tg) + '" target="_blank" rel="noopener">Join the Trade Service</a></section>' +
+        '<div id="tpage" style="display:flex;flex-direction:column;gap:20px"></div>';
+      renderTracker(document.getElementById("tpage"));
+    }
     else if (cur === "dashboard") renderDashboard(page);
     else if (cur === "prep" && window.SDX_PREP) window.SDX_PREP(page, { elite: !free, name: state.member.name || "" });
     else if (cur === "progress" && window.SDX_PROGRESS) window.SDX_PROGRESS(page, { elite: !free, name: state.member.name || "" });
@@ -885,7 +894,7 @@
     if (!(state.sheet && state.sheet[key])) {
       page.innerHTML = trTabs(key) + '<div class="note">Loading…</div>'; bindTr(page);
       var waits = [loadSheet(key)]; if (key === "mech" && !state.mech) waits.push(loadMech());
-      Promise.all(waits).then(function () { if (route() === "tracker" && (state.trKey || "vault") === key) renderTracker(page); });
+      Promise.all(waits).then(function () { if ((route() === "tracker" || route() === "service") && (state.trKey || "vault") === key) renderTracker(page); });
       return;
     }
     var MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];

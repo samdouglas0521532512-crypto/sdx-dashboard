@@ -36,11 +36,11 @@
   // ======================= HOME =======================
   var CARDS = [
     ["journal", "journal", "Trade Journal", "Log every trade and see your win rate and total R."],
-    ["education", "education", "Free Education", "Free training videos to get you started the right way."],
-    ["calendar", "calendar", "News Calendar", "The news coming up this week and how it can move price."],
-    ["lots", "lots", "Lot Size Calculator", "Work out your lot size so you risk the same every trade."],
-    ["propcalc", "progress", "Prop Firm Calculator", "See what it takes to pass a funded challenge."],
-    ["tracker", "tracker", "SDX Results", "Every SDX trade idea tracked, wins and losses."]
+    ["education", "education", "Free Bootcamp", "Free training, step by step, to get you started the right way."],
+    ["toolkit", "lots", "Tool Kit", "News calendar, lot size calculator and prop firm calculator."],
+    ["indicator", "indicator", "Indicator", "My free TradingView indicator for marking out market structure."],
+    ["service", "service", "Trade Service", "My trade ideas on Telegram, with the results month by month."],
+    ["upgrade", "edu", "Upgrade", "See what you get in the Trade Service and the Elite Pack."]
   ];
   P.pubhome = function (page) {
     var st = X().state, nm = (st.member && st.member.name) || st.session.user.email.split("@")[0];
@@ -156,7 +156,7 @@
   // ======================= UPGRADE =======================
   P.upgrade = function (page) {
     var plans = [
-      ["FREE ACCOUNT", "Free", "What you have now", ["Simple trade journal", "Free education videos", "News calendar", "Lot size and prop firm calculators", "SDX results"], "", "", false],
+      ["FREE ACCOUNT", "Free", "What you have now", ["Simple trade journal", "Free bootcamp", "Tool kit: news calendar, lot size and prop firm calculators", "Free indicator", "Trade Service results"], "", "", false],
       ["TRADE SERVICE", "Free", "Join on Telegram", ["Everything in the free account", "SDX Trade Ideas sent live", "XAUUSD Vault and Mech Model trades", "Signal journal to track the trades you copy", "Live sessions timetable"], tgUrl(), "Join the Trade Service", false],
       ["ELITE PACK", "£399", "One payment", ["Everything in the Trade Service", "The full journal: plans, goals, data and entry models", "AI review on every part of your journal", "Personal trade reviews from me", "1-1 mentorship calls with me or Harley", "Full education"], C().ELITE_PACK_URL, "Get the Elite Pack", true]
     ];

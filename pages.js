@@ -178,7 +178,7 @@
   function motivation(st) {
     var days = st.last ? Math.floor((Date.now() - new Date(st.last).getTime()) / 864e5) : null;
     if (isPub()) {
-      if (!st.total) return ["Your free training is on its way.", "The videos will show here as soon as they're up."];
+      if (!st.total) return ["Your free bootcamp is on its way.", "The videos will show here as soon as they're up."];
       if (st.done >= st.total) return ["You've finished every video.", "Now put it into practice and log every trade in your journal."];
       if (st.done === 0 && !st.last) return ["Start with Day 1.", "It sets you up for everything else in the training."];
     }
@@ -224,12 +224,12 @@
       var pub = isPub(), soonList = pub ? PUB_EDU[0][1].filter(function (x) { return !x[2]; }) : [];
       var cheat = pub && window.SDX_CONFIG.FREE_CHEATSHEET_URL ? '<section class="card pad" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap"><div><div style="font-size:14px;font-weight:600">Free trading cheatsheet</div><div class="note" style="font-size:13px">The basics on one page to keep next to your charts.</div></div><a class="btn btn-metal" href="' + esc(window.SDX_CONFIG.FREE_CHEATSHEET_URL) + '" target="_blank" rel="noopener">Download</a></section>' : "";
       if (pub && !all.length) {
-        page.innerHTML = '<section class="hero"><h1>Free Training</h1><div>Step by step. Each lesson has a video with notes underneath.</div></section>' + cheat +
-          '<section class="card pad" style="display:flex;flex-direction:column;gap:6px"><div class="sec-t" style="margin-bottom:6px">Your free training is on its way</div>' +
+        page.innerHTML = '<section class="hero"><h1>Free Bootcamp</h1><div>Step by step. Each lesson has a video with notes underneath.</div></section>' + cheat +
+          '<section class="card pad" style="display:flex;flex-direction:column;gap:6px"><div class="sec-t" style="margin-bottom:6px">Your free bootcamp is on its way</div>' +
           soonList.map(function (x, i) { return '<div class="les-step"><span class="les-n">' + (i + 1) + '</span><span class="les-st"><span class="les-tt">' + esc(x[0]) + '</span><span class="les-tm">Coming soon</span></span></div>'; }).join("") + "</section>";
         return;
       }
-      page.innerHTML = '<section class="hero"><h1>' + (pub ? "Free Training" : "Education") + '</h1><div>Step by step. Watch each lesson, read the notes underneath, then move on to the next.</div></section>' + cheat +
+      page.innerHTML = '<section class="hero"><h1>' + (pub ? "Free Bootcamp" : "Education") + '</h1><div>Step by step. Watch each lesson, read the notes underneath, then move on to the next.</div></section>' + cheat +
         '<div class="les-wrap"><aside class="les-side card"><div class="les-prog"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:13px;font-weight:600">Your progress</span><span class="muted" style="font-size:12px">' + st.done + " of " + st.total + " done</span></div>" + progressBar(pct) + "</div>" + steps + "</aside>" +
         '<article class="les-main">' + (v ? '<div class="muted" style="font-size:12px">Lesson ' + (cur + 1) + " of " + all.length + "</div><h2 class=\"les-h\">" + esc(v[0]) + "</h2>" +
           '<video id="lesVid" src="' + esc(v[2]) + '" poster="' + esc(v[2].replace(/\.mp4$/i, ".jpg")) + '" controls playsinline preload="metadata" controlsList="nodownload" disablePictureInPicture oncontextmenu="return false"></video>' +
