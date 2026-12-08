@@ -144,14 +144,16 @@
     "TRADING ESSENTIALS": "Tools you will use every day.",
     "FUNDED DISCOUNTS": "Deals on prop firm accounts."
   };
+  var PG = '<svg class="nt-pg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/></svg>';
+  var EXT = '<svg class="nt-pg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v6H4V6h6"/></svg>';
   function sectionCard(sec) {
     var items = sec[1].filter(function (it) { return !/^\+ /.test(it[0]); }), adds = sec[1].filter(function (it) { return /^\+ /.test(it[0]); });
-    return '<section class="card jsec"><div class="jsec-h"><div><div class="jsec-t">' + esc(sec[0].charAt(0) + sec[0].slice(1).toLowerCase()) + '</div><div class="jsec-d">' + esc(SEC_INFO[sec[0]] || "") + '</div></div><span class="jsec-n">' + items.length + "</span></div>" +
-      '<div class="jsec-l">' + items.map(function (it) {
+    return '<section class="nt-sec"><div class="nt-h">' + esc(sec[0].charAt(0) + sec[0].slice(1).toLowerCase()) + '</div><div class="nt-d">' + esc(SEC_INFO[sec[0]] || "") + "</div>" +
+      items.map(function (it) {
         var ext = it[2], dead = it[1] === "javascript:void(0)";
-        return '<a class="jrow' + (dead ? " dead" : "") + '" href="' + esc(it[1]) + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + "><span>" + esc(it[0]) + '</span><span class="jarrow">' + (dead ? "SOON" : ext ? "↗" : "›") + "</span></a>";
-      }).join("") + "</div>" +
-      (adds.length ? '<div class="jsec-a">' + adds.map(function (it) { return '<a class="chip" href="' + esc(it[1]) + '">' + esc(it[0]) + "</a>"; }).join("") + "</div>" : "") + "</section>";
+        return '<a class="nt-link' + (dead ? " dead" : "") + '" href="' + esc(it[1]) + '"' + (ext ? ' target="_blank" rel="noopener"' : "") + ">" + (ext ? EXT : PG) + "<span>" + esc(it[0]) + "</span>" + (dead ? '<em>soon</em>' : "") + "</a>";
+      }).join("") +
+      adds.map(function (it) { return '<a class="nt-link nt-add" href="' + esc(it[1]) + '"><span class="nt-plus">+</span><span>' + esc(it[0].replace(/^\+ /, "")) + "</span></a>"; }).join("") + "</section>";
   }
 
   // ======================= OVERVIEW (journal home) =======================
@@ -231,7 +233,7 @@
   }
 
   async function hub(page) {
-    var heroHtml = '<section class="hero" style="min-height:170px"><div class="eyebrow">MEMBERS JOURNAL</div><h1>Your journal.</h1><div style="font-size:14px;color:#2a2c30;max-width:520px">Everything you log, in one place, broken down so you can see what is working and what is not.</div></section>';
+    var heroHtml = '<header class="nt-head"><div class="nt-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><line x1="8" y1="9" x2="16" y2="9"/><line x1="8" y1="13" x2="14" y2="13"/></svg></div><h1 class="nt-title">My journal</h1><div class="nt-sub">Everything you log, in one place. Your plans, your data, your trades and your goals.</div></header>';
     page.innerHTML = heroHtml + '<div class="note">Loading your journal…</div>';
     var err = await load(); if (err) { page.innerHTML = heroHtml + setupNote(err); return; }
     try { OV.data = await gatherAll(); } catch (e) { OV.data = { trades: [], signals: [] }; }
@@ -248,6 +250,8 @@
     var funded = of("facc");
 
     var html = heroHtml +
+      '<div class="nt-cols">' + hubSections().map(sectionCard).join("") + "</div>" +
+      '<div class="nt-div"><span>Overview</span></div>' +
       '<section class="card pad jsum"><span class="eyebrow">YOUR SUMMARY</span><div class="jsum-t">' + esc(summarySentence(T)) + "</div></section>" +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div class="tabs">' + SRC.map(function (s) { return '<button class="tab' + (OV.src === s[0] ? " on" : "") + '" data-src="' + s[0] + '">' + s[1] + "</button>"; }).join("") + '</div><span class="muted" style="font-size:12px">' + (OV.src === "bt" ? "From your Entry Model Data" : OV.src === "mine" ? "From your trade journal, live trades and futures" : "Everything you have logged") + "</span></div>" +
       '<div class="tiles" style="padding:2px 0 6px">' + tile("Trades", S.n) + tile("Win rate", S.wr + "%") + tile("Total", signR(S.r), cls(S.r)) + tile("Average", signR(S.avg), cls(S.avg)) + tile("This month", signR(sm.r), cls(sm.r)) + tile(cur.w ? "Win streak" : "Losing streak", cur.n, cur.n ? (cur.w ? "pos" : "neg") : "") + "</div>" +
@@ -274,8 +278,7 @@
           "</div></section>" +
       "</div>" +
       '<a href="#/journal/ai" class="card pad" style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;color:var(--t-f4f4f5)"><div><div class="eyebrow">AI REVIEW</div><div style="font:600 20px var(--sg);margin-top:6px">Get the AI coach to go through all of it.</div><div class="note" style="font-size:13px">Setups, pairs, sessions, days, funded accounts, plans, habits and reviews. What is good and what to fix.</div></div><span class="btn btn-metal">Review my journal</span></a>' +
-      '<div style="display:flex;flex-direction:column;gap:6px;margin-top:6px">' + head("SECTIONS", "All your", "pages.", "Everything you fill in. Tap any page to open it.") + "</div>" +
-      '<div class="jsecs">' + hubSections().map(sectionCard).join("") + "</div>";
+      "";
     page.innerHTML = html;
     $$("[data-src]", page).forEach(function (b) { b.onclick = function () { OV.src = b.dataset.src; drawHub(page, heroHtml); }; });
     $$("[data-cal]", page).forEach(function (b) {
@@ -473,9 +476,9 @@
         '<span class="muted" id="dMsg" style="font-size:12px"></span>';
     } else {
       var allC = 0, allD = 0; blocks.forEach(function (b) { if (b.type === "check") b.items.forEach(function (x) { allC++; if (x.d) allD++; }); });
-      if (allC) html += '<section class="card pad" style="display:flex;align-items:center;gap:18px;flex-wrap:wrap"><div style="min-width:120px"><div class="eyebrow">PROGRESS</div><div class="jbig" style="margin-top:4px">' + Math.round(allD / allC * 100) + '%</div></div><div style="flex:1;min-width:200px">' + bar(Math.round(allD / allC * 100)) + '<div class="note" style="font-size:12px;margin-top:8px">' + allD + " of " + allC + " ticked</div></div></section>";
+      if (allC) html += '<section class="nt-callout" style="display:flex;align-items:center;gap:18px;flex-wrap:wrap"><div style="min-width:120px"><div class="eyebrow">PROGRESS</div><div class="jbig" style="margin-top:4px">' + Math.round(allD / allC * 100) + '%</div></div><div style="flex:1;min-width:200px">' + bar(Math.round(allD / allC * 100)) + '<div class="note" style="font-size:12px;margin-top:8px">' + allD + " of " + allC + " ticked</div></div></section>";
       html += '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(' + (cols >= 3 ? 260 : cols === 2 ? 320 : 520) + 'px,1fr));gap:16px;align-items:start">' +
-        blocks.map(function (b, bi) { return '<section class="card pad" style="' + (b.type === "images" || b.type === "text" ? "grid-column:1/-1;" : "") + '">' + viewBlock(b, bi) + "</section>"; }).join("") + "</div>" +
+        blocks.map(function (b, bi) { return '<section class="nt-block" style="' + (b.type === "images" || b.type === "text" ? "grid-column:1/-1;" : "") + '">' + viewBlock(b, bi) + "</section>"; }).join("") + "</div>" +
         (blocks.length ? "" : '<section class="card pad note">This page is empty. Tap Edit to add sections.</section>');
     }
     page.innerHTML = html;
@@ -684,7 +687,7 @@
       html += '<div class="grid-cards">' + rows.map(function (r) { return '<button data-row="' + r.id + '" class="card" style="text-align:left;border:none;cursor:pointer;color:var(--t-f4f4f5);padding:18px;display:flex;flex-direction:column;gap:10px;font:13px Inter">' + cfg.card(r) + "</button>"; }).join("") + "</div>";
     } else {
       var cols = cfg.cols;
-      html += '<section class="card"><div class="scroll-x"><table style="min-width:' + Math.max(560, cols.length * 100) + 'px"><thead><tr style="background:var(--t-0c0c0d)">' + cols.map(function (c) { return "<th>" + esc(c[1]) + "</th>"; }).join("") + "</tr></thead><tbody>" +
+      html += '<section class="nt-db"><div class="scroll-x"><table style="min-width:' + Math.max(560, cols.length * 100) + 'px"><thead><tr>' + cols.map(function (c) { return "<th>" + esc(c[1]) + "</th>"; }).join("") + "</tr></thead><tbody>" +
         rows.map(function (r) { return '<tr data-row="' + r.id + '" style="cursor:pointer">' + cols.map(function (c) { var v = c[2] ? c[2](r.data) : esc(r.data[c[0]] == null ? "" : r.data[c[0]]); return "<td>" + v + "</td>"; }).join("") + "</tr>"; }).join("") + "</tbody></table></div></section>";
     }
     if (TB.open) {
@@ -1114,6 +1117,7 @@
   // ======================= ROUTER =======================
   P.journal = function (page, sub) {
     sub = sub || [];
+    page.classList.add("nt-page");
     var s = sub[0];
     TB.open = null; FA.open = null; RV.open = null;
     if (s === "signals") { location.replace("#/tracker/mine"); return; }

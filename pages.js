@@ -37,22 +37,36 @@
   document.head.appendChild(css);
 
   // ======================= TRADE BREAKDOWNS =======================
-  var bdFilter = "all";
+  var bdFilter = "all", bdOpen = null;
+  // Add a breakdown video by trade number, e.g. 14: "breakdown-14.mp4" (file in the dashboard folder) or a full video link
+  var BD_VIDEOS = {};
   P.breakdowns = function (page) {
-    var T = X().TRADES.map(function (t, i) { return { n: i + 1, month: t[0], pair: t[1], w: t[2], rr: t[3], r: t[5] }; }).reverse();
+    var T = X().TRADES.map(function (t, i) { return { n: i + 1, month: t[0], pair: t[1], w: t[2], rr: t[3], risk: t[4], r: t[5], vid: BD_VIDEOS[i + 1] || "" }; }).reverse();
     var shown = T.filter(function (c) { return bdFilter === "all" || c.w === bdFilter; });
-    var F = [["all", "All trades"], ["Win", "Wins"], ["Loss", "Losses"], ["BE", "Breakevens"]];
-    page.innerHTML = head("VIDEO BREAKDOWNS", "Trade", "breakdowns.", "Every trade sent out, broken down on video.") +
-      '<div class="chips">' + F.map(function (f) { return '<button class="chip' + (f[0] === bdFilter ? " on" : "") + '" data-f="' + f[0] + '">' + f[1] + "</button>"; }).join("") + "</div>" +
-      '<div class="grid-cards">' + shown.map(function (c) {
-        var cls = c.w === "Win" ? "pos" : c.w === "Loss" ? "neg" : "";
-        var tagBg = c.w === "Win" ? "var(--t-13261a)" : c.w === "Loss" ? "var(--t-2e1313)" : "var(--t-1c1c1e)";
-        var tagC = c.w === "Win" ? "var(--t-7fd99a)" : c.w === "Loss" ? "var(--t-ff8a8a)" : "var(--t-c9ccd1)";
-        return '<div class="card"><div class="vid"><span class="eyebrow" style="position:absolute;top:12px;left:14px">' + esc(c.pair) + '</span><div class="play"><svg width="18" height="18" viewBox="0 0 24 24" fill="#0a0a0a"><polygon points="8 5 19 12 8 19"/></svg></div><span class="muted" style="position:absolute;bottom:10px;right:14px;font-size:11px">Video coming soon</span></div>' +
-          '<div style="padding:16px 18px;display:flex;flex-direction:column;gap:10px"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-family:var(--sg);font-size:17px;font-weight:600">Trade ' + c.n + '</span><span class="tag" style="background:' + tagBg + ";color:" + tagC + '">' + (c.w === "BE" ? "BREAKEVEN" : c.w.toUpperCase()) + "</span></div>" +
-          '<div style="display:flex;justify-content:space-between;align-items:flex-end"><div class="note" style="font-size:12px">Sent ' + esc(c.month) + "<br>" + esc(c.pair) + " · RR " + esc(c.rr) + '</div><span class="' + cls + '" style="font-family:var(--sg);font-size:20px;font-weight:700">' + esc(c.r) + "</span></div></div></div>";
-      }).join("") + "</div>";
-    $$(".chip", page).forEach(function (b) { b.onclick = function () { bdFilter = b.dataset.f; P.breakdowns(page); }; });
+    var F = [["all", "All"], ["Win", "Wins"], ["Loss", "Losses"], ["BE", "Breakevens"]];
+    var lab = function (w) { return w === "BE" ? "Breakeven" : w; };
+    var cls = function (w) { return w === "Win" ? "pos" : w === "Loss" ? "neg" : ""; };
+    var thumb = function (c, big) {
+      return '<div class="bd-thumb ' + (big ? "big " : "") + cls(c.w) + '"><span class="bd-pair">' + esc(c.pair) + '</span><span class="bd-res">' + esc(c.r) + "</span>" +
+        '<span class="bd-play"><svg viewBox="0 0 24 24" fill="currentColor"><polygon points="8 5 19 12 8 19"/></svg></span>' + (c.vid ? "" : '<span class="bd-soon">Video coming soon</span>') + "</div>";
+    };
+    var feat = shown[0];
+    var groups = [];
+    shown.slice(1).forEach(function (c) { var g = groups[groups.length - 1]; if (!g || g.m !== c.month) groups.push(g = { m: c.month, list: [] }); g.list.push(c); });
+    var featHtml = feat ? '<section class="card bd-feat">' + (bdOpen === feat.n && feat.vid ? '<video src="' + esc(feat.vid) + '" controls autoplay playsinline class="bd-video"></video>' : '<button class="bd-open" data-n="' + feat.n + '">' + thumb(feat, true) + "</button>") +
+      '<div class="bd-info"><div class="muted" style="font-size:12px">Latest breakdown</div><div class="bd-t">Trade ' + feat.n + " · " + esc(feat.pair) + '</div>' +
+      '<div class="bd-big ' + cls(feat.w) + '">' + esc(feat.r) + "</div>" +
+      '<div class="lc-rows"><div class="lc-row"><span>Result</span><b class="' + cls(feat.w) + '">' + lab(feat.w) + '</b></div><div class="lc-row"><span>Risk to reward</span><b>' + esc(feat.rr) + '</b></div><div class="lc-row"><span>Risk</span><b>' + esc(feat.risk) + '</b></div><div class="lc-row"><span>Sent</span><b>' + esc(feat.month) + "</b></div></div></div></section>" : '<div class="note">No breakdowns yet.</div>';
+    page.innerHTML = '<section class="hero"><h1>Trade breakdowns</h1><div>Every trade sent out, broken down on video. Why it was taken, how it played out, and what to learn from it.</div></section>' +
+      '<div class="tabs">' + F.map(function (f) { return '<button class="tab' + (f[0] === bdFilter ? " on" : "") + '" data-f="' + f[0] + '">' + f[1] + "</button>"; }).join("") + "</div>" + featHtml +
+      groups.map(function (g) {
+        return '<div class="bd-group"><div class="sec-t">' + esc(g.m) + '</div><div class="card bd-list">' + g.list.map(function (c) {
+          return '<button class="bd-row" data-n="' + c.n + '">' + thumb(c) + '<span class="bd-mid"><span class="bd-rt">Trade ' + c.n + " · " + esc(c.pair) + '</span><span class="bd-rm">' + lab(c.w) + " · RR " + esc(c.rr) + " · " + esc(c.risk) + " risk" + (c.vid ? "" : " · Video coming soon") + '</span></span><span class="bd-r ' + cls(c.w) + '">' + esc(c.r) + "</span></button>" +
+            (bdOpen === c.n && c.vid ? '<video src="' + esc(c.vid) + '" controls autoplay playsinline class="bd-video"></video>' : "");
+        }).join("") + "</div></div>";
+      }).join("");
+    $$("[data-f]", page).forEach(function (b) { b.onclick = function () { bdFilter = b.dataset.f; bdOpen = null; P.breakdowns(page); }; });
+    $$("[data-n]", page).forEach(function (b) { b.onclick = function () { var n = +b.dataset.n; bdOpen = bdOpen === n ? null : n; P.breakdowns(page); }; });
   };
 
   // ======================= LIVE SESSIONS =======================
@@ -169,50 +183,47 @@
       (fin ? "" : '<a class="btn btn-metal" href="#/education/' + st.nextIdx + '" style="align-self:flex-start">' + (st.done || st.last ? "Continue: " : "Start: ") + esc(st.next[0]) + "</a>") + "</section>";
   };
   P.education = async function (page, sub) {
-    var all = eduAll();
+    var all = eduAll(), NOTES = window.SDX_EDU_NOTES || {};
     await vpLoad();
-    function draw() {
-      var st = vpStats(), pct = st.total ? Math.round(st.done / st.total * 100) : 0, m = motivation(st), n = 0;
-      page.innerHTML = '<section class="hero" style="min-height:190px"><div class="eyebrow">SD TRADING EDUCATION</div><h1>Education.</h1><div style="font-size:14px;color:#2a2c30">Videos on the trades sent out in the trade service.</div></section>' +
-        '<section class="card pad" style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><div style="font:600 18px var(--sg)">' + esc(m[0]) + '</div><div class="note" style="font-size:13px">' + esc(m[1]) + '</div></div><div style="font:700 26px var(--sg)">' + st.done + '<span class="muted" style="font-size:15px"> / ' + st.total + " done</span></div></div>" + progressBar(pct) + "</section>" +
-        EDU.map(function (g) {
-          return '<div style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;justify-content:space-between;align-items:center"><span class="eyebrow">' + g[0] + '</span><span class="muted" style="font-size:11px">' + g[1].length + (g[1].length === 1 ? " video" : " videos") + "</span></div>" +
-            '<div class="grid-cards">' + g[1].map(function (v, i) {
-              var idx = v[2] ? n++ : -1, soon = !v[2], thumb = soon ? "" : v[2].replace(/\.mp4$/i, ".jpg"), row = soon ? null : vpGet(v[2]), done = row && row.data.done, part = row && !done && row.data.pos ? Math.min(95, Math.round(row.data.pos / Math.max(1, secs(v[3])) * 100)) : 0;
-              return '<a class="card edu-card" href="javascript:void(0)"' + (soon ? "" : ' data-v="' + idx + '"') + ' style="display:flex;flex-direction:column;color:var(--t-f4f4f5)">' +
-                '<div class="vid"' + (thumb ? ' style="background:linear-gradient(180deg,rgba(0,0,0,0) 55%,rgba(0,0,0,.6)),url(\'' + esc(thumb) + '\') center/cover"' : "") + '><span class="eyebrow" style="position:absolute;top:12px;left:14px">' + (i + 1 < 10 ? "0" : "") + (i + 1) + "</span>" +
-                (done ? '<span class="tag" style="position:absolute;top:10px;right:12px;background:rgba(var(--r-127-217-154),.9);color:#0a0a0a">WATCHED</span>' : "") +
-                '<div class="play"' + (soon ? ' style="opacity:.45"' : ' style="position:absolute;left:14px;bottom:10px;width:40px;height:40px"') + '><svg width="' + (soon ? 18 : 14) + '" height="' + (soon ? 18 : 14) + '" viewBox="0 0 24 24" fill="#0a0a0a"><polygon points="8 5 19 12 8 19"/></svg></div>' +
-                (soon ? '<span class="muted" style="position:absolute;bottom:10px;right:14px;font-size:11px">Coming soon</span>' : (v[3] ? '<span class="mini" style="position:absolute;bottom:10px;right:14px;background:rgba(0,0,0,.6);color:var(--t-e6e8eb)">' + esc(v[3]) + "</span>" : "")) +
-                (part ? '<div style="position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.15)"><div style="height:100%;width:' + part + '%;background:var(--t-e6e8eb)"></div></div>' : "") + "</div>" +
-                '<div style="padding:16px 18px;display:flex;flex-direction:column;gap:6px"><span style="font-family:var(--sg);font-size:17px;font-weight:600">' + esc(v[0]) + '</span><span class="note" style="font-size:13px">' + esc(v[1]) + "</span>" + (part ? '<span class="muted" style="font-size:11px">' + part + "% watched</span>" : "") + "</div></a>";
-            }).join("") + "</div></div>";
-        }).join("") + '<div id="eduPlayer"></div>';
-      page.querySelectorAll(".edu-card[data-v]").forEach(function (c) { c.onclick = function () { open(+c.getAttribute("data-v")); }; });
+    var cur = (sub && sub[0] !== "" && sub[0] != null && !isNaN(+sub[0])) ? Math.max(0, Math.min(all.length - 1, +sub[0])) : -1;
+    if (cur < 0) { var st0 = vpStats(); cur = st0.nextIdx >= 0 ? st0.nextIdx : 0; }
+    function isDone(v) { var r = vpGet(v[2]); return !!(r && r.data.done); }
+    function notesHtml(v) {
+      var n = NOTES[v[2]]; if (!n) return '<p class="les-p">' + esc(v[1]) + "</p>";
+      return (n.intro ? '<p class="les-intro">' + esc(n.intro) + "</p>" : "") + n.sections.map(function (sec) {
+        return '<section class="les-sec"><h3>' + esc(sec.h) + "</h3>" +
+          (sec.p || []).map(function (t) { return '<p class="les-p">' + esc(t) + "</p>"; }).join("") +
+          (sec.li ? '<ul class="les-ul">' + sec.li.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" : "") +
+          (sec.img ? '<img class="les-img" src="' + esc(sec.img) + '" alt="' + esc(sec.h) + '" loading="lazy">' : "") + "</section>";
+      }).join("");
     }
-    var holder, cur = null;
-    function close() { if (holder) holder.innerHTML = ""; document.removeEventListener("keydown", onKey); cur = null; draw(); if (location.hash.split("/").length > 2) history.replaceState(null, "", "#/education"); }
-    function onKey(e) { if (e.key === "Escape") close(); }
-    function open(i) {
-      var v = all[i]; if (!v) return; cur = i;
-      holder = page.querySelector("#eduPlayer");
-      var row = vpGet(v[2]);
-      holder.innerHTML = '<div class="modal-wrap" id="eduWrap"><section class="modal" style="max-width:960px;padding:20px">' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><div><div class="eyebrow">' + (i + 1 < 10 ? "0" : "") + (i + 1) + " of " + all.length + (row && row.data.done ? " · WATCHED" : "") + '</div><div style="font-family:var(--sg);font-size:20px;font-weight:600">' + esc(v[0]) + '</div></div><button class="x" id="eduClose" aria-label="Close">×</button></div>' +
-        '<video src="' + esc(v[2]) + '" poster="' + esc(v[2].replace(/\.mp4$/i, ".jpg")) + '" controls autoplay playsinline preload="metadata" controlsList="nodownload" disablePictureInPicture oncontextmenu="return false" style="width:100%;aspect-ratio:16/9;border-radius:12px;background:#000;display:block"></video>' +
-        '<div id="eduDone" style="display:none;border-radius:12px;padding:14px 16px;background:rgba(var(--r-127-217-154),.08);box-shadow:inset 0 0 0 1px rgba(var(--r-127-217-154),.25);font-size:14px"></div>' +
-        '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px">' +
-          (i > 0 ? '<button class="btn btn-ghost" data-go="' + (i - 1) + '">Previous</button>' : "<span></span>") +
-          (i < all.length - 1 ? '<button class="btn btn-metal" data-go="' + (i + 1) + '">Next video</button>' : "<span></span>") +
-        "</div></section></div>";
-      var vid = holder.querySelector("video"), lastSave = 0, marked = row && row.data.done;
+    function draw() {
+      var st = vpStats(), pct = st.total ? Math.round(st.done / st.total * 100) : 0, v = all[cur];
+      var steps = all.map(function (x, i) {
+        var d = isDone(x);
+        return '<a class="les-step' + (i === cur ? " on" : "") + (d ? " done" : "") + '" href="#/education/' + i + '"><span class="les-n">' + (d ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="5 12 10 17 19 7"/></svg>' : i + 1) + '</span><span class="les-st"><span class="les-tt">' + esc(x[0]) + '</span><span class="les-tm">' + esc(x[3] || "") + (d ? " · Watched" : "") + "</span></span></a>";
+      }).join("");
+      page.innerHTML = '<section class="hero"><h1>Education</h1><div>Step by step. Watch each lesson, read the notes underneath, then move on to the next.</div></section>' +
+        '<div class="les-wrap"><aside class="les-side card"><div class="les-prog"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:13px;font-weight:600">Your progress</span><span class="muted" style="font-size:12px">' + st.done + " of " + st.total + " done</span></div>" + progressBar(pct) + "</div>" + steps + "</aside>" +
+        '<article class="les-main">' + (v ? '<div class="muted" style="font-size:12px">Lesson ' + (cur + 1) + " of " + all.length + "</div><h2 class=\"les-h\">" + esc(v[0]) + "</h2>" +
+          '<video id="lesVid" src="' + esc(v[2]) + '" poster="' + esc(v[2].replace(/\.mp4$/i, ".jpg")) + '" controls playsinline preload="metadata" controlsList="nodownload" disablePictureInPicture oncontextmenu="return false"></video>' +
+          '<div id="eduDone" class="les-done"' + (isDone(v) ? "" : ' style="display:none"') + ">" + (isDone(v) ? "You've watched this lesson." : "") + "</div>" +
+          '<div class="les-nav">' + (cur > 0 ? '<a class="btn btn-ghost" href="#/education/' + (cur - 1) + '">&larr; Previous</a>' : "<span></span>") + (cur < all.length - 1 ? '<a class="btn btn-metal" href="#/education/' + (cur + 1) + '">Next lesson &rarr;</a>' : "<span></span>") + "</div>" +
+          '<div class="les-notes"><div class="les-lab">Lesson notes</div>' + notesHtml(v) + "</div>" +
+          '<div class="les-nav">' + (cur > 0 ? '<a class="btn btn-ghost" href="#/education/' + (cur - 1) + '">&larr; Previous</a>' : "<span></span>") + (cur < all.length - 1 ? '<a class="btn btn-metal" href="#/education/' + (cur + 1) + '">Next: ' + esc(all[cur + 1][0]) + " &rarr;</a>" : "<span></span>") + "</div>"
+          : '<div class="note">No lessons yet.</div>') + "</article></div>";
+      if (v) track(v);
+    }
+    function track(v) {
+      var vid = page.querySelector("#lesVid"), row = vpGet(v[2]), lastSave = 0, marked = row && row.data.done;
       if (row && !row.data.done && row.data.pos > 5) vid.addEventListener("loadedmetadata", function () { if (row.data.pos < vid.duration - 5) vid.currentTime = row.data.pos; }, { once: true });
       function finish() {
         if (marked) return; marked = true;
         vpSave(v[2], { done: true, pos: 0 }).then(function () {
-          var st = vpStats(), box = holder.querySelector("#eduDone"); if (!box) return;
+          var st = vpStats(), box = page.querySelector("#eduDone"); if (!box) return;
           box.style.display = "";
-          box.innerHTML = st.done >= st.total ? "<b>That's every video done.</b> Now put it into practice in the trade service." : "<b>Nice one, that's " + st.done + " of " + st.total + " done.</b> " + (st.next ? "Up next: " + esc(st.next[0]) + "." : "");
+          box.innerHTML = st.done >= st.total ? "<b>That's every lesson done.</b> Now put it into practice in the trade service." : "<b>Nice one, that's " + st.done + " of " + st.total + " done.</b> " + (st.next ? "Up next: " + esc(st.next[0]) + "." : "");
+          var a = page.querySelectorAll(".les-step")[cur]; if (a) a.classList.add("done");
         });
       }
       vid.addEventListener("timeupdate", function () {
@@ -222,13 +233,34 @@
       });
       vid.addEventListener("pause", function () { if (!marked && vid.currentTime > 3) vpSave(v[2], { pos: Math.floor(vid.currentTime) }); });
       vid.addEventListener("ended", finish);
-      holder.querySelector("#eduClose").onclick = close;
-      holder.querySelector("#eduWrap").onclick = function (e) { if (e.target.id === "eduWrap") close(); };
-      holder.querySelectorAll("[data-go]").forEach(function (b) { b.onclick = function () { open(+b.getAttribute("data-go")); }; });
-      document.removeEventListener("keydown", onKey); document.addEventListener("keydown", onKey);
     }
     draw();
-    if (sub && sub[0] != null && sub[0] !== "" && !isNaN(+sub[0])) open(+sub[0]);
+    window.scrollTo(0, 0);
+  };
+
+  // ======================= CUSTOM INDICATOR =======================
+  // Invite-only TradingView script. Members ask for access with their TradingView username.
+  var IND = {
+    name: "SDX Market Structure",
+    status: "In the works",
+    blurb: "My own TradingView indicator that marks out market structure and points of interest the way I do, so you can see exactly what I'm looking at on your own chart.",
+    features: [
+      ["Market structure", "Marks internal and external structure, BOS and MSS on the timeframe you're on. Strong and weak highs and lows are labelled."],
+      ["Protected highs and lows", "An internal BOS sets the internal protected high or low, so you always know what has to break for the trend to change."],
+      ["Premium and discount", "Splits the last BOS range into premium and discount, and only shows POIs where we'd actually look to trade from."],
+      ["Points of interest", "Order blocks, FVGs, flip zones, BPRs and fib zones, taken only from the leg that caused the break."],
+      ["Clean and customisable", "Small labels, solid, dashed or dotted lines, your own colours and text size."]
+    ],
+    steps: ["Make sure you have a TradingView account (free works).", "Message @sdxsupportbot on Telegram with your TradingView username.", "You'll get added to the invite-only script. Open TradingView, go to Indicators, then Invite-only scripts, and add it to your chart."],
+    bot: "https://t.me/sdxsupportbot"
+  };
+  P.indicator = function (page) {
+    page.innerHTML = '<section class="hero"><h1>Custom indicator</h1><div>' + esc(IND.blurb) + "</div></section>" +
+      '<section class="card pad ind-top"><div class="ind-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg></div>' +
+        '<div style="flex:1;min-width:220px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:18px;font-weight:600">' + esc(IND.name) + '</span><span class="tag" style="background:var(--blue-soft);color:var(--blue-text)">' + esc(IND.status).toUpperCase() + '</span></div><div class="note" style="font-size:13px;margin-top:4px">Invite-only script on TradingView</div></div>' +
+        '<a class="btn btn-metal" href="' + IND.bot + '" target="_blank" rel="noopener">Ask for access</a></section>' +
+      '<div class="sec-t">What it does</div><div class="ind-grid">' + IND.features.map(function (f) { return '<div class="card pad"><div style="font-size:14px;font-weight:600;margin-bottom:6px">' + esc(f[0]) + '</div><div class="note" style="font-size:13px;line-height:1.6">' + esc(f[1]) + "</div></div>"; }).join("") + "</div>" +
+      '<div class="sec-t">How to get it</div><section class="card pad"><ol class="ind-steps">' + IND.steps.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ol></section>";
   };
 
   // ======================= SOCIALS =======================
@@ -500,24 +532,51 @@
     var slm = t.match(/SL[^(]*\(\s*([\d.]+)\s*PIPS?/);
     return { pair: pair, side: side, pips: slm ? parseFloat(slm[1]) : null };
   }
+  var QUICK = ["XAUUSD", "GER30", "EURUSD", "GBPUSD", "NAS100", "US30", "GBPJPY", "USDJPY"];
+  function pipSize(sym) {
+    var sp = SPEC[sym]; if (!sp) return 1;
+    if (sp.cat === "Forex") return /JPY$|HUF$/.test(sym) ? 0.01 : 0.0001;
+    return { XAUUSD: 0.1, XAGUSD: 0.01, XPTUSD: 0.1, XPDUSD: 0.1, USOIL: 0.01, UKOIL: 0.01, NATGAS: 0.001 }[sym] || 1;
+  }
+  lot.slMode = lot.slMode || "pips";
+  function lotNum(sym, bal, risk, sl) { var sp = SPEC[sym]; if (!sp || !(sl > 0) || !(bal > 0) || !(risk > 0)) return 0; var raw = bal * risk / 100 / (sl * sp.v); return sp.fut ? Math.floor(raw) : Math.floor(raw * 100) / 100; }
+  function slPips() {
+    if (lot.slMode === "pips") return lot.sl;
+    var e = parseFloat(lot.entry), st = parseFloat(lot.stop);
+    if (!(e > 0) || !(st > 0)) return 0;
+    return Math.round(Math.abs(e - st) / pipSize(lot.pair) * 10) / 10;
+  }
+  function calcOut() {
+    var sp = SPEC[lot.pair], u = sp.unit === "pips" ? "pip" : "point", sl = slPips(), n = lotNum(lot.pair, lot.acct, lot.risk, sl), unitWord = sp.fut ? "contracts" : "lots";
+    var riskCash = lot.acct * lot.risk / 100, realRisk = n * sl * sp.v;
+    var row = function (k, v, cl) { return '<div class="lc-row"><span>' + k + '</span><b class="' + (cl || "") + '">' + v + "</b></div>"; };
+    return '<div class="lc-lab">Your lot size</div><div class="lc-big">' + (sp.fut ? n : n.toFixed(2)) + ' <span>' + unitWord + "</span></div>" +
+      (sl > 0 ? '<div class="note" style="font-size:12px">' + lot.pair + " · " + sl + " " + sp.unit + " stop · " + lot.risk + "% risk</div>" : '<div class="note" style="font-size:12px">Put in your stop loss to work it out.</div>') +
+      '<div class="lc-rows">' + row("Risking", money(riskCash)) + row("Actual risk at this size", money(realRisk)) + row("Value per " + u, money(n * sp.v)) + "</div>" +
+      '<div class="lc-lab" style="margin-top:6px">If it hits take profit</div><div class="lc-rows">' + [1, 2, 3].map(function (r) { return row("1:" + r, "+" + money(realRisk * r), "pos"); }).join("") + "</div>" +
+      '<div class="lc-lab" style="margin-top:6px">Other risk amounts</div><div class="lc-ladder">' + [0.5, 1, 2].map(function (r) { var x = lotNum(lot.pair, lot.acct, r, sl); return '<div><span>' + r + '%</span><b>' + (sp.fut ? x : x.toFixed(2)) + "</b></div>"; }).join("") + "</div>";
+  }
   P.lots = function (page) {
     var sp = SPEC[lot.pair];
-    var tabs = '<div class="tabs" style="align-self:flex-start">' + [["calc", "Calculator"], ["custom", "Custom lot size"]].map(function (m) { return '<button class="tab' + (m[0] === lot.mode ? " on" : "") + '" data-m="' + m[0] + '" style="min-height:40px;padding:0 20px;font-size:13px">' + m[1] + "</button>"; }).join("") + "</div>";
-    var html = head("TOOLKIT", "Lot", "sizing.") + tabs;
+    var tabs = '<div class="tabs">' + [["calc", "Calculator"], ["custom", "Custom lot size"]].map(function (m) { return '<button class="tab' + (m[0] === lot.mode ? " on" : "") + '" data-m="' + m[0] + '">' + m[1] + "</button>"; }).join("") + "</div>";
+    var html = '<section class="hero"><h1>Lot sizing</h1><div>Work out your lot size before every trade. 1% risk, every time.</div></section>' + tabs;
     if (lot.mode === "calc") {
-      var list = lot.cat === "Forex" ? FX[lot.sub] : lot.cat === "Futures" ? Object.keys(FUT) : lot.cat === "Commodities" ? Object.keys(COM) : lot.cat === "Indices" ? IDX : Object.keys(SPEC);
-      html += '<section class="card pad" style="max-width:640px;display:flex;flex-direction:column;gap:18px"><div class="eyebrow">CALCULATOR</div>' +
-        '<label class="field">Pair<button type="button" id="pairBtn" class="input" style="text-align:left;display:flex;justify-content:space-between;align-items:center;cursor:pointer;font:600 17px var(--sg)">' + lot.pair + '<span class="muted" style="font:500 11px Inter">' + sp.cat + " ▾</span></button></label>" +
-        (lot.open ? '<div style="border-radius:12px;background:var(--t-0a0a0b);box-shadow:inset 0 0 0 1px var(--t-26272a);padding:14px;display:flex;flex-direction:column;gap:12px"><div class="chips">' + ["Forex", "Futures", "Commodities", "Indices", "All"].map(function (c) { return '<button class="chip' + (c === lot.cat ? " on" : "") + '" data-c="' + c + '">' + c + "</button>"; }).join("") + "</div>" +
-          (lot.cat === "Forex" ? '<div class="tabs" style="align-self:flex-start">' + Object.keys(FX).map(function (g) { return '<button class="tab' + (g === lot.sub ? " on" : "") + '" data-g="' + g + '">' + g + "</button>"; }).join("") + "</div>" : "") +
-          '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;max-height:240px;overflow-y:auto">' + list.map(function (s) { return '<button class="sym' + (s === lot.pair ? " on" : "") + '" data-s="' + s + '">' + s + "</button>"; }).join("") + "</div></div>" : "") +
-        '<div class="form-grid"><label class="field">Account size ($)<input class="input" id="acct" type="number" value="' + lot.acct + '"></label><label class="field">Stop loss (' + sp.unit + ')<input class="input" id="sl" type="number" step="0.1" value="' + lot.sl + '"></label></div>' +
-        '<div class="field">Risk per trade<div style="display:flex;gap:6px">' + [0.5, 1, 2, 3].map(function (r) { return '<button class="chip' + (r === lot.risk ? " on" : "") + '" data-k="' + r + '" style="flex:1;min-height:44px;border-radius:10px">' + r + "%</button>"; }).join("") + "</div></div>" +
-        '<div class="hero" style="min-height:0;padding:22px 24px;flex-direction:row;justify-content:space-between;align-items:flex-end;flex-wrap:wrap"><div><div class="eyebrow">LOT SIZE</div><div id="res" style="font-family:var(--sg);font-size:44px;font-weight:700;line-height:1.1">' + (lotsFor(lot.pair, lot.acct, lot.risk, lot.sl) || "0") + '</div></div><div style="text-align:right;font-size:12px;color:#2a2c30" id="resSub">Risking <b>' + money(lot.acct * lot.risk / 100) + "</b><br>" + money(sp.v) + " per " + (sp.unit === "pips" ? "pip" : "point") + " per lot</div></div>" +
-        '<div class="note" style="font-size:11px">USD account. Cross and exotic pairs use rough exchange rates for now.</div></section>';
+      var q = (lot.q || "").toUpperCase().trim(), found = q ? Object.keys(SPEC).filter(function (x) { return x.indexOf(q) > -1; }).slice(0, 24) : [];
+      html += '<div class="lc-wrap"><section class="card pad lc-in">' +
+        '<div class="lc-lab">Pair</div><div class="lc-quick">' + QUICK.map(function (x) { return '<button class="lc-chip' + (x === lot.pair ? " on" : "") + '" data-s="' + x + '">' + x + "</button>"; }).join("") + "</div>" +
+        '<input class="input" id="lcSearch" placeholder="Search any pair, index or future (' + Object.keys(SPEC).length + ')" value="' + esc(lot.q || "") + '" autocomplete="off">' +
+        '<div class="lc-found" id="lcFound">' + found.map(function (x) { return '<button class="lc-chip' + (x === lot.pair ? " on" : "") + '" data-s="' + x + '">' + x + "</button>"; }).join("") + "</div>" +
+        '<div class="note" style="font-size:12px">Selected: <b style="color:var(--t-ffffff)">' + lot.pair + "</b> · " + sp.cat + " · " + money(sp.v) + " per " + (sp.unit === "pips" ? "pip" : "point") + " per " + (sp.fut ? "contract" : "lot") + "</div>" +
+        '<label class="field">Account size ($)<input class="input" id="acct" type="number" min="0" value="' + lot.acct + '"></label>' +
+        '<div class="field">Risk per trade<div class="lc-risk">' + [0.5, 1, 2, 3].map(function (r) { return '<button class="lc-chip' + (r === lot.risk ? " on" : "") + '" data-k="' + r + '">' + r + "%</button>"; }).join("") + '<input class="input" id="riskIn" type="number" min="0" step="0.05" value="' + lot.risk + '" title="Type any risk %"></div></div>' +
+        '<div class="field">Stop loss<div class="tabs" style="margin:2px 0 4px"><button class="tab' + (lot.slMode === "pips" ? " on" : "") + '" data-sl="pips">In ' + sp.unit + '</button><button class="tab' + (lot.slMode === "price" ? " on" : "") + '" data-sl="price">Entry and stop price</button></div>' +
+          (lot.slMode === "pips" ? '<input class="input" id="sl" type="number" min="0" step="0.1" value="' + lot.sl + '" placeholder="e.g. 68">'
+            : '<div class="form-grid"><label class="field">Entry price<input class="input" id="entry" type="number" step="any" value="' + (lot.entry || "") + '" placeholder="e.g. 3903.71"></label><label class="field">Stop loss price<input class="input" id="stop" type="number" step="any" value="' + (lot.stop || "") + '" placeholder="e.g. 3896.86"></label></div>') + "</div>" +
+        '<div class="note" style="font-size:11px">USD account. Cross and exotic pairs use rough exchange rates. Index and gold values can differ slightly between brokers, so check your first trade.</div></section>' +
+        '<aside class="card pad lc-out" id="lcOut">' + calcOut() + "</aside></div>";
     } else {
       var sigs = X().state.messages.filter(function (m) { return m.kind === "signal"; }).slice(-10).reverse();
-      html += '<div class="row" style="align-items:flex-start"><section class="card pad" style="flex:3 1 460px;min-width:0;display:flex;flex-direction:column;gap:18px"><div class="eyebrow">CUSTOM LOT SIZE</div><div class="note">Set your balance once at the start of the week. Every signal sent works out your lot size for you.</div>' +
+      html += '<div class="row" style="align-items:flex-start"><section class="card pad" style="flex:3 1 460px;min-width:0;display:flex;flex-direction:column;gap:18px"><div class="sec-t">Custom lot size</div><div class="note">Set your balance once at the start of the week. Every signal sent works out your lot size for you.</div>' +
         '<div class="form-grid"><label class="field">Balance this week ($)<input class="input" id="wkBal" type="number" value="' + (lot.wkBal || "") + '" placeholder="10000"></label><label class="field">Risk per signal (%)<input class="input" id="wkRisk" type="number" step="0.1" value="' + lot.wkRisk + '"></label></div>' +
         '<div id="sigList">' + sigRows(sigs) + "</div></section>" +
         '<aside id="latestBox" style="flex:2 1 300px;position:sticky;top:20px">' + latestBox() + "</aside></div>";
@@ -525,13 +584,24 @@
     page.innerHTML = html;
     $$("[data-m]", page).forEach(function (b) { b.onclick = function () { lot.mode = b.dataset.m; P.lots(page); }; });
     if (lot.mode === "calc") {
-      $("#pairBtn", page).onclick = function () { lot.open = !lot.open; P.lots(page); };
-      $$("[data-c]", page).forEach(function (b) { b.onclick = function () { lot.cat = b.dataset.c; P.lots(page); }; });
-      $$("[data-g]", page).forEach(function (b) { b.onclick = function () { lot.sub = b.dataset.g; P.lots(page); }; });
-      $$("[data-s]", page).forEach(function (b) { b.onclick = function () { lot.pair = b.dataset.s; lot.open = false; P.lots(page); }; });
+      $$("[data-s]", page).forEach(function (b) { b.onclick = function () { lot.pair = b.dataset.s; P.lots(page); }; });
       $$("[data-k]", page).forEach(function (b) { b.onclick = function () { lot.risk = parseFloat(b.dataset.k); P.lots(page); }; });
-      function upd() { lot.acct = parseFloat($("#acct", page).value) || 0; lot.sl = parseFloat($("#sl", page).value) || 0; $("#res", page).textContent = lotsFor(lot.pair, lot.acct, lot.risk, lot.sl) || "0"; $("#resSub", page).innerHTML = "Risking <b>" + money(lot.acct * lot.risk / 100) + "</b><br>" + money(sp.v) + " per " + (sp.unit === "pips" ? "pip" : "point") + " per lot"; }
-      $("#acct", page).oninput = upd; $("#sl", page).oninput = upd;
+      $$("[data-sl]", page).forEach(function (b) { b.onclick = function () { lot.slMode = b.dataset.sl; P.lots(page); }; });
+      var srch = $("#lcSearch", page);
+      srch.oninput = function () {
+        lot.q = srch.value; var qq = lot.q.toUpperCase().trim();
+        $("#lcFound", page).innerHTML = (qq ? Object.keys(SPEC).filter(function (x) { return x.indexOf(qq) > -1; }).slice(0, 24) : []).map(function (x) { return '<button class="lc-chip' + (x === lot.pair ? " on" : "") + '" data-s="' + x + '">' + x + "</button>"; }).join("");
+        $$("#lcFound [data-s]", page).forEach(function (b) { b.onclick = function () { lot.pair = b.dataset.s; P.lots(page); }; });
+      };
+      function upd() {
+        lot.acct = parseFloat($("#acct", page).value) || 0;
+        var ri = parseFloat($("#riskIn", page).value); lot.risk = ri > 0 ? ri : 0;
+        $$("[data-k]", page).forEach(function (b) { b.classList.toggle("on", parseFloat(b.dataset.k) === lot.risk); });
+        if ($("#sl", page)) lot.sl = parseFloat($("#sl", page).value) || 0;
+        if ($("#entry", page)) { lot.entry = $("#entry", page).value; lot.stop = $("#stop", page).value; }
+        $("#lcOut", page).innerHTML = calcOut();
+      }
+      ["#acct", "#riskIn", "#sl", "#entry", "#stop"].forEach(function (id) { var el = $(id, page); if (el) el.oninput = upd; });
     } else {
       function upd2() {
         lot.wkBal = parseFloat($("#wkBal", page).value) || null; lot.wkRisk = parseFloat($("#wkRisk", page).value) || 0;
@@ -554,9 +624,9 @@
     }
     var s = parseSignal(m), lots = lot.wkBal && s.pair ? lotsFor(s.pair, lot.wkBal, lot.wkRisk, s.pips) : null;
     var when = new Date(m.sent_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" });
-    return '<section class="hero" style="min-height:300px;justify-content:space-between;gap:16px"><div style="display:flex;justify-content:space-between;align-items:center"><span class="eyebrow">NEW SIGNAL · ' + when + '</span><span class="tag" style="background:#0a0a0a;color:#fff">' + (s.side || "SIGNAL") + "</span></div>" +
-      '<div><div style="font-family:var(--sg);font-size:30px;font-weight:700">' + esc(s.pair || "Signal") + '</div><div style="font-size:13px;color:#2a2c30">Stop ' + (s.pips != null ? s.pips + " pips" : "not found") + (lot.wkBal ? " · Risk " + money(lot.wkBal * lot.wkRisk / 100) : "") + "</div></div>" +
-      '<div><div class="eyebrow">YOUR LOT SIZE</div><div style="font-family:var(--sg);font-size:52px;font-weight:700;line-height:1">' + (lots || "—") + "</div>" + (lot.wkBal ? "" : '<div style="font-size:12px;color:#2a2c30;margin-top:6px">Enter your balance this week first.</div>') + "</div></section>";
+    return '<section class="card pad" style="min-height:300px;display:flex;flex-direction:column;justify-content:space-between;gap:16px"><div style="display:flex;justify-content:space-between;align-items:center"><span class="eyebrow">NEW SIGNAL · ' + when + '</span><span class="tag" style="background:#0a0a0a;color:#fff">' + (s.side || "SIGNAL") + "</span></div>" +
+      '<div><div style="font-family:var(--sg);font-size:30px;font-weight:700">' + esc(s.pair || "Signal") + '</div><div class="note" style="font-size:13px">Stop ' + (s.pips != null ? s.pips + " pips" : "not found") + (lot.wkBal ? " · Risk " + money(lot.wkBal * lot.wkRisk / 100) : "") + "</div></div>" +
+      '<div><div class="eyebrow">YOUR LOT SIZE</div><div style="font-family:var(--sg);font-size:52px;font-weight:700;line-height:1">' + (lots || "—") + "</div>" + (lot.wkBal ? "" : '<div class="note" style="font-size:12px;margin-top:6px">Enter your balance this week first.</div>') + "</div></section>";
   }
   function sigRows(sigs) {
     if (!sigs.length) return '<div class="note">No signals yet.</div>';

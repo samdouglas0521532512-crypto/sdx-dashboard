@@ -68,6 +68,7 @@
     journal: '<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/>',
     calendar: '<rect x="3" y="4" width="18" height="17" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="16" y1="2" x2="16" y2="6"/>',
     lots: '<rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="11" x2="16" y2="11"/><line x1="8" y1="15" x2="16" y2="15"/>',
+    indicator: '<polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/><circle cx="9" cy="11" r="1.2" fill="currentColor"/>',
     socials: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.6" y1="13.5" x2="15.4" y2="17.5"/><line x1="15.4" y1="6.5" x2="8.6" y2="10.5"/>',
     brokers: '<path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><line x1="9" y1="21" x2="9" y2="14"/><line x1="15" y1="21" x2="15" y2="14"/>',
     live: '<circle cx="12" cy="12" r="3"/><path d="M6.3 6.3a8 8 0 0 0 0 11.4M17.7 6.3a8 8 0 0 1 0 11.4"/>',
@@ -86,9 +87,9 @@
   };
   function svg(name) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICON[name] + "</svg>"; }
   var NAV = [
-    ["WORKSPACE", [["dashboard", "Dashboard", "dashboard"], ["prep", "Daily Prep", "prep"], ["progress", "My Progress", "progress"], ["service", "Trade Ideas", "service", 0, 0, [["vault", "XAUUSD Vault", "vault"], ["mech", "Mech Model", "mech"], ["", "SDX Trade Ideas", "service"]]], ["live", "Live Sessions", "live"], ["tracker", "Trade Tracker", "tracker"], ["breakdowns", "Trade Breakdowns", "breakdowns"], ["journal", "Journal", "journal"]]],
+    ["WORKSPACE", [["dashboard", "Dashboard", "dashboard"], ["prep", "Daily Prep", "prep"], ["progress", "My Progress", "progress"], ["service", "Trade Ideas", "service", 0, 0, [["vault", "XAUUSD Vault", "vault"], ["mech", "Mech Model", "mech"], ["", "SDX Trade Ideas", "service"]]], ["indicator", "Custom Indicator", "indicator"], ["live", "Live Sessions", "live"], ["tracker", "Trade Tracker", "tracker"], ["breakdowns", "Trade Breakdowns", "breakdowns"], ["journal", "Journal", "journal"]]],
     ["LEARN", [["education", "Education", "education"], ["coach", "AI Coach", "coach"], ["review", "Trade Review", "review"], ["calls", "1-1 Booking", "calls"]]],
-    ["TOOLKIT", [["calendar", "Calendar", "calendar"], ["scanners", "Scanners", "scanners"], ["lots", "Lot Sizing", "lots"], ["socials", "Socials", "socials"]]],
+    ["TOOLKIT", [["calendar", "Calendar", "calendar"], ["scanners", "Scanners", "scanners"], ["lots", "Lot Sizing", "lots"]]],
     ["PARTNERS", [["brokers", "Brokers", "brokers"], ["edu", "Educational Platform", "edu", 0, C.ELITE_PACK_URL]]],
     ["HELP", [["support", "Support", "support"]]],
     ["ADMIN", [["admin", "Admin", "admin"], ["callreqs", "1-1 Requests", "calls"], ["scandata", "Entry model data", "scandata"], ["manualbt", "Manual backtest", "scandata"], ["fbjournal", "Failed Break journal", "journal"], ["notion", "My Notion", "notion"]]]
@@ -287,7 +288,7 @@
     }).join("");
     var nm = state.member.name || state.session.user.email.split("@")[0];
     var initials = nm.split(/\s+/).map(function (w) { return w[0]; }).join("").slice(0, 2).toUpperCase();
-    var titles = { dashboard: "Dashboard", prep: "Daily Prep", progress: "My Progress", service: "Trade Ideas", tracker: "Trade Tracker", breakdowns: "Trade Breakdowns", live: "Live Sessions", journal: "Journal", calendar: "Calendar", lots: "Lot Sizing", education: "Education", results: "My Results", coach: "AI Coach", review: "Trade Review", calls: "1-1 Booking", callreqs: "1-1 Requests", support: "Support", admin: "Admin", scandata: "Entry model data", manualbt: "Manual backtest", fbjournal: "Failed Break journal", socials: "Socials", brokers: "Brokers" };
+    var titles = { dashboard: "Dashboard", prep: "Daily Prep", progress: "My Progress", service: "Trade Ideas", tracker: "Trade Tracker", indicator: "Custom Indicator", breakdowns: "Trade Breakdowns", live: "Live Sessions", journal: "Journal", calendar: "Calendar", lots: "Lot Sizing", education: "Education", results: "My Results", coach: "AI Coach", review: "Trade Review", calls: "1-1 Booking", callreqs: "1-1 Requests", support: "Support", admin: "Admin", scandata: "Entry model data", manualbt: "Manual backtest", fbjournal: "Failed Break journal", socials: "Socials", brokers: "Brokers" };
     app.innerHTML =
       '<div class="mbar"><button class="mbtn" id="menuBtn" aria-label="Open menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>' + brand() + '<button class="theme-btn" type="button"></button></div>' +
       '<div class="shell"><div class="scrim" id="scrim"></div><nav class="side" id="side" aria-label="Main menu">' + brand() + nav +
@@ -319,7 +320,8 @@
     else if (cur === "service") renderService(page);
     else if (cur === "tracker") {
       var tsub = location.hash.replace(/^#\/?/, "").split("/")[1] === "mine" ? "mine" : "sdx";
-      page.innerHTML = '<div class="tabs" style="align-self:flex-start"><a class="tab' + (tsub === "sdx" ? " on" : "") + '" href="#/tracker" style="display:inline-flex;align-items:center;min-height:38px;font-size:13px">SDX Trade Tracker</a><a class="tab' + (tsub === "mine" ? " on" : "") + '" href="#/tracker/mine" style="display:inline-flex;align-items:center;min-height:38px;font-size:13px">My Trade Tracker</a></div><div id="tpage" style="display:flex;flex-direction:column;gap:26px"></div>';
+      page.innerHTML = '<section class="hero"><h1>Trade tracker</h1><div>' + (tsub === "sdx" ? "The trade service results, month by month." : "Tick every signal you take and track your own balance.") + '</div></section>' +
+        '<div class="tabs"><a class="tab' + (tsub === "sdx" ? " on" : "") + '" href="#/tracker" style="display:inline-flex;align-items:center">Trade Service Tracker</a><a class="tab' + (tsub === "mine" ? " on" : "") + '" href="#/tracker/mine" style="display:inline-flex;align-items:center">My Trade Tracker</a></div><div id="tpage" class="tpage" style="display:flex;flex-direction:column;gap:22px"></div>';
       var tp = document.getElementById("tpage");
       if (tsub === "mine" && window.SDX_PAGES && window.SDX_PAGES.results) window.SDX_PAGES.results(tp); else renderTracker(tp);
     }
@@ -733,7 +735,7 @@
     var c = state.calc[key], cfg = IDEAS[key];
     var inp = 'style="width:100%;padding:11px 12px;border-radius:10px;border:0;background:var(--t-0a0a0b);box-shadow:inset 0 0 0 1px var(--t-2a2b2f);color:var(--t-e6e8eb);font:500 15px Inter,sans-serif"';
     var lab = 'style="flex:1 1 160px;display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--t-9aa0a8)"';
-    return '<section class="card pad" style="display:flex;flex-direction:column;gap:16px"><div style="display:flex;flex-direction:column;gap:6px"><div class="eyebrow">RESULTS</div><h2 class="title" style="font-size:34px">2026 results <span class="metal-text">so far</span></h2>' +
+    return '<section class="card pad" style="display:flex;flex-direction:column;gap:16px"><div style="display:flex;flex-direction:column;gap:6px"><div class="sec-t" style="font-size:18px">2026 results so far</div>' +
       '<div class="note" style="font-size:13px">Every ' + cfg.name + ' trade from the SDX trade tracker, updated daily. Put in your account size and risk to see what you would have made.</div></div>' +
       '<div style="display:flex;gap:14px;flex-wrap:wrap">' +
       '<label ' + lab + '>Account size (£)<input id="mAcc" type="number" min="0" value="' + c.acc + '" ' + inp + "></label>" +
@@ -741,8 +743,7 @@
       '<label ' + lab + '>From<select id="mFrom" ' + inp + "></select></label></div>" +
       (cfg.hasBt ? '<label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--t-c2c6cc)"><input type="checkbox" id="mBt"' + (c.bt ? " checked" : "") + "> Include backtest trades from before the scanner went live</label>" : "") +
       '<div id="mMade" style="display:flex;gap:12px;flex-wrap:wrap"></div></section>' +
-      '<section class="card pad" style="display:flex;flex-direction:column;gap:12px"><div class="eyebrow">MONTH BY MONTH</div><div id="mMonths" style="overflow-x:auto"></div></section>' +
-      '<section class="card pad" style="display:flex;flex-direction:column;gap:12px"><div class="eyebrow">EVERY TRADE</div><div id="mList" style="max-height:460px;overflow:auto"></div></section>';
+      '<section class="card pad" style="display:flex;flex-direction:column;gap:12px"><div class="sec-t">Month by month</div><div id="mMonths"></div></section>' ;
   }
   function drawIdeasResults(page, key) {
     var c = state.calc[key], MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
@@ -761,24 +762,16 @@
     var card = function (l, v, st) { return '<div style="flex:1 1 150px;padding:16px;border-radius:12px;background:var(--t-0a0a0b);box-shadow:inset 0 0 0 1px var(--t-2a2b2f)"><div class="eyebrow">' + l + '</div><div style="font-family:var(--sg);font-size:26px;font-weight:700;margin-top:6px;' + (st || "") + '">' + v + "</div></div>"; };
     page.querySelector("#mMade").innerHTML = tt.length ? card("YOU WOULD HAVE MADE", gbp(S.r * per), col(S.r)) + card("ACCOUNT NOW", gbp((+c.acc || 0) + S.r * per)) + card("TOTAL", R(S.r), col(S.r)) + card("WIN RATE", S.wr) +
       card("TRADES", tt.length + ' <span style="font-size:13px;color:var(--t-8e939b)">' + S.w + "W " + S.l + "L " + S.b + "BE</span>") : '<div class="note">No closed trades yet.</div>';
-    var th = 'style="padding:8px 6px;text-align:left;color:var(--t-8e939b);font-size:11px;letter-spacing:.1em;font-weight:500"', thr = th.replace("left", "right");
-    var rows = '<table style="width:100%;border-collapse:collapse;font-size:13px;min-width:760px"><tr><th ' + th + ">MONTH</th><th " + th + ">TRADES</th><th " + th + ">WINS</th><th " + th + ">LOSSES</th><th " + th + ">BE</th><th " + th + ">WIN RATE</th><th " + th + ">R</th><th " + thr + ">£</th><th " + thr + ">MONTH %</th><th " + thr + ">ACCOUNT AFTER</th></tr>";
-    var bal = +c.acc || 0;
+    var bal = +c.acc || 0, cards = [];
     months.filter(function (k) { return k >= c.from; }).forEach(function (k) {
       var m = sum(tt.filter(function (t) { return mk(t.t) === k; })), made = m.r * per, pct = bal ? made / bal * 100 : 0;
       bal += made;
-      var tint = m.r > 0 ? "background:rgba(127,217,154,.10);box-shadow:inset 3px 0 0 var(--t-7fd99a)" : m.r < 0 ? "background:rgba(255,138,138,.10);box-shadow:inset 3px 0 0 var(--t-ff8a8a)" : "";
-      rows += '<tr style="border-top:1px solid var(--t-1c1c1e);' + tint + '"><td style="padding:10px 10px;font-weight:600;' + col(m.r) + '">' + mname(k) + "</td><td>" + (m.w + m.l + m.b) + "</td><td>" + m.w + "</td><td>" + m.l + "</td><td>" + m.b + "</td><td>" + m.wr + '</td><td style="' + col(m.r) + '">' + R(m.r) +
-        '</td><td style="text-align:right;padding-right:6px;font-weight:600;' + col(m.r) + '">' + gbp(made) + '</td><td style="text-align:right;padding-right:6px;' + col(pct) + '">' + (pct > 0 ? "+" : "") + (Math.round(pct * 10) / 10) + '%</td><td style="text-align:right;padding-right:6px;font-weight:600">' + gbp(bal) + "</td></tr>";
+      var cl = m.r > 0 ? "pos" : m.r < 0 ? "neg" : "";
+      cards.unshift('<div class="card mcard ' + (m.r > 0 ? "up" : m.r < 0 ? "down" : "") + '"><div class="mc-top"><span class="mc-m">' + mname(k) + '</span><span class="mc-r ' + cl + '">' + R(m.r) + '</span></div>' +
+        '<div class="mc-g ' + cl + '">' + gbp(made) + '</div><div class="mc-k">' + (pct > 0 ? "+" : "") + (Math.round(pct * 10) / 10) + "% · account after " + gbp(bal) + "</div>" +
+        '<div class="mc-row"><span><b>' + (m.w + m.l + m.b) + '</b> trades</span><span><b class="pos">' + m.w + '</b> W</span><span><b class="neg">' + m.l + '</b> L</span><span><b>' + m.b + '</b> BE</span><span><b>' + m.wr + "</b> win rate</span></div></div>");
     });
-    page.querySelector("#mMonths").innerHTML = '<div class="note" style="font-size:12px;margin-bottom:8px">Starting with ' + gbp(+c.acc || 0) + " and risking " + (+c.risk || 0) + "% of that on every trade.</div>" + rows + "</table>";
-    var LAB = { tp: "WIN", sl: "LOSS", be: "BREAKEVEN" };
-    page.querySelector("#mList").innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:13px">' + tt.slice().reverse().map(function (t) {
-      var d = new Date(t.t), when = t.noDay ? mname(mk(t.t)) : d.toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "Europe/London" }) + " " + d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" });
-      return '<tr style="border-top:1px solid var(--t-1c1c1e)"><td style="padding:9px 6px;color:var(--t-8e939b);white-space:nowrap">' + when +
-        '</td><td style="font-weight:600">' + esc(t.label) + '</td><td><span style="display:flex;gap:6px">' + (IDEAS[key].hasBt ? (t.bt ? '<span class="tag" style="background:var(--t-1c1c1e);color:var(--t-c9ced6)">BACKTEST</span>' : '<span class="tag">LIVE</span>') : "") + '<span class="tag">' + (LAB[t.res] || "") + '</span></span></td><td style="' + col(t.r) + '">' + R(t.r) +
-        '</td><td style="text-align:right;padding-right:6px;' + col(t.r) + '">' + gbp(t.r * per) + "</td></tr>";
-    }).join("") + "</table>";
+    page.querySelector("#mMonths").innerHTML = '<div class="note" style="font-size:12px;margin-bottom:12px">Starting with ' + gbp(+c.acc || 0) + " and risking " + (+c.risk || 0) + "% of that on every trade. Newest month first.</div>" + (cards.length ? '<div class="mgrid">' + cards.join("") + "</div>" : '<div class="note">No closed trades yet.</div>');
   }
   function renderIdeasPage(page, key, liveHtml) {
     var cfg = IDEAS[key];
@@ -859,28 +852,20 @@
   }
 
   function renderTracker(page) {
-    var rows = "";
-    MONTHS.forEach(function (mo) {
-      var ts = TRADES.map(function (t, i) { return [i, t]; }).filter(function (x) { return x[1][0] === mo[0]; });
-      var pos = mo[7].charAt(0) !== "-";
-      ts.forEach(function (x, k) {
-        var t = x[1], cls = t[2] === "Win" ? "win" : t[2] === "Loss" ? "loss" : "be";
-        var bt = k === 0 ? "border-top:2px solid var(--t-060606)" : "";
-        rows += "<tr>" + (k === 0 ? '<td rowspan="' + ts.length + '" class="month-cell ' + (pos ? "pos" : "neg") + '">' + mo[0] + "</td>" : "") +
-          '<td style="font-weight:600;' + bt + '">' + t[1] + '</td><td style="' + bt + '"><span class="pill ' + cls + '">' + (t[2] === "BE" ? "Breakeven" : t[2]) + '</span></td><td style="color:var(--t-c9ccd1);' + bt + '">' + t[3] + '</td><td style="color:var(--t-c9ccd1);' + bt + '">' + t[4] + '</td><td class="r ' + (cls === "win" ? "pos" : cls === "loss" ? "neg" : "") + '" style="font-family:var(--sg);font-weight:600;' + bt + '">' + t[5] + "</td></tr>";
-      });
-    });
-    var sum = MONTHS.slice().reverse().concat([TOTAL]).map(function (m) {
-      var tot = m[0] === "Total", pos = m[7].charAt(0) !== "-", c = pos ? "pos" : "neg";
-      return '<tr style="' + (tot ? "background:var(--t-0f0f11)" : "") + '"><td style="font-weight:600;white-space:nowrap">' + (tot ? "Total" : '<span style="display:inline-flex;align-items:center;gap:8px"><span style="width:8px;height:8px;border-radius:50%;background:' + (pos ? "var(--t-7fd99a)" : "var(--t-ff8a8a)") + '"></span>' + m[0] + "</span>") + "</td>" +
-        [1, 2, 3, 4, 5].map(function (i) { return '<td class="r" style="color:var(--t-c9ccd1)">' + m[i] + "</td>"; }).join("") +
-        '<td class="r ' + c + '" style="font-weight:600">' + m[6] + '</td><td class="r ' + c + '" style="font-family:var(--sg);font-weight:700">' + m[7] + "</td></tr>";
+    var pnum = function (x) { return parseFloat(String(x).replace(/[^0-9.\-]/g, "")) || 0; };
+    var col = function (x) { return x > 0 ? "pos" : x < 0 ? "neg" : ""; };
+    var stat = function (k, v, c) { return '<div class="tile"><span class="k">' + k + '</span><span class="v ' + (c || "") + '">' + esc(v) + "</span></div>"; };
+    var cards = MONTHS.slice().reverse().map(function (m) {
+      var g = pnum(m[6]);
+      return '<div class="card mcard ' + (g > 0 ? "up" : g < 0 ? "down" : "") + '"><div class="mc-top"><span class="mc-m">' + esc(m[0]) + '</span><span class="mc-r ' + col(pnum(m[7])) + '">' + esc(m[7]) + '</span></div>' +
+        '<div class="mc-g ' + col(g) + '">' + esc(m[6]) + '</div><div class="mc-k">gain on the account</div>' +
+        '<div class="mc-row"><span><b>' + m[1] + '</b> trades</span><span><b class="pos">' + m[2] + '</b> W</span><span><b class="neg">' + m[3] + '</b> L</span><span><b>' + m[4] + '</b> BE</span><span><b>' + esc(m[5]) + "</b> win rate</span></div></div>";
     }).join("");
     page.innerHTML =
-      '<div style="display:flex;flex-direction:column;gap:8px"><div class="eyebrow">TRADE SERVICE</div><h1 class="title">Trade <span class="metal-text">tracker.</span></h1></div>' +
-      '<div class="row" style="align-items:flex-start"><section class="card" style="flex:3 1 520px;min-width:0"><div class="scroll-x"><table style="min-width:560px"><thead><tr style="background:var(--t-0c0c0d)"><th style="text-align:center">Month</th><th>Pair</th><th>W/L</th><th>RR</th><th>Risk</th><th class="r">Result</th></tr></thead><tbody>' + rows + "</tbody></table></div></section>" +
-      '<section class="card" style="flex:2 1 460px;min-width:0"><div class="eyebrow" style="padding:16px 14px 4px">MONTHLY SUMMARY</div><div class="scroll-x"><table style="min-width:520px"><thead><tr><th>Month</th><th class="r">Trades</th><th class="r">Wins</th><th class="r">Losses</th><th class="r">BE</th><th class="r">Win rate</th><th class="r">% Gain</th><th class="r">Total R</th></tr></thead><tbody>' + sum + "</tbody></table></div></section></div>" +
-      '<div class="note">Results tracked from the start of the group · 01/10/2026</div>';
+      '<section class="card pad" style="display:flex;flex-direction:column;gap:14px"><div class="sec-t">All time</div><div class="tiles">' +
+        stat("Months", MONTHS.length) + stat("Trades", TOTAL[1]) + stat("Win rate", TOTAL[5]) + stat("Gain on the account", TOTAL[6], col(pnum(TOTAL[6]))) + stat("Total R", TOTAL[7], col(pnum(TOTAL[7]))) + "</div></section>" +
+      '<div class="sec-t">Month by month</div><div class="mgrid">' + cards + "</div>" +
+      '<div class="note">Results tracked from the start of the group · 01/10/2026. Win rate counts wins and losses only.</div>';
   }
 
   window.SDX = { liveNow: function () { return liveNow(); }, zoomLink: function (m) { return zoomLink(m); }, isLive: function (m) { return isLive(m); }, liveBanner: function (m) { return liveBanner(m); }, sb: sb, state: state, esc: esc, safeHtml: safeHtml, img: function (u) { return img(u); }, TRADES: TRADES, LOGO: LOGO, rerender: function () { renderShell(); } };
