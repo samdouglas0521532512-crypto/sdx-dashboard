@@ -125,7 +125,7 @@
   // the lesson still shows with its full text, and people tick it off with "Mark as done". Lesson text is in bootcamp-notes.js.
   var PUB_EDU = [
     ["FREE BOOTCAMP", [
-      ["Day 1: Introduction to Forex", "What forex is, who moves price and how traders make money.", "", "", "bc-1"],
+      ["Day 1: Introduction to Forex Trading", "How the market works and what moves it.", "", "", "bc-1"],
       ["Day 2: Market Structure", "How to read which way price is going.", "", "", "bc-2"],
       ["Day 3: Liquidity", "Where the orders sit and where price is heading next.", "", "", "bc-3"],
       ["Day 4: Points of Interest", "Order blocks and fair value gaps, and which ones count.", "", "", "bc-4"],

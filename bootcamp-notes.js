@@ -4,26 +4,141 @@
 window.SDX_EDU_NOTES = window.SDX_EDU_NOTES || {};
 Object.assign(window.SDX_EDU_NOTES, {
   "bc-1": {
-    intro: "Before you learn any strategy, you need to know what you're actually trading, who's moving price and how money is made and lost. That's what Day 1 is about.",
-    sections: [
-      { h: "What forex is",
-        p: ["Forex is the foreign exchange market. It's where one currency gets swapped for another. Banks, institutions, investors, businesses and us all trade it, and it's the biggest market in the world by a long way.",
-          "Currencies are always traded in pairs. When you trade EURUSD, you're buying one currency and selling the other at the same time. If you think the euro will get stronger against the dollar, you buy. If you think it'll get weaker, you sell."] },
-      { h: "Reading a pair",
-        li: ["The first currency is the base. The second is the quote.", "The price tells you how much of the quote currency one unit of the base costs. EURUSD at 1.0850 means one euro costs 1.0850 dollars.", "Majors are pairs with the US dollar on one side, like EURUSD, GBPUSD and USDJPY.", "Minors are pairs without the dollar, like GBPJPY and EURGBP.", "Gold (XAUUSD) and indices like US30 and NAS100 are traded on the same platforms, so you'll see them a lot here too."] },
-      { h: "Who moves price",
-        p: ["Price doesn't move by itself. It moves because big players are buying and selling huge amounts. Banks, institutions, investors and businesses move significantly more money than retail traders.",
-          "Our job isn't to fight them. It's to read where they're likely to push price and position ourselves with them. Everything you learn in this bootcamp is built around that idea."] },
-      { h: "When the market moves",
-        p: ["Forex is open 24 hours a day from Sunday night to Friday night. Price moves the most when the countries that trade it are awake and working."],
-        li: ["Asia: 00:00 to 09:00 UK time. Usually slower, and it builds a range.", "London: 08:00 to 17:00. This is where the big moves of the day often start.", "New York: 13:00 to 22:00. The London and New York overlap is the busiest time of the day."] },
-      { h: "Pips, lots and leverage",
-        li: ["A pip is how we measure a move. On most pairs it's the fourth decimal place, so EURUSD going from 1.0850 to 1.0860 is 10 pips.", "A lot is your position size. 1.00 is a standard lot, 0.10 is a mini lot and 0.01 is a micro lot.", "Leverage lets you control a bigger position with less money. It makes wins bigger, and it makes losses bigger too. That's why risk management matters more than anything."] },
-      { h: "How traders actually make money",
-        p: ["Nobody wins every trade. Good traders make money because their wins are bigger than their losses and they risk the same small amount every time.",
-          "We measure trades in R. 1R is the amount you risked. A win of 2R means you made twice what you risked. A loss is -1R. Thinking in R keeps it simple and works on any account size."] },
-      { h: "Your homework",
-        li: ["Open a free TradingView account and add EURUSD, GBPUSD and XAUUSD to your watchlist.", "Watch how price moves in the London and New York sessions this week.", "Add the free SDX indicator from the Indicator page so you're ready for Day 2."] }
+    "intro": "Forex is the biggest financial market in the world. It’s where currencies are bought and sold 24 hours a day, 5 days a week. Price is moved by banks, institutions, businesses and traders like us, and every move happens for a reason. Before you start trading, you need to understand how the market works and what moves the market",
+    "sections": [
+      {
+        "h": "WHAT IS FOREX",
+        "li": [
+          "Forex -> Foreign Exchange -> swapping one currency for another",
+          "Biggest market in the world  -> trillions traded every day",
+          "Open 24 hours a day  -> 5 days a week (Sunday night to Friday night)",
+          "No central exchange  -> traded between banks, brokers and traders all over the world"
+        ]
+      },
+      {
+        "h": "WHO MOVES PRICE",
+        "li": [
+          "There are 5 main groups moving the market:",
+          "Central Banks -> set interest rates -> biggest influence",
+          "Commercial Banks -> trade huge amounts for themselves and their clients",
+          "Hedge Funds / Institutions -> big money, big positions",
+          "Businesses -> swap currency to pay for goods abroad",
+          "Retail Traders -> us -> smallest part of the market",
+          "Big money moves price -> we follow it, we don’t fight it"
+        ]
+      },
+      {
+        "h": "CURRENCY PAIRS",
+        "li": [
+          "Currencies are always traded in pairs -> EUR/USD",
+          "First currency -> Base",
+          "Second currency -> Quote",
+          "EUR/USD going up -> EUR getting stronger against USD",
+          "EUR/USD going down -> EUR getting weaker against USD",
+          "There are 3 types of pairs:",
+          "Majors -> pairs with USD -> EUR/USD, GBP/USD, USD/JPY -> tightest spreads",
+          "Minors -> no USD -> EUR/GBP, GBP/JPY",
+          "Exotics -> a major currency with a smaller economy -> USD/TRY -> wide spreads, avoid",
+          "We stick to the majors"
+        ]
+      },
+      {
+        "h": "WHAT MOVES THE MARKET",
+        "li": [
+          "Interest rates -> higher rates usually means a stronger currency",
+          "Inflation -> how fast prices are rising",
+          "Jobs data -> NFP, unemployment",
+          "GDP -> how well the economy is doing",
+          "Politics and big world events -> elections, wars, trade deals",
+          "All of this comes out on the economic calendar -> check it every morning",
+          "Red folder news -> high impact -> expect big moves"
+        ]
+      },
+      {
+        "h": "FUNDAMENTAL VS TECHNICAL",
+        "li": [
+          "Fundamental Analysis -> news, economics, interest rates -> WHY price moves",
+          "Technical Analysis -> reading the chart -> WHERE and WHEN price moves",
+          "We are technical traders -> we use the news to stay safe, not to pick trades"
+        ]
+      },
+      {
+        "h": "BUY AND SELL",
+        "li": [
+          "Buy (Long) -> you think price is going up",
+          "Sell (Short) -> you think price is going down",
+          "You can make money in both directions"
+        ]
+      },
+      {
+        "h": "PIPS, LOTS AND SPREAD",
+        "li": [
+          "Pip -> smallest normal price move -> 1.1000 to 1.1001 = 1 pip",
+          "Lot -> size of your trade",
+          "1.00 lot -> standard -> around $10 a pip on USD pairs",
+          "0.10 lot -> mini -> around $1 a pip",
+          "0.01 lot -> micro -> around $0.10 a pip",
+          "Spread -> gap between the buy price and the sell price -> the broker’s cut",
+          "Every trade starts slightly in minus because of the spread"
+        ]
+      },
+      {
+        "h": "LEVERAGE",
+        "li": [
+          "Leverage -> lets you control a bigger trade with less money",
+          "1:30 -> $1,000 controls $30,000",
+          "Bigger wins AND bigger losses",
+          "Leverage is a tool -> risk management is what keeps you safe"
+        ]
+      },
+      {
+        "h": "ORDER TYPES",
+        "li": [
+          "Market Order -> get in now at the current price",
+          "Buy Limit -> buy lower than the current price",
+          "Sell Limit -> sell higher than the current price",
+          "Buy Stop -> buy higher than the current price",
+          "Sell Stop -> sell lower than the current price"
+        ]
+      },
+      {
+        "h": "STOP LOSS AND TAKE PROFIT",
+        "li": [
+          "Stop Loss -> where you get out if you’re wrong -> EVERY trade has one",
+          "Take Profit -> where you get out and get paid",
+          "Plan both before you enter -> never move your stop further away"
+        ]
+      },
+      {
+        "h": "TRADING SESSIONS (UK TIME)",
+        "li": [
+          "Asian Session -> roughly 12am to 9am -> quieter",
+          "London Session -> roughly 8am to 5pm -> big volume",
+          "New York Session -> roughly 1pm to 10pm -> big volume",
+          "London / New York overlap -> 1pm to 5pm -> most movement of the day",
+          "Exact times shift when the clocks change -> check your session indicator"
+        ]
+      },
+      {
+        "h": "TRADING STYLES",
+        "li": [
+          "Scalping -> in and out within minutes",
+          "Day Trading -> trades opened and closed the same day",
+          "Swing Trading -> trades held for days to weeks",
+          "Pick the one that fits your life"
+        ]
+      },
+      {
+        "h": "RISK AND PSYCHOLOGY",
+        "li": [
+          "Risk a small % of your account on every trade -> 1%",
+          "Losses are part of the business -> keep them small",
+          "Fear -> makes you close good trades early",
+          "Greed -> makes you overtrade and risk too much",
+          "Revenge -> makes you chase losses",
+          "Follow the plan -> journal every trade"
+        ]
+      }
     ]
   },
   "bc-2": {
