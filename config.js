@@ -5,6 +5,10 @@ window.SDX_CONFIG = {
   TELEGRAM_BOT: "SDXtradeFeedbot",
   AUTH_URL: "https://sdxtradefeed.onrender.com",
   ELITE_PACK_URL: "https://www.sdxtrading.education/",
+  // Free public account: where the "Join the Trade Service" buttons go
+  FREE_TRADE_SERVICE_URL: "https://t.me/sdxsupportbot",
+  // Free public account: link to your free trading cheatsheet PDF (leave empty to hide the download card)
+  FREE_CHEATSHEET_URL: "",
   // Your Calendly booking page, e.g. "https://calendly.com/sdx/1-1-call". Leave empty to use the times you add in Admin.
   CALENDLY_URL: "",
   // Who Elite members can book a 1-1 call with

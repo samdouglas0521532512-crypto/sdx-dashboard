@@ -105,7 +105,20 @@
   // ======================= EDUCATION =======================
   // Add videos here: [title, short description, video file, length]. Leave the file "" to show "Coming soon".
   // Video files sit next to index.html. A thumbnail with the same name (.jpg) is used automatically.
-  var EDU = [
+  // Videos for the free public account (people who sign up with their email). Same format as below.
+  // Add your free training video files here when they're ready. Leave the file "" to show "Coming soon".
+  var PUB_EDU = [
+    ["FREE TRAINING", [
+      ["Day 1: Introduction to Forex", "What forex is, how it moves and how traders make money.", "", ""],
+      ["Day 2: Introduction to Market Structure", "How to read the direction of the market.", "", ""],
+      ["Day 3", "Coming soon.", "", ""],
+      ["Day 4", "Coming soon.", "", ""],
+      ["Day 5", "Coming soon.", "", ""],
+      ["Day 6", "Coming soon.", "", ""]
+    ]]
+  ];
+  function isPub() { var m = X() && X().state && X().state.member; return !!m && m.plan === "Public"; }
+  var EDU_MEMBERS = [
     ["EDUCATION", [
       ["Welcome to the free trade service", "What you get and how it all works.", "01-welcome.mp4", "1:34"],
       ["Broker setup & signal breakdown", "Setting up your broker and reading a signal.", "02-broker-setup.mp4", "1:52"],
@@ -116,7 +129,7 @@
   ];
   // ---- video progress (saved per student in journal_items, kind "video") ----
   var VP = { rows: null };
-  function eduAll() { var a = []; EDU.forEach(function (g) { g[1].forEach(function (v) { if (v[2]) a.push(v); }); }); return a; }
+  function eduAll() { var a = []; (isPub() ? PUB_EDU : EDU_MEMBERS).forEach(function (g) { g[1].forEach(function (v) { if (v[2]) a.push(v); }); }); return a; }
   function secs(t) { var p = String(t || "0:00").split(":"); return (+p[0] || 0) * 60 + (+p[1] || 0); }
   async function vpLoad() {
     try { var r = await X().sb.from("journal_items").select("*").eq("kind", "video"); VP.rows = r.error ? [] : (r.data || []); }
@@ -150,6 +163,11 @@
   ];
   function motivation(st) {
     var days = st.last ? Math.floor((Date.now() - new Date(st.last).getTime()) / 864e5) : null;
+    if (isPub()) {
+      if (!st.total) return ["Your free training is on its way.", "The videos will show here as soon as they're up."];
+      if (st.done >= st.total) return ["You've finished every video.", "Now put it into practice and log every trade in your journal."];
+      if (st.done === 0 && !st.last) return ["Start with Day 1.", "It sets you up for everything else in the training."];
+    }
     if (st.total && st.done >= st.total) return ["You've finished every video.", "Now put it into practice. Follow the trade service and log every trade you take."];
     if (st.done === 0 && !st.last) return ["Start with the Welcome video.", "It's under 2 minutes and sets you up for everything else in the trade service."];
     var head = st.total - st.done === 1 ? "One video left. Finish it today." : "You're " + (st.total - st.done) + " videos away from finishing.";
@@ -173,9 +191,9 @@
     await vpLoad();
     function draw() {
       var st = vpStats(), pct = st.total ? Math.round(st.done / st.total * 100) : 0, m = motivation(st), n = 0;
-      page.innerHTML = '<section class="hero" style="min-height:190px"><div class="eyebrow">SD TRADING EDUCATION</div><h1>Education.</h1><div style="font-size:14px;color:#2a2c30">Videos on the trades sent out in the trade service.</div></section>' +
+      page.innerHTML = '<section class="hero" style="min-height:190px"><div class="eyebrow">SD TRADING EDUCATION</div><h1>Education.</h1><div style="font-size:14px;color:#2a2c30">' + (isPub() ? "Free training to get you started the right way." : "Videos on the trades sent out in the trade service.") + '</div></section>' + (isPub() && window.SDX_CONFIG.FREE_CHEATSHEET_URL ? '<section class="card pad" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap"><div><div class="eyebrow">FREE DOWNLOAD</div><div style="font:600 18px var(--sg)">Trading cheatsheet</div><div class="note" style="font-size:13px">The basics on one page to keep next to your charts.</div></div><a class="btn btn-metal" href="' + esc(window.SDX_CONFIG.FREE_CHEATSHEET_URL) + '" target="_blank" rel="noopener">Download</a></section>' : "") +
         '<section class="card pad" style="display:flex;flex-direction:column;gap:12px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><div style="font:600 18px var(--sg)">' + esc(m[0]) + '</div><div class="note" style="font-size:13px">' + esc(m[1]) + '</div></div><div style="font:700 26px var(--sg)">' + st.done + '<span class="muted" style="font-size:15px"> / ' + st.total + " done</span></div></div>" + progressBar(pct) + "</section>" +
-        EDU.map(function (g) {
+        (isPub() ? PUB_EDU : EDU_MEMBERS).map(function (g) {
           return '<div style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;justify-content:space-between;align-items:center"><span class="eyebrow">' + g[0] + '</span><span class="muted" style="font-size:11px">' + g[1].length + (g[1].length === 1 ? " video" : " videos") + "</span></div>" +
             '<div class="grid-cards">' + g[1].map(function (v, i) {
               var idx = v[2] ? n++ : -1, soon = !v[2], thumb = soon ? "" : v[2].replace(/\.mp4$/i, ".jpg"), row = soon ? null : vpGet(v[2]), done = row && row.data.done, part = row && !done && row.data.pos ? Math.min(95, Math.round(row.data.pos / Math.max(1, secs(v[3])) * 100)) : 0;
@@ -1006,7 +1024,7 @@
 
   // ======================= ADMIN =======================
   var AD = { list: null, filter: "all", msg: "" };
-  window.SDX_EDU = EDU;
+  window.SDX_EDU = EDU_MEMBERS;
   async function adminCall(path, body) {
     var tok = (await X().sb.auth.getSession()).data.session;
     var r = await fetch(window.SDX_CONFIG.AUTH_URL + path, { method: body ? "POST" : "GET", headers: { "Content-Type": "application/json", Authorization: "Bearer " + (tok ? tok.access_token : "") }, body: body ? JSON.stringify(body) : undefined });
