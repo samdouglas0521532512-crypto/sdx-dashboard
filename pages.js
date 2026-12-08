@@ -121,16 +121,19 @@
   // Video files sit next to index.html. A thumbnail with the same name (.jpg) is used automatically.
   // Videos for the free public account (people who sign up with their email). Same format as below.
   // Add your free training video files here when they're ready. Leave the file "" to show "Coming soon".
+  // Free Bootcamp. [title, short description, video file, length, lesson id]. Leave the file "" until the video is ready:
+  // the lesson still shows with its full text, and people tick it off with "Mark as done". Lesson text is in bootcamp-notes.js.
   var PUB_EDU = [
-    ["FREE TRAINING", [
-      ["Day 1: Introduction to Forex", "What forex is, how it moves and how traders make money.", "", ""],
-      ["Day 2: Introduction to Market Structure", "How to read the direction of the market.", "", ""],
-      ["Day 3", "Coming soon.", "", ""],
-      ["Day 4", "Coming soon.", "", ""],
-      ["Day 5", "Coming soon.", "", ""],
-      ["Day 6", "Coming soon.", "", ""]
+    ["FREE BOOTCAMP", [
+      ["Day 1: Introduction to Forex", "What forex is, who moves price and how traders make money.", "", "", "bc-1"],
+      ["Day 2: Market Structure", "How to read which way price is going.", "", "", "bc-2"],
+      ["Day 3: Liquidity", "Where the orders sit and where price is heading next.", "", "", "bc-3"],
+      ["Day 4: Points of Interest", "Order blocks and fair value gaps, and which ones count.", "", "", "bc-4"],
+      ["Day 5: Premium, Discount and Entries", "Putting a full trade idea together.", "", "", "bc-5"],
+      ["Day 6: Risk Management", "Keeping you in the game, plus your routine from here.", "", "", "bc-6"]
     ]]
   ];
+  function K(v) { return v[2] || v[4] || v[0]; }
   function isPub() { var m = X() && X().state && X().state.member; return !!m && m.plan === "Public"; }
   var EDU_MEMBERS = [
     ["EDUCATION", [
@@ -143,27 +146,32 @@
   ];
   // ---- video progress (saved per student in journal_items, kind "video") ----
   var VP = { rows: null };
-  function eduAll() { var a = []; (isPub() ? PUB_EDU : EDU_MEMBERS).forEach(function (g) { g[1].forEach(function (v) { if (v[2]) a.push(v); }); }); return a; }
+  function eduAll() { var pub = isPub(), a = []; (pub ? PUB_EDU : EDU_MEMBERS).forEach(function (g) { g[1].forEach(function (v) { if (v[2] || pub) a.push(v); }); }); return a; }
   function secs(t) { var p = String(t || "0:00").split(":"); return (+p[0] || 0) * 60 + (+p[1] || 0); }
+  var VPL = "sdx_vp_local";
+  function vpLocal() { try { return JSON.parse(localStorage.getItem(VPL) || "[]"); } catch (e) { return []; } }
   async function vpLoad() {
     try { var r = await X().sb.from("journal_items").select("*").eq("kind", "video"); VP.rows = r.error ? [] : (r.data || []); }
     catch (e) { VP.rows = []; }
+    vpLocal().forEach(function (l) { if (!vpGet(l.data.v)) VP.rows.push(l); });
     return VP.rows;
   }
+  function vpKeepLocal(data) { var L = vpLocal().filter(function (l) { return l.data.v !== data.v; }); L.push({ local: true, data: data }); try { localStorage.setItem(VPL, JSON.stringify(L)); } catch (e) {} }
   function vpGet(file) { return (VP.rows || []).filter(function (r) { return r.data && r.data.v === file; })[0]; }
   async function vpSave(file, patch) {
     var row = vpGet(file), data = Object.assign({ v: file }, row ? row.data : {}, patch, { at: new Date().toISOString() });
     if (row && row.data.done) data.done = true;
     try {
-      if (row) { row.data = data; await X().sb.from("journal_items").update({ data: data, updated_at: data.at }).eq("id", row.id); }
-      else { var r = await X().sb.from("journal_items").insert({ user_id: (await X().sb.auth.getSession()).data.session.user.id, kind: "video", data: data }).select().single(); if (!r.error) VP.rows.push(r.data); }
-    } catch (e) { }
+      if (row && !row.local) { row.data = data; var u = await X().sb.from("journal_items").update({ data: data, updated_at: data.at }).eq("id", row.id); if (u && u.error) throw u.error; }
+      else if (row) { row.data = data; vpKeepLocal(data); }
+      else { var r = await X().sb.from("journal_items").insert({ user_id: (await X().sb.auth.getSession()).data.session.user.id, kind: "video", data: data }).select().single(); if (r.error) throw r.error; VP.rows.push(r.data); }
+    } catch (e) { if (row) row.data = data; else VP.rows.push({ local: true, data: data }); vpKeepLocal(data); }
   }
   function vpStats() {
-    var all = eduAll(), done = all.filter(function (v) { var r = vpGet(v[2]); return r && r.data.done; });
-    var next = all.filter(function (v) { var r = vpGet(v[2]); return !(r && r.data.done); })[0] || null;
+    var all = eduAll(), done = all.filter(function (v) { var r = vpGet(K(v)); return r && r.data.done; });
+    var next = all.filter(function (v) { var r = vpGet(K(v)); return !(r && r.data.done); })[0] || null;
     var last = (VP.rows || []).reduce(function (m, r) { return r.data && r.data.at > m ? r.data.at : m; }, "");
-    var left = all.filter(function (v) { var r = vpGet(v[2]); return !(r && r.data.done); }).reduce(function (a, v) { return a + secs(v[3]); }, 0);
+    var left = all.filter(function (v) { var r = vpGet(K(v)); return !(r && r.data.done); }).reduce(function (a, v) { return a + secs(v[3]); }, 0);
     return { all: all, total: all.length, done: done.length, next: next, nextIdx: next ? all.indexOf(next) : -1, last: last, leftMin: Math.max(1, Math.round(left / 60)) };
   }
   var MOTIVATE = [
@@ -205,9 +213,9 @@
     await vpLoad();
     var cur = (sub && sub[0] !== "" && sub[0] != null && !isNaN(+sub[0])) ? Math.max(0, Math.min(all.length - 1, +sub[0])) : -1;
     if (cur < 0) { var st0 = vpStats(); cur = st0.nextIdx >= 0 ? st0.nextIdx : 0; }
-    function isDone(v) { var r = vpGet(v[2]); return !!(r && r.data.done); }
+    function isDone(v) { var r = vpGet(K(v)); return !!(r && r.data.done); }
     function notesHtml(v) {
-      var n = NOTES[v[2]]; if (!n) return '<p class="les-p">' + esc(v[1]) + "</p>";
+      var n = NOTES[K(v)]; if (!n) return '<p class="les-p">' + esc(v[1]) + "</p>";
       return (n.intro ? '<p class="les-intro">' + esc(n.intro) + "</p>" : "") + n.sections.map(function (sec) {
         return '<section class="les-sec"><h3>' + esc(sec.h) + "</h3>" +
           (sec.p || []).map(function (t) { return '<p class="les-p">' + esc(t) + "</p>"; }).join("") +
@@ -219,33 +227,31 @@
       var st = vpStats(), pct = st.total ? Math.round(st.done / st.total * 100) : 0, v = all[cur];
       var steps = all.map(function (x, i) {
         var d = isDone(x);
-        return '<a class="les-step' + (i === cur ? " on" : "") + (d ? " done" : "") + '" href="#/education/' + i + '"><span class="les-n">' + (d ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="5 12 10 17 19 7"/></svg>' : i + 1) + '</span><span class="les-st"><span class="les-tt">' + esc(x[0]) + '</span><span class="les-tm">' + esc(x[3] || "") + (d ? " · Watched" : "") + "</span></span></a>";
+        return '<a class="les-step' + (i === cur ? " on" : "") + (d ? " done" : "") + '" href="#/education/' + i + '"><span class="les-n">' + (d ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="5 12 10 17 19 7"/></svg>' : i + 1) + '</span><span class="les-st"><span class="les-tt">' + esc(x[0]) + '</span><span class="les-tm">' + esc(x[3] || (x[2] ? "" : "Written lesson")) + (d ? " · Watched" : "") + "</span></span></a>";
       }).join("");
       var pub = isPub(), soonList = pub ? PUB_EDU[0][1].filter(function (x) { return !x[2]; }) : [];
       var cheat = pub && window.SDX_CONFIG.FREE_CHEATSHEET_URL ? '<section class="card pad" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap"><div><div style="font-size:14px;font-weight:600">Free trading cheatsheet</div><div class="note" style="font-size:13px">The basics on one page to keep next to your charts.</div></div><a class="btn btn-metal" href="' + esc(window.SDX_CONFIG.FREE_CHEATSHEET_URL) + '" target="_blank" rel="noopener">Download</a></section>' : "";
-      if (pub && !all.length) {
-        page.innerHTML = '<section class="hero"><h1>Free Bootcamp</h1><div>Step by step. Each lesson has a video with notes underneath.</div></section>' + cheat +
-          '<section class="card pad" style="display:flex;flex-direction:column;gap:6px"><div class="sec-t" style="margin-bottom:6px">Your free bootcamp is on its way</div>' +
-          soonList.map(function (x, i) { return '<div class="les-step"><span class="les-n">' + (i + 1) + '</span><span class="les-st"><span class="les-tt">' + esc(x[0]) + '</span><span class="les-tm">Coming soon</span></span></div>'; }).join("") + "</section>";
-        return;
-      }
-      page.innerHTML = '<section class="hero"><h1>' + (pub ? "Free Bootcamp" : "Education") + '</h1><div>Step by step. Watch each lesson, read the notes underneath, then move on to the next.</div></section>' + cheat +
+      page.innerHTML = '<section class="hero"><h1>' + (pub ? "Free Bootcamp" : "Education") + '</h1><div>' + (pub ? "Six days, step by step. Each lesson has a video and the full lesson written out underneath." : "Step by step. Watch each lesson, read the notes underneath, then move on to the next.") + '</div></section>' + cheat +
         '<div class="les-wrap"><aside class="les-side card"><div class="les-prog"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:13px;font-weight:600">Your progress</span><span class="muted" style="font-size:12px">' + st.done + " of " + st.total + " done</span></div>" + progressBar(pct) + "</div>" + steps + "</aside>" +
         '<article class="les-main">' + (v ? '<div class="muted" style="font-size:12px">Lesson ' + (cur + 1) + " of " + all.length + "</div><h2 class=\"les-h\">" + esc(v[0]) + "</h2>" +
-          '<video id="lesVid" src="' + esc(v[2]) + '" poster="' + esc(v[2].replace(/\.mp4$/i, ".jpg")) + '" controls playsinline preload="metadata" controlsList="nodownload" disablePictureInPicture oncontextmenu="return false"></video>' +
+          (v[2] ? '<video id="lesVid" src="' + esc(v[2]) + '" poster="' + esc(v[2].replace(/\.mp4$/i, ".jpg")) + '" controls playsinline preload="metadata" controlsList="nodownload" disablePictureInPicture oncontextmenu="return false"></video>'
+            : '<div class="les-novid"><div class="les-novid-i"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 4 20 12 6 20"/></svg></div><b>Video coming soon</b><span>The full lesson is written out below, so you can start now.</span></div>') +
           '<div id="eduDone" class="les-done"' + (isDone(v) ? "" : ' style="display:none"') + ">" + (isDone(v) ? "You've watched this lesson." : "") + "</div>" +
           '<div class="les-nav">' + (cur > 0 ? '<a class="btn btn-ghost" href="#/education/' + (cur - 1) + '">&larr; Previous</a>' : "<span></span>") + (cur < all.length - 1 ? '<a class="btn btn-metal" href="#/education/' + (cur + 1) + '">Next lesson &rarr;</a>' : "<span></span>") + "</div>" +
-          '<div class="les-notes"><div class="les-lab">Lesson notes</div>' + notesHtml(v) + "</div>" +
+          '<div class="les-notes"><div class="les-lab">' + (v[2] ? "Lesson notes" : "The lesson") + '</div>' + notesHtml(v) + "</div>" +
+          (!v[2] ? (isDone(v) ? '<div class="les-done">You\'ve finished this lesson.</div>' : '<button class="btn btn-ghost" id="lesMark" style="align-self:flex-start">Mark lesson as done</button>') : "") +
           '<div class="les-nav">' + (cur > 0 ? '<a class="btn btn-ghost" href="#/education/' + (cur - 1) + '">&larr; Previous</a>' : "<span></span>") + (cur < all.length - 1 ? '<a class="btn btn-metal" href="#/education/' + (cur + 1) + '">Next: ' + esc(all[cur + 1][0]) + " &rarr;</a>" : "<span></span>") + "</div>"
           : '<div class="note">No lessons yet.</div>') + "</article></div>";
-      if (v) track(v);
+      if (v && v[2]) track(v);
+      var mk = page.querySelector("#lesMark");
+      if (mk) mk.onclick = function () { mk.disabled = true; vpSave(K(v), { done: true }).then(function () { draw(); }); };
     }
     function track(v) {
-      var vid = page.querySelector("#lesVid"), row = vpGet(v[2]), lastSave = 0, marked = row && row.data.done;
+      var vid = page.querySelector("#lesVid"), row = vpGet(K(v)), lastSave = 0, marked = row && row.data.done;
       if (row && !row.data.done && row.data.pos > 5) vid.addEventListener("loadedmetadata", function () { if (row.data.pos < vid.duration - 5) vid.currentTime = row.data.pos; }, { once: true });
       function finish() {
         if (marked) return; marked = true;
-        vpSave(v[2], { done: true, pos: 0 }).then(function () {
+        vpSave(K(v), { done: true, pos: 0 }).then(function () {
           var st = vpStats(), box = page.querySelector("#eduDone"); if (!box) return;
           box.style.display = "";
           box.innerHTML = st.done >= st.total ? "<b>That's every lesson done.</b> Now put it into practice in the trade service." : "<b>Nice one, that's " + st.done + " of " + st.total + " done.</b> " + (st.next ? "Up next: " + esc(st.next[0]) + "." : "");
@@ -255,9 +261,9 @@
       vid.addEventListener("timeupdate", function () {
         if (!vid.duration) return;
         if (vid.currentTime / vid.duration >= 0.9) finish();
-        if (Date.now() - lastSave > 10000 && !marked) { lastSave = Date.now(); vpSave(v[2], { pos: Math.floor(vid.currentTime) }); }
+        if (Date.now() - lastSave > 10000 && !marked) { lastSave = Date.now(); vpSave(K(v), { pos: Math.floor(vid.currentTime) }); }
       });
-      vid.addEventListener("pause", function () { if (!marked && vid.currentTime > 3) vpSave(v[2], { pos: Math.floor(vid.currentTime) }); });
+      vid.addEventListener("pause", function () { if (!marked && vid.currentTime > 3) vpSave(K(v), { pos: Math.floor(vid.currentTime) }); });
       vid.addEventListener("ended", finish);
     }
     draw();

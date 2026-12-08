@@ -97,7 +97,7 @@
 
   // Free public account (anyone who signs up with their email)
   var PUBLIC_NAV = [
-    ["MENU", [["dashboard", "Dashboard", "dashboard"], ["journal", "Trade Journal", "journal"], ["education", "Free Bootcamp", "education"], ["toolkit", "Tool Kit", "lots"], ["indicator", "Indicator", "indicator"], ["service", "Trade Service", "service"], ["upgrade", "Upgrade", "edu"]]]
+    ["MENU", [["dashboard", "Dashboard", "dashboard"], ["journal", "Trade Journal", "journal"], ["education", "Free Bootcamp", "education"], ["toolkit", "Tool Kit", "lots", 0, 0, [["calendar", "News Calendar", "calendar"], ["lots", "Lot Size Calculator", "lots"], ["propcalc", "Prop Firm Calculator", "progress"]]], ["indicator", "Indicator", "indicator"], ["service", "Trade Service", "service"], ["upgrade", "Upgrade", "edu"]]]
   ];
   var PUBLIC_ROUTES = ["dashboard", "journal", "education", "toolkit", "indicator", "service", "upgrade", "calendar", "lots", "propcalc", "tracker"];
   function isPublic() { return !!state.member && state.member.plan === "Public"; }
@@ -302,12 +302,12 @@
     }).join("");
     var nm = state.member.name || state.session.user.email.split("@")[0];
     var initials = nm.split(/\s+/).map(function (w) { return w[0]; }).join("").slice(0, 2).toUpperCase();
-    var titles = pubAcc ? { dashboard: "Dashboard", journal: "Trade Journal", education: "Free Bootcamp", toolkit: "Tool Kit", indicator: "Indicator", service: "Trade Service", upgrade: "Upgrade", tracker: "Trade Service", calendar: "Tool Kit", lots: "Tool Kit", propcalc: "Tool Kit" } : { propcalc: "Prop Firm Calculator", upgrade: "Upgrade", dashboard: "Dashboard", prep: "Daily Prep", progress: "My Progress", service: "Trade Ideas", tracker: "Trade Tracker", indicator: "Custom Indicator", breakdowns: "Trade Breakdowns", live: "Live Sessions", journal: "Journal", calendar: "Calendar", lots: "Lot Sizing", education: "Education", results: "My Results", coach: "AI Coach", review: "Trade Review", calls: "1-1 Booking", callreqs: "1-1 Requests", support: "Support", admin: "Admin", scandata: "Entry model data", manualbt: "Manual backtest", fbjournal: "Failed Break journal", socials: "Socials", brokers: "Brokers" };
+    var titles = pubAcc ? { dashboard: "Dashboard", journal: "Trade Journal", education: "Free Bootcamp", toolkit: "Tool Kit", indicator: "Indicator", service: "Trade Service", upgrade: "Upgrade", tracker: "Trade Service", calendar: "News Calendar", lots: "Lot Size Calculator", propcalc: "Prop Firm Calculator" } : { propcalc: "Prop Firm Calculator", upgrade: "Upgrade", dashboard: "Dashboard", prep: "Daily Prep", progress: "My Progress", service: "Trade Ideas", tracker: "Trade Tracker", indicator: "Custom Indicator", breakdowns: "Trade Breakdowns", live: "Live Sessions", journal: "Journal", calendar: "Calendar", lots: "Lot Sizing", education: "Education", results: "My Results", coach: "AI Coach", review: "Trade Review", calls: "1-1 Booking", callreqs: "1-1 Requests", support: "Support", admin: "Admin", scandata: "Entry model data", manualbt: "Manual backtest", fbjournal: "Failed Break journal", socials: "Socials", brokers: "Brokers" };
     app.innerHTML =
       '<div class="mbar"><button class="mbtn" id="menuBtn" aria-label="Open menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>' + brand() + '<button class="theme-btn" type="button"></button></div>' +
       '<div class="shell"><div class="scrim" id="scrim"></div><nav class="side" id="side" aria-label="Main menu">' + brand() + nav +
       '<div class="me"><div class="avatar">' + esc(initials) + '</div><div><div class="name">' + esc(nm) + '</div><div class="plan">' + esc(state.member.plan === "Public" ? "Free Account" : (state.member.plan || "Elite Pack")) + '</div></div><button id="out">Sign out</button></div></nav>' +
-      '<main class="main"><div class="topbar"><span>' + esc(titles[cur] || "Coming soon") + '</span><span class="right"><button class="theme-btn" type="button"></button><span class="live-dot">LIVE</span></span></div>' + viewAsBar() + '<div id="page" style="display:flex;flex-direction:column;gap:26px"></div></main></div>';
+      '<main class="main"><div class="topbar"><span>' + esc((pubAcc && cur === "toolkit" && titles[location.hash.split("/")[2] || "calendar"]) || titles[cur] || "Coming soon") + '</span><span class="right"><button class="theme-btn" type="button"></button><span class="live-dot">LIVE</span></span></div>' + viewAsBar() + '<div id="page" style="display:flex;flex-direction:column;gap:26px"></div></main></div>';
     document.getElementById("out").onclick = function () { sb.auth.signOut(); };
     document.querySelectorAll("[data-navtoggle]").forEach(function (b) {
       b.onclick = function () { var k = b.getAttribute("data-navtoggle"); state.navOpen = state.navOpen || {}; state.navOpen[k] = !b.classList.contains("open"); renderShell(); };
@@ -328,13 +328,14 @@
     document.getElementById("menuBtn").onclick = function () { side.classList.add("open"); scrim.classList.add("open"); };
     scrim.onclick = function () { side.classList.remove("open"); scrim.classList.remove("open"); };
     var page = document.getElementById("page");
+    if (pubAcc && (cur === "education" || cur === "indicator") && window.SDX_PAGES.pubStep) window.SDX_PAGES.pubStep(cur);
     if (pubAcc && cur === "dashboard") window.SDX_PAGES.pubhome(page);
     else if (pubAcc && cur === "journal") window.SDX_PAGES.pubjournal(page);
     else if (pubAcc && (cur === "toolkit" || cur === "calendar" || cur === "lots" || cur === "propcalc")) {
       var tk = cur === "toolkit" ? (location.hash.replace(/^#\/?/, "").split("/")[1] || "calendar") : cur;
       if (["calendar", "lots", "propcalc"].indexOf(tk) < 0) tk = "calendar";
-      page.innerHTML = '<div class="tabs">' + [["calendar", "News Calendar"], ["lots", "Lot Size Calculator"], ["propcalc", "Prop Firm Calculator"]].map(function (t) { return '<a class="tab' + (t[0] === tk ? " on" : "") + '" href="#/toolkit/' + t[0] + '" style="display:inline-flex;align-items:center">' + t[1] + "</a>"; }).join("") + '</div><div id="tkpage" style="display:flex;flex-direction:column;gap:20px"></div>';
-      window.SDX_PAGES[tk](document.getElementById("tkpage"));
+      if (cur !== "toolkit") { location.hash = "#/toolkit/" + tk; return; }
+      window.SDX_PAGES[tk](page);
     }
     else if (pubAcc && (cur === "service" || cur === "tracker")) {
       var tg = window.SDX_CONFIG.FREE_TRADE_SERVICE_URL || "#/upgrade";
@@ -433,6 +434,7 @@
     var t = new Date(m.sent_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Europe/London" });
     return '<section class="card" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px;padding:18px 22px;box-shadow:inset 0 0 0 1px var(--t-c9ccd1),0 0 30px rgba(var(--r-255-255-255),0.06)"><div style="display:flex;align-items:center;gap:14px"><span style="width:12px;height:12px;border-radius:50%;background:var(--t-ff5c5c);box-shadow:0 0 0 6px rgba(var(--r-255-92-92),0.15),0 0 14px var(--t-ff5c5c)"></span><div><div style="font-family:var(--sg);font-size:20px;font-weight:700">Sam is live trading now</div><div class="note" style="font-size:12px">Started ' + t + ' · Live trading session</div></div></div><a class="btn btn-metal" href="' + esc(zoomLink(m)) + '" target="_blank" rel="noopener">Join the session</a></section>';
   }
+  var JV = '<div class="jv" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="jv-tick" cx="50" cy="50" r="46"/><g class="jv-a"><circle class="jv-arc1" cx="50" cy="50" r="40"/></g><g class="jv-b"><circle class="jv-arc2" cx="50" cy="50" r="33"/></g><g class="jv-c"><circle class="jv-arc3" cx="50" cy="50" r="26"/><circle class="jv-sat" cx="50" cy="24" r="2.2"/></g><circle class="jv-ring" cx="50" cy="50" r="17"/><circle class="jv-core" cx="50" cy="50" r="9"/><circle class="jv-pulse" cx="50" cy="50" r="9"/></svg></div>';
   function welcomeHead() {
     var nm = (state.member.name || "").split(/\s+/)[0];
     var p = {}; new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/London", hour: "2-digit", minute: "2-digit", hour12: false }).formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
@@ -440,7 +442,7 @@
     var hi = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
     var day = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/London" });
     var next = on ? "Live trading is on now" : br ? "Daily breakdown is on now" : t < 480 ? "Live trading at 08:00" : t < 1140 ? "Daily breakdown at 19:00" : "Live trading tomorrow at 08:00";
-    return '<header class="dhead"><div class="dhead-l"><div class="jv" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="jv-tick" cx="50" cy="50" r="46"/><g class="jv-a"><circle class="jv-arc1" cx="50" cy="50" r="40"/></g><g class="jv-b"><circle class="jv-arc2" cx="50" cy="50" r="33"/></g><g class="jv-c"><circle class="jv-arc3" cx="50" cy="50" r="26"/><circle class="jv-sat" cx="50" cy="24" r="2.2"/></g><circle class="jv-ring" cx="50" cy="50" r="17"/><circle class="jv-core" cx="50" cy="50" r="9"/><circle class="jv-pulse" cx="50" cy="50" r="9"/></svg></div><div><h1>' + hi + (nm ? ", " + esc(nm) : "") + '</h1><div class="sub">' + esc(day) + '</div></div></div>' +
+    return '<header class="dhead"><div class="dhead-l">' + JV + '<div><h1>' + hi + (nm ? ", " + esc(nm) : "") + '</h1><div class="sub">' + esc(day) + '</div></div></div>' +
       '<a class="dnext' + (on || br ? " on" : "") + '" href="#/live"><span class="dot"></span><span>' + next + '</span><span class="muted">Schedule &rarr;</span></a></header>';
   }
   function liveCta() {
@@ -925,7 +927,7 @@
   function trTabs(key) { return '<div class="lc-quick">' + TR_KEYS.map(function (k) { return '<button class="lc-chip' + (k[0] === key ? " on" : "") + '" data-trk="' + k[0] + '">' + k[1] + "</button>"; }).join("") + "</div>"; }
   function bindTr(page) { page.querySelectorAll("[data-trk]").forEach(function (b) { b.onclick = function () { state.trKey = b.getAttribute("data-trk"); renderTracker(page); }; }); }
 
-  window.SDX = { liveNow: function () { return liveNow(); }, zoomLink: function (m) { return zoomLink(m); }, isLive: function (m) { return isLive(m); }, liveBanner: function (m) { return liveBanner(m); }, sb: sb, state: state, esc: esc, safeHtml: safeHtml, img: function (u) { return img(u); }, svg: function (n) { return svg(n); }, TRADES: TRADES, LOGO: LOGO, rerender: function () { renderShell(); } };
+  window.SDX = { liveNow: function () { return liveNow(); }, zoomLink: function (m) { return zoomLink(m); }, isLive: function (m) { return isLive(m); }, liveBanner: function (m) { return liveBanner(m); }, sb: sb, state: state, esc: esc, safeHtml: safeHtml, img: function (u) { return img(u); }, svg: function (n) { return svg(n); }, JV: JV, drawSessions: function () { drawSessions(); }, TRADES: TRADES, LOGO: LOGO, rerender: function () { renderShell(); } };
 
   // ---------- boot ----------
   async function start(session) {
