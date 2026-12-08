@@ -608,3 +608,4 @@ html .brand-row.collab .cx { font: 400 14px/1 Inter, sans-serif; color: #7c8088;
 html .brand-row.collab img { height: 28px; }
 html .brand-row.collab .sep { height: 22px; }
 html .brand-row.collab .word { font-size: 9px; letter-spacing: 0.22em; }
+html .side .brand-row.collab { justify-content: center; align-self: stretch; }
