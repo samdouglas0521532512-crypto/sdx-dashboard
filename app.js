@@ -907,19 +907,19 @@
     var months = []; all.forEach(function (t) { var k = mk(t); if (months.indexOf(k) < 0) months.push(k); });
     months.sort().reverse();
     var S = sum(all), best = null;
-    var cards = months.map(function (k) {
+    var rows = months.map(function (k) {
       var m = sum(all.filter(function (t) { return mk(t) === k; }));
       if (!best || m.r > best.r) best = { k: k, r: m.r };
-      return '<div class="card mcard ' + (m.r > 0 ? "up" : m.r < 0 ? "down" : "") + '"><div class="mc-top"><span class="mc-m">' + MON[+k.slice(5) - 1] + " " + k.slice(0, 4) + '</span><span class="mc-r">' + m.n + " trade" + (m.n === 1 ? "" : "s") + "</span></div>" +
-        '<div class="mc-g ' + col(m.r) + '">' + R(m.r) + '</div><div class="mc-k">' + m.wr + " win rate</div>" +
-        '<div class="mc-row"><span><b class="pos">' + m.w + '</b> wins</span><span><b class="neg">' + m.l + '</b> losses</span><span><b>' + m.b + "</b> breakeven</span></div></div>";
+      return '<tr class="mt-row ' + (m.r > 0 ? "up" : m.r < 0 ? "down" : "") + '"><td class="mt-m">' + MON[+k.slice(5) - 1] + " " + k.slice(0, 4) + '</td><td class="r">' + m.n + '</td><td class="r pos">' + m.w + '</td><td class="r neg">' + m.l + '</td><td class="r">' + m.b + '</td><td class="r">' + m.wr + '</td><td class="r mt-r ' + col(m.r) + '">' + R(m.r) + "</td></tr>";
     }).join("");
+    var cards = '<section class="card mtable scroll-x"><table><thead><tr><th>Month</th><th class="r">Trades</th><th class="r">Wins</th><th class="r">Losses</th><th class="r">BE</th><th class="r">Win rate</th><th class="r">Total R</th></tr></thead><tbody>' + rows +
+      '</tbody><tfoot><tr class="mt-row mt-tot ' + (S.r > 0 ? "up" : S.r < 0 ? "down" : "") + '"><td class="mt-m">Total</td><td class="r">' + S.n + '</td><td class="r pos">' + S.w + '</td><td class="r neg">' + S.l + '</td><td class="r">' + S.b + '</td><td class="r">' + S.wr + '</td><td class="r mt-r ' + col(S.r) + '">' + R(S.r) + "</td></tr></tfoot></table></section>";
     var stat = function (k, v, c) { return '<div class="tile"><span class="k">' + k + '</span><span class="v ' + (c || "") + '">' + esc(String(v)) + "</span></div>"; };
     var label = TR_KEYS.filter(function (k) { return k[0] === key; })[0][1];
     page.innerHTML = trTabs(key) +
       (all.length ? '<section class="card pad" style="display:flex;flex-direction:column;gap:14px"><div class="sec-t">' + esc(label) + " · all time</div><div class=\"tiles\">" +
         stat("Trades", S.n) + stat("Win rate", S.wr) + stat("Wins / losses / BE", S.w + " / " + S.l + " / " + S.b) + stat("Total", R(S.r), col(S.r)) + stat("Best month", best ? MON[+best.k.slice(5) - 1].slice(0, 3) + " " + R(best.r) : "-") + "</div></section>" +
-        '<div class="sec-t">Month by month</div><div class="mgrid">' + cards + "</div>"
+        '<div class="sec-t">Month by month</div>' + cards
         : '<section class="card pad note">No closed ' + esc(label) + " trades yet.</section>") +
       '<div class="note">From the SDX trade tracker, updated daily. Results in R, so they work on any account size. Win rate counts wins and losses only.</div>';
     bindTr(page);

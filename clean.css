@@ -587,3 +587,16 @@ html .main { max-width: none; }
 .pq-best b { font-weight: 500; }
 .pq-lab { font-size: 11px; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
 .pq-tools + .up-strip, #pqBody > .up-strip { margin-top: 4px; }
+
+/* Trade Service Tracker: month table */
+.mtable { padding: 0; }
+.mtable table { font-size: 14px; }
+.mtable th { padding: 14px 18px; }
+.mtable td { padding: 14px 18px; }
+.mt-m { font-weight: 600; white-space: nowrap; }
+.mt-r { font-weight: 700; }
+.mt-row.up td { background: rgba(var(--r-127-217-154), .10); }
+.mt-row.down td { background: rgba(var(--r-255-138-138), .10); }
+.mt-row.up td:first-child { box-shadow: inset 3px 0 0 var(--green); color: var(--green); }
+.mt-row.down td:first-child { box-shadow: inset 3px 0 0 var(--red); color: var(--red); }
+.mt-tot td { border-top: 2px solid var(--t-26272a); font-weight: 700; }
