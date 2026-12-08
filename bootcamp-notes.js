@@ -25,6 +25,9 @@ Object.assign(window.SDX_EDU_NOTES, {
           "Businesses -> swap currency to pay for goods abroad",
           "Retail Traders -> us -> smallest part of the market",
           "Big money moves price -> we follow it, we don’t fight it"
+        ],
+        "img": [
+          "edu/bootcamp/d1-who-moves-price.jpg"
         ]
       },
       {
@@ -40,6 +43,9 @@ Object.assign(window.SDX_EDU_NOTES, {
           "Minors -> no USD -> EUR/GBP, GBP/JPY",
           "Exotics -> a major currency with a smaller economy -> USD/TRY -> wide spreads, avoid",
           "We stick to the majors"
+        ],
+        "img": [
+          "edu/bootcamp/d1-currency-pair.jpg"
         ]
       },
       {
@@ -52,6 +58,9 @@ Object.assign(window.SDX_EDU_NOTES, {
           "Politics and big world events -> elections, wars, trade deals",
           "All of this comes out on the economic calendar -> check it every morning",
           "Red folder news -> high impact -> expect big moves"
+        ],
+        "img": [
+          "edu/bootcamp/d1-economic-calendar.jpg"
         ]
       },
       {
@@ -60,6 +69,9 @@ Object.assign(window.SDX_EDU_NOTES, {
           "Fundamental Analysis -> news, economics, interest rates -> WHY price moves",
           "Technical Analysis -> reading the chart -> WHERE and WHEN price moves",
           "We are technical traders -> we use the news to stay safe, not to pick trades"
+        ],
+        "img": [
+          "edu/bootcamp/d1-fundamental-vs-technical.jpg"
         ]
       },
       {
@@ -68,6 +80,9 @@ Object.assign(window.SDX_EDU_NOTES, {
           "Buy (Long) -> you think price is going up",
           "Sell (Short) -> you think price is going down",
           "You can make money in both directions"
+        ],
+        "img": [
+          "edu/bootcamp/d1-long-and-short.jpg"
         ]
       },
       {
@@ -80,6 +95,9 @@ Object.assign(window.SDX_EDU_NOTES, {
           "0.01 lot -> micro -> around $0.10 a pip",
           "Spread -> gap between the buy price and the sell price -> the broker’s cut",
           "Every trade starts slightly in minus because of the spread"
+        ],
+        "img": [
+          "edu/bootcamp/d1-pips-lots-spread.jpg"
         ]
       },
       {
@@ -89,6 +107,9 @@ Object.assign(window.SDX_EDU_NOTES, {
           "1:30 -> $1,000 controls $30,000",
           "Bigger wins AND bigger losses",
           "Leverage is a tool -> risk management is what keeps you safe"
+        ],
+        "img": [
+          "edu/bootcamp/d1-leverage.jpg"
         ]
       },
       {
@@ -99,6 +120,9 @@ Object.assign(window.SDX_EDU_NOTES, {
           "Sell Limit -> sell higher than the current price",
           "Buy Stop -> buy higher than the current price",
           "Sell Stop -> sell lower than the current price"
+        ],
+        "img": [
+          "edu/bootcamp/d1-order-types.jpg"
         ]
       },
       {
@@ -107,6 +131,9 @@ Object.assign(window.SDX_EDU_NOTES, {
           "Stop Loss -> where you get out if you’re wrong -> EVERY trade has one",
           "Take Profit -> where you get out and get paid",
           "Plan both before you enter -> never move your stop further away"
+        ],
+        "img": [
+          "edu/bootcamp/d1-sl-and-tp.jpg"
         ]
       },
       {
@@ -117,6 +144,10 @@ Object.assign(window.SDX_EDU_NOTES, {
           "New York Session -> roughly 1pm to 10pm -> big volume",
           "London / New York overlap -> 1pm to 5pm -> most movement of the day",
           "Exact times shift when the clocks change -> check your session indicator"
+        ],
+        "img": [
+          "edu/bootcamp/d1-forex-sessions.jpg",
+          "edu/bootcamp/d1-sessions-on-chart.jpg"
         ]
       },
       {
@@ -126,6 +157,9 @@ Object.assign(window.SDX_EDU_NOTES, {
           "Day Trading -> trades opened and closed the same day",
           "Swing Trading -> trades held for days to weeks",
           "Pick the one that fits your life"
+        ],
+        "img": [
+          "edu/bootcamp/d1-trading-styles.jpg"
         ]
       },
       {
@@ -137,29 +171,106 @@ Object.assign(window.SDX_EDU_NOTES, {
           "Greed -> makes you overtrade and risk too much",
           "Revenge -> makes you chase losses",
           "Follow the plan -> journal every trade"
+        ],
+        "img": [
+          "edu/bootcamp/d1-three-enemies.jpg"
         ]
       }
     ]
   },
   "bc-2": {
-    intro: "Market structure tells you which way price is going. If you can read structure, you always know whether you should be looking for buys or sells.",
-    sections: [
-      { h: "Highs and lows",
-        p: ["Price never moves in a straight line. It moves in legs, making highs and lows as it goes.",
-          "When price makes higher highs and higher lows, structure is bullish and we only look for buys. When it makes lower highs and lower lows, structure is bearish and we only look for sells."] },
-      { h: "Break of structure (BOS)",
-        p: ["A BOS is when price breaks past the last high in a bullish trend, or the last low in a bearish trend. It confirms the trend is carrying on.",
-          "We only count a break when a candle body closes past the level. A wick through it isn't a break. That one rule keeps you out of a lot of fake moves."] },
-      { h: "Strong and weak highs and lows",
-        li: ["Only a BOS makes structure strong.", "In a bullish trend, the low that caused the BOS is the strong low. That's the level that has to hold for the trend to stay bullish.", "The new high that price just made is the weak high. It's weak because price is likely to come back and take it.", "In a bearish trend it's the other way round: a strong high and a weak low."] },
-      { h: "Market structure shift (MSS)",
-        p: ["An MSS is when the swing that caused the last BOS gets taken. In a bearish trend, that's the high that broke the last low. When that high gets taken, structure has shifted.",
-          "An MSS doesn't make structure strong. It's a warning that the trend might be changing. We wait for a new BOS in the new direction to confirm it."] },
-      { h: "External and internal structure",
-        p: ["External structure is the main swings, the big picture. Internal structure is the smaller swings inside one leg of the external structure.",
-          "An internal BOS sets an internal protected high or low. Reading both tells you the main direction and what price is doing right now inside it."] },
-      { h: "Your homework",
-        li: ["Open a 4H chart on any pair and mark the last BOS.", "Mark the strong and weak high or low.", "Drop to the 15 minute and mark the internal structure inside that leg.", "Check your marking against the free indicator."] }
+    "intro": "Market structure is the highs and lows price makes. It's the first thing we read on any chart, because it tells you which way price is moving and who's in control. In this lesson you'll learn how to mark structure properly, what a real break of structure is, how to spot a trend change, and how to tell strong structure from weak structure. We then go through internal and external structure, premium and discount and put it all together into a step-by-step framework and a trade plan you can use every session.",
+    "sections": [
+      {
+        "h": "WHAT MARKET STRUCTURE IS",
+        "li": [
+          "Market structure -> the highs and lows price makes",
+          "Direction -> tells you which way price is moving",
+          "Control -> tells you if buyers or sellers are in charge",
+          "Flow -> keeps you trading with the market, not against it",
+          "Entries -> shows you where to get in",
+          "Stop and target -> gives you a clear place for both",
+          "Warning signs -> shows you when things are starting to change"
+        ],
+        "img": [
+          "edu/bootcamp/d2-what-is-structure.jpg"
+        ]
+      },
+      {
+        "h": "BASIC MARKET STRUCTURE",
+        "li": [
+          "Bullish -> higher highs and higher lows -> uptrend",
+          "Bearish -> lower highs and lower lows -> downtrend",
+          "Ranging -> price stuck between a high and a low -> no clear direction",
+          "Entry areas -> the higher low in an uptrend, the lower high in a downtrend",
+          "We always mark structure from the wicks"
+        ],
+        "img": [
+          "edu/bootcamp/d2-basic-structure.jpg"
+        ]
+      },
+      {
+        "h": "BREAK OF STRUCTURE",
+        "li": [
+          "Break of structure (BOS) -> a candle close past the last high or low",
+          "Uptrend -> candle closes above the previous high",
+          "Downtrend -> candle closes below the previous low",
+          "The close is what matters -> the close shows the move is real",
+          "Wick through the level, close back inside -> fractal break of structure",
+          "Fractal break -> we class it as a failed break -> price tried to break the level but couldn't hold it",
+          "Failed breaks -> a more advanced topic -> we go through them properly later in the education",
+          "A break of structure needs a candle close"
+        ],
+        "img": [
+          "edu/bootcamp/d2-bos-candle-close.jpg"
+        ]
+      },
+      {
+        "h": "TREND CHANGES",
+        "li": [
+          "A trend changes -> when price stops doing what it's expected to do",
+          "Bullish trend change -> price breaks the last lower high with a body close",
+          "Bearish trend change -> price breaks the last higher low with a body close",
+          "No break yet -> the old trend is still in play"
+        ],
+        "img": [
+          "edu/bootcamp/d2-trend-changes.jpg"
+        ]
+      },
+      {
+        "h": "WEAK VS STRONG STRUCTURE",
+        "li": [
+          "Strong high or low -> caused a break of structure",
+          "Strong lows -> make the higher highs",
+          "Strong highs -> make the lower lows",
+          "Weak high or low -> hasn't broken anything -> these are the ones that get targeted",
+          "We buy or sell from strong structure and target weak structure"
+        ],
+        "img": [
+          "edu/bootcamp/d2-weak-vs-strong.jpg"
+        ]
+      },
+      {
+        "h": "INTERNAL VS EXTERNAL STRUCTURE",
+        "li": [
+          "External structure -> the main structure -> boxed in by the external high and external low",
+          "Internal structure -> everything inside that high and low",
+          "Internal -> shows the pullbacks inside the bigger move",
+          "External -> gives the biggest and strongest moves"
+        ],
+        "img": [
+          "edu/bootcamp/d2-internal-vs-external.jpg"
+        ]
+      },
+      {
+        "h": "PREMIUM & DISCOUNT",
+        "li": [
+          "Take the range -> swing low to swing high -> find the 50%",
+          "Above the 50% -> premium -> expensive",
+          "Below the 50% -> discount -> cheap",
+          "We buy in discount and sell in premium -> never the other way round"
+        ]
+      }
     ]
   },
   "bc-3": {

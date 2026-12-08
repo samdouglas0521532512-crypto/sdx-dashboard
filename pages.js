@@ -125,8 +125,8 @@
   // the lesson still shows with its full text, and people tick it off with "Mark as done". Lesson text is in bootcamp-notes.js.
   var PUB_EDU = [
     ["FREE BOOTCAMP", [
-      ["Day 1: Introduction to Forex Trading", "How the market works and what moves it.", "", "", "bc-1"],
-      ["Day 2: Market Structure", "How to read which way price is going.", "", "", "bc-2"],
+      ["Day 1: Introduction to Forex Trading", "How the market works and what moves it.", "bc-01-intro-to-forex.mp4", "31 mins", "bc-1"],
+      ["Day 2: Market Structure Mastery", "How to read structure and which way price is going.", "", "", "bc-2"],
       ["Day 3: Liquidity", "Where the orders sit and where price is heading next.", "", "", "bc-3"],
       ["Day 4: Points of Interest", "Order blocks and fair value gaps, and which ones count.", "", "", "bc-4"],
       ["Day 5: Premium, Discount and Entries", "Putting a full trade idea together.", "", "", "bc-5"],
@@ -220,7 +220,7 @@
         return '<section class="les-sec"><h3>' + esc(sec.h) + "</h3>" +
           (sec.p || []).map(function (t) { return '<p class="les-p">' + esc(t) + "</p>"; }).join("") +
           (sec.li ? '<ul class="les-ul">' + sec.li.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul>" : "") +
-          (sec.img ? '<img class="les-img" src="' + esc(sec.img) + '" alt="' + esc(sec.h) + '" loading="lazy">' : "") + "</section>";
+          (sec.img ? [].concat(sec.img).map(function (u) { return '<img class="les-img" src="' + esc(u) + '" alt="' + esc(sec.h) + '" loading="lazy">'; }).join("") : "") + "</section>";
       }).join("");
     }
     function draw() {
