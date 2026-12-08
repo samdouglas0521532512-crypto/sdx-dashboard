@@ -266,27 +266,45 @@
 
   // ======================= CUSTOM INDICATOR =======================
   // Invite-only TradingView script. Members ask for access with their TradingView username.
+  // Free public indicator. When it's published, put the TradingView link in url and the button switches to "Get it free".
   var IND = {
-    name: "SDX Market Structure",
-    status: "In the works",
-    blurb: "My own TradingView indicator that marks out market structure and points of interest the way I do, so you can see exactly what I'm looking at on your own chart.",
+    name: "SDX - Sam Douglas Strategy",
+    url: "",
+    blurb: "My free TradingView indicator. It marks out market structure, liquidity and points of interest the way I do, right on your own chart.",
+    img: "indicator-preview.jpg",
     features: [
-      ["Market structure", "Marks internal and external structure, BOS and MSS on the timeframe you're on. Strong and weak highs and lows are labelled."],
-      ["Protected highs and lows", "An internal BOS sets the internal protected high or low, so you always know what has to break for the trend to change."],
-      ["Premium and discount", "Splits the last BOS range into premium and discount, and only shows POIs where we'd actually look to trade from."],
-      ["Points of interest", "Order blocks, FVGs, flip zones, BPRs and fib zones, taken only from the leg that caused the break."],
-      ["Clean and customisable", "Small labels, solid, dashed or dotted lines, your own colours and text size."]
+      ["Market structure", "External and internal structure on whatever timeframe you're on. BOS only counts on a candle body close, and an MSS only shows when the swing that caused the last BOS gets taken."],
+      ["Strong and weak highs and lows", "Shows which high or low is protected and which one is weak and likely to get taken. Failed breaks are marked too."],
+      ["Premium and discount", "Splits the last BOS range into premium and discount with the 50% line. It stays on that range through an MSS until a new BOS confirms the trend."],
+      ["Points of interest", "Order blocks and FVGs, only from the leg that caused the break, and only in discount when bullish or premium when bearish. Each one is tagged with its timeframe."],
+      ["Liquidity", "Previous day high and low, session highs and lows, and weak highs and lows, with sweeps marked when they get taken."],
+      ["Info table and alerts", "A small table shows the trend, where price is and the nearest POI. Set alerts for a BOS, an MSS or price tapping a POI."]
     ],
-    steps: ["Make sure you have a TradingView account (free works).", "Message @sdxsupportbot on Telegram with your TradingView username.", "You'll get added to the invite-only script. Open TradingView, go to Indicators, then Invite-only scripts, and add it to your chart."],
-    bot: "https://t.me/sdxsupportbot"
+    use: [
+      "Check the external structure first. That's your direction.",
+      "Wait for price to pull back into discount for buys, or premium for sells.",
+      "Look for a POI there, from the leg that caused the break.",
+      "Use the liquidity it marks as your target."
+    ],
+    steps: [
+      "Make a TradingView account if you don't have one. Free works.",
+      "Open any chart and click Indicators at the top.",
+      "Search for “SDX - Sam Douglas Strategy” and click it to add it.",
+      "Click the star so it saves to your favourites."
+    ]
   };
   P.indicator = function (page) {
-    page.innerHTML = '<section class="hero"><h1>Custom indicator</h1><div>' + esc(IND.blurb) + "</div></section>" +
-      '<section class="card pad ind-top"><div class="ind-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 17 9 11 13 15 21 7"/><polyline points="15 7 21 7 21 13"/></svg></div>' +
-        '<div style="flex:1;min-width:220px"><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:18px;font-weight:600">' + esc(IND.name) + '</span><span class="tag" style="background:var(--blue-soft);color:var(--blue-text)">' + esc(IND.status).toUpperCase() + '</span></div><div class="note" style="font-size:13px;margin-top:4px">Invite-only script on TradingView</div></div>' +
-        '<a class="btn btn-metal" href="' + IND.bot + '" target="_blank" rel="noopener">Ask for access</a></section>' +
-      '<div class="sec-t">What it does</div><div class="ind-grid">' + IND.features.map(function (f) { return '<div class="card pad"><div style="font-size:14px;font-weight:600;margin-bottom:6px">' + esc(f[0]) + '</div><div class="note" style="font-size:13px;line-height:1.6">' + esc(f[1]) + "</div></div>"; }).join("") + "</div>" +
-      '<div class="sec-t">How to get it</div><section class="card pad"><ol class="ind-steps">' + IND.steps.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ol></section>";
+    var live = !!IND.url;
+    var btn = live ? '<a class="btn btn-metal" href="' + esc(IND.url) + '" target="_blank" rel="noopener">Get it free</a>' : '<span class="btn btn-ghost" style="pointer-events:none;opacity:.7">Coming to TradingView soon</span>';
+    var list = function (arr) { return '<ol class="ind-steps">' + arr.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ol>"; };
+    page.innerHTML = '<section class="hero"><h1>' + esc(IND.name) + "</h1><div>" + esc(IND.blurb) + "</div></section>" +
+      '<section class="card ind-show"><img src="' + esc(IND.img) + '" alt="The indicator on a gold M15 chart, showing structure, premium and discount, an order block, an FVG and liquidity" loading="lazy">' +
+        '<div class="ind-bar"><div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:16px;font-weight:600">' + esc(IND.name) + '</span><span class="tag" style="background:rgba(var(--r-127-217-154),.14);color:var(--t-7fd99a)">FREE</span></div>' +
+        '<div class="note" style="font-size:13px">Free on TradingView. Works on any market and any timeframe.</div></div>' + btn + "</div></section>" +
+      '<div class="sec-t">What it marks</div><div class="ind-grid">' + IND.features.map(function (f) { return '<div class="card pad"><div style="font-size:14px;font-weight:600;margin-bottom:6px">' + esc(f[0]) + '</div><div class="note" style="font-size:13px;line-height:1.6">' + esc(f[1]) + "</div></div>"; }).join("") + "</div>" +
+      '<div class="ind-two"><div style="display:flex;flex-direction:column;gap:12px"><div class="sec-t">How to use it</div><section class="card pad">' + list(IND.use) + "</section></div>" +
+      '<div style="display:flex;flex-direction:column;gap:12px"><div class="sec-t">How to add it</div><section class="card pad">' + list(IND.steps) + "</section></div></div>" +
+      (isPub() && window.SDX_PAGES && window.SDX_PAGES.upgradeStrip ? window.SDX_PAGES.upgradeStrip() : "");
   };
 
   // ======================= SOCIALS =======================

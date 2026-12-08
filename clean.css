@@ -487,3 +487,10 @@ html .main { max-width: none; }
 .nt-block:nth-child(6n+5) .jblk-h { border-bottom-color: rgba(208,86,154,.5); }
 .nt-block:nth-child(6n+6) .jblk-h { border-bottom-color: rgba(63,174,107,.5); }
 .nt-callout { background: rgba(201,164,92,.08); box-shadow: inset 3px 0 0 var(--gold); }
+
+/* ---------- free indicator page ---------- */
+.ind-show { overflow: hidden; padding: 0; }
+.ind-show img { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--edge); }
+.ind-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; padding: 18px 22px; }
+.ind-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+.ind-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 20px; }
