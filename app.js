@@ -95,16 +95,25 @@
     ["ADMIN", [["admin", "Admin", "admin"], ["callreqs", "1-1 Requests", "calls"], ["scandata", "Entry model data", "scandata"], ["manualbt", "Manual backtest", "scandata"], ["fbjournal", "Failed Break journal", "journal"], ["notion", "My Notion", "notion"]]]
   ];
 
+  // Free public account (anyone who signs up with their email)
+  var PUBLIC_NAV = [
+    ["START", [["dashboard", "Dashboard", "dashboard"], ["journal", "Trade Journal", "journal"]]],
+    ["LEARN", [["education", "Free Education", "education"]]],
+    ["TOOLKIT", [["calendar", "News Calendar", "calendar"], ["lots", "Lot Sizing", "lots"], ["propcalc", "Prop Firm Calculator", "progress"]]],
+    ["RESULTS", [["tracker", "SDX Results", "tracker"], ["upgrade", "Upgrade", "edu"]]]
+  ];
+  var PUBLIC_ROUTES = ["dashboard", "journal", "education", "calendar", "lots", "propcalc", "tracker", "upgrade"];
+  function isPublic() { return !!state.member && state.member.plan === "Public"; }
   var ELITE_ONLY = ["journal", "review", "calls"];
   var ADMIN_ONLY_NAV = ["scanners"]; // scanners hidden from Elite and free members
-  function isFree() { return !state.member || (state.member.plan || "") === "Trade Service"; }
+  function isFree() { return !state.member || (state.member.plan || "") === "Trade Service" || state.member.plan === "Public"; }
   function brand() {
     return '<div class="brand-row"><img class="logo-d" src="' + LOGO + '" alt="SD"><img class="logo-l" src="' + LOGO_DARK + '" alt="SD"><span class="sep"></span><span class="word">TRADING<br>EDUCATION</span></div>';
   }
   function route() { return (location.hash.replace(/^#\/?/, "") || "dashboard").split("/")[0]; }
 
   // ---------- auth ----------
-  var loginTab = "service";
+  var loginTab = "free";
   var eliteMode = "login";
   var linkError = "";
   (function () {
@@ -117,31 +126,31 @@
     }
   })();
   function renderLogin(msg) {
-    var svc = loginTab === "service";
+    var svc = loginTab === "service", pub = loginTab === "free";
     app.innerHTML =
       '<div class="center-screen"><div class="login" style="max-width:460px">' + brand() +
-      '<div class="login-card"><div class="eyebrow">MEMBERS DASHBOARD</div>' +
+      '<div class="login-card"><div class="eyebrow">' + (pub ? "FREE TRADING DASHBOARD" : "MEMBERS DASHBOARD") + '</div>' +
       '<h1>Sign <span class="metal-text">in.</span></h1>' +
-      '<div class="tabs" style="align-self:stretch"><button class="tab' + (svc ? " on" : "") + '" data-lt="service" style="flex:1;min-height:42px;font-size:13px">Trade Service</button><button class="tab' + (!svc ? " on" : "") + '" data-lt="elite" style="flex:1;min-height:42px;font-size:13px">Elite Member</button></div>' +
+      '<div class="tabs" style="align-self:stretch">' + [["free", "Free Account"], ["service", "Trade Service"], ["elite", "Elite Pack"]].map(function (t) { return '<button class="tab' + (loginTab === t[0] ? " on" : "") + '" data-lt="' + t[0] + '" style="flex:1;min-height:42px;font-size:13px">' + t[1] + "</button>"; }).join("") + "</div>" +
       (svc
         ? '<div class="note">For members of the SDX Trade Ideas channel. Log in with your Telegram account and we check you are in the channel.</div><div class="note" style="font-size:12px;padding:10px 12px;border-radius:10px;background:rgba(var(--r-255-159-67),.08);box-shadow:inset 0 0 0 1px rgba(var(--r-255-159-67),.25);color:var(--t-e6c79e)">Your Telegram must have a username and your full name (first and last) to be verified.</div>' +
           '<div id="tgWidget" style="display:flex;justify-content:center;min-height:48px"></div>' +
           '<div class="note" style="font-size:12px">Not in the channel yet? <a href="https://t.me/sdxsupportbot" target="_blank" rel="noopener" style="text-decoration:underline">Join through the SDX support bot</a>.</div>'
         : (eliteMode === "login"
-          ? '<div class="note">Log in with the email you bought the Elite Pack with and your password.</div>' +
+          ? '<div class="note">' + (pub ? "Free for everyone. Log in with your email and password." : "Log in with the email you bought the Elite Pack with and your password.") + '</div>' +
             '<form id="loginForm" style="display:flex;flex-direction:column;gap:12px">' +
             '<label class="field">Email<input class="input" id="email" type="email" required autocomplete="email" placeholder="you@email.com"></label>' +
             '<label class="field">Password<input class="input" id="pw" type="password" required autocomplete="current-password" placeholder="Your password"></label>' +
             '<button class="btn btn-metal" type="submit">Log in</button></form>' +
-            '<button class="btn btn-ghost" id="toSetup" type="button">First time here or forgot your password?</button>'
-          : '<div class="note">First time, or forgot your password? Enter the email you bought the Elite Pack with. We will email you a 6-digit code once, then you create your password.</div>' +
+            '<button class="btn btn-ghost" id="toSetup" type="button">' + (pub ? "New here? Create a free account" : "First time here or forgot your password?") + '</button>'
+          : '<div class="note">' + (pub ? "Create your free account, or reset your password. Enter your email and we will send you a 6-digit code, then you create your password." : "First time, or forgot your password? Enter the email you bought the Elite Pack with. We will email you a 6-digit code once, then you create your password.") + '</div>' +
             '<form id="setupForm" style="display:flex;flex-direction:column;gap:12px">' +
             '<label class="field">Email<input class="input" id="email" type="email" required autocomplete="email" placeholder="you@email.com"></label>' +
             '<button class="btn btn-metal" type="submit">Email me a code</button></form>' +
             '<button class="btn btn-ghost" id="toLogin" type="button">Back to log in</button>')) +
       '<div class="note" id="loginMsg">' + (msg ? esc(msg) : linkError ? esc("That sign-in did not work (" + linkError + "). Ask for a new code below and use the newest email.") : "") + "</div></div></div></div>";
     linkError = "";
-    Array.prototype.forEach.call(document.querySelectorAll("[data-lt]"), function (b) { b.onclick = function () { loginTab = b.dataset.lt; renderLogin(); }; });
+    Array.prototype.forEach.call(document.querySelectorAll("[data-lt]"), function (b) { b.onclick = function () { loginTab = b.dataset.lt; eliteMode = "login"; renderLogin(); }; });
     if (svc) {
       var box = document.getElementById("tgWidget");
       var sc = document.createElement("script");
@@ -241,6 +250,11 @@
   async function loadMember() {
     var r = await sb.from("members").select("email,name,plan,active").maybeSingle();
     state.member = r.data && r.data.active ? r.data : null;
+    // anyone signed in with an email who isn't a paying member gets the free public account
+    if (!state.member && state.session && state.session.user.email) {
+      var md0 = state.session.user.user_metadata || {};
+      state.member = { email: state.session.user.email, name: md0.name || md0.full_name || "", plan: "Public", active: true };
+    }
     // admins can look at the dashboard as each member type ("View as")
     state.realPlan = state.member ? state.member.plan : null;
     var va = null; try { va = sessionStorage.getItem("sdx_viewas"); } catch (x) {}
@@ -248,11 +262,11 @@
   }
 
   // ---------- view as (admins only) ----------
-  var VIEW_AS = [["Admin", "Admin"], ["Elite Pack", "Elite"], ["Trade Service", "Free"]];
+  var VIEW_AS = [["Admin", "Admin"], ["Elite Pack", "Elite"], ["Trade Service", "Free"], ["Public", "Public"]];
   function viewAsBar() {
     if (state.realPlan !== "Admin") return "";
     var cur = state.member.plan, other = cur !== "Admin";
-    return '<div class="viewas' + (other ? " on" : "") + '"><span class="eyebrow">' + (other ? "DEMO · YOU ARE VIEWING AS " + esc(cur === "Elite Pack" ? "AN ELITE MEMBER" : "A FREE MEMBER") : "VIEW AS") + '</span><div class="tabs">' +
+    return '<div class="viewas' + (other ? " on" : "") + '"><span class="eyebrow">' + (other ? "DEMO · YOU ARE VIEWING AS " + esc(cur === "Elite Pack" ? "AN ELITE MEMBER" : cur === "Public" ? "A FREE PUBLIC ACCOUNT" : "A FREE MEMBER") : "VIEW AS") + '</span><div class="tabs">' +
       VIEW_AS.map(function (v) { return '<button class="tab' + (cur === v[0] ? " on" : "") + '" data-viewas="' + v[0] + '">' + v[1] + "</button>"; }).join("") + "</div></div>";
   }
   function bindViewAs() {
@@ -269,9 +283,12 @@
     var cur = route();
     var free = isFree();
     var admin = (state.member.plan || "") === "Admin";
-    if ((free && ELITE_ONLY.indexOf(cur) > -1) || ((cur === "admin" || cur === "callreqs" || cur === "scanners" || cur === "scandata" || cur === "manualbt" || cur === "fbjournal" || cur === "notion") && !admin)) { location.hash = "#/dashboard"; return; }
-    var nav = NAV.filter(function (g) { return g[0] !== "ADMIN" || admin; }).map(function (g) {
-      return '<div class="group"><div class="label">' + g[0] + "</div>" + g[1].filter(function (n) { return !(free && ELITE_ONLY.indexOf(n[0]) > -1) && !(!admin && ADMIN_ONLY_NAV.indexOf(n[0]) > -1); }).map(function (n) {
+    var pubAcc = isPublic();
+    if (pubAcc && PUBLIC_ROUTES.indexOf(cur) < 0) { location.hash = "#/dashboard"; return; }
+    if (!pubAcc && cur === "upgrade") { location.hash = "#/dashboard"; return; }
+    if ((free && !pubAcc && ELITE_ONLY.indexOf(cur) > -1) || ((cur === "admin" || cur === "callreqs" || cur === "scanners" || cur === "scandata" || cur === "manualbt" || cur === "fbjournal" || cur === "notion") && !admin)) { location.hash = "#/dashboard"; return; }
+    var nav = (pubAcc ? PUBLIC_NAV : NAV).filter(function (g) { return g[0] !== "ADMIN" || admin; }).map(function (g) {
+      return '<div class="group"><div class="label">' + g[0] + "</div>" + g[1].filter(function (n) { return pubAcc || !(free && ELITE_ONLY.indexOf(n[0]) > -1) && !(!admin && ADMIN_ONLY_NAV.indexOf(n[0]) > -1); }).map(function (n) {
         var kids = n[5] || null;
         if (kids && kids.length < 2) { n = n.slice(0, 5); }
         if (n[5]) {
@@ -288,11 +305,11 @@
     }).join("");
     var nm = state.member.name || state.session.user.email.split("@")[0];
     var initials = nm.split(/\s+/).map(function (w) { return w[0]; }).join("").slice(0, 2).toUpperCase();
-    var titles = { dashboard: "Dashboard", prep: "Daily Prep", progress: "My Progress", service: "Trade Ideas", tracker: "Trade Tracker", indicator: "Custom Indicator", breakdowns: "Trade Breakdowns", live: "Live Sessions", journal: "Journal", calendar: "Calendar", lots: "Lot Sizing", education: "Education", results: "My Results", coach: "AI Coach", review: "Trade Review", calls: "1-1 Booking", callreqs: "1-1 Requests", support: "Support", admin: "Admin", scandata: "Entry model data", manualbt: "Manual backtest", fbjournal: "Failed Break journal", socials: "Socials", brokers: "Brokers" };
+    var titles = { propcalc: "Prop Firm Calculator", upgrade: "Upgrade", dashboard: "Dashboard", prep: "Daily Prep", progress: "My Progress", service: "Trade Ideas", tracker: "Trade Tracker", indicator: "Custom Indicator", breakdowns: "Trade Breakdowns", live: "Live Sessions", journal: "Journal", calendar: "Calendar", lots: "Lot Sizing", education: "Education", results: "My Results", coach: "AI Coach", review: "Trade Review", calls: "1-1 Booking", callreqs: "1-1 Requests", support: "Support", admin: "Admin", scandata: "Entry model data", manualbt: "Manual backtest", fbjournal: "Failed Break journal", socials: "Socials", brokers: "Brokers" };
     app.innerHTML =
       '<div class="mbar"><button class="mbtn" id="menuBtn" aria-label="Open menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>' + brand() + '<button class="theme-btn" type="button"></button></div>' +
       '<div class="shell"><div class="scrim" id="scrim"></div><nav class="side" id="side" aria-label="Main menu">' + brand() + nav +
-      '<div class="me"><div class="avatar">' + esc(initials) + '</div><div><div class="name">' + esc(nm) + '</div><div class="plan">' + esc(state.member.plan || "Elite Pack") + '</div></div><button id="out">Sign out</button></div></nav>' +
+      '<div class="me"><div class="avatar">' + esc(initials) + '</div><div><div class="name">' + esc(nm) + '</div><div class="plan">' + esc(state.member.plan === "Public" ? "Free Account" : (state.member.plan || "Elite Pack")) + '</div></div><button id="out">Sign out</button></div></nav>' +
       '<main class="main"><div class="topbar"><span>' + esc(titles[cur] || "Coming soon") + '</span><span class="right"><button class="theme-btn" type="button"></button><span class="live-dot">LIVE</span></span></div>' + viewAsBar() + '<div id="page" style="display:flex;flex-direction:column;gap:26px"></div></main></div>';
     document.getElementById("out").onclick = function () { sb.auth.signOut(); };
     document.querySelectorAll("[data-navtoggle]").forEach(function (b) {
@@ -314,7 +331,10 @@
     document.getElementById("menuBtn").onclick = function () { side.classList.add("open"); scrim.classList.add("open"); };
     scrim.onclick = function () { side.classList.remove("open"); scrim.classList.remove("open"); };
     var page = document.getElementById("page");
-    if (cur === "dashboard") renderDashboard(page);
+    if (pubAcc && cur === "dashboard") window.SDX_PAGES.pubhome(page);
+    else if (pubAcc && cur === "journal") window.SDX_PAGES.pubjournal(page);
+    else if (pubAcc && cur === "tracker") { renderTracker(page); page.insertAdjacentHTML("beforeend", window.SDX_PAGES.upgradeStrip()); }
+    else if (cur === "dashboard") renderDashboard(page);
     else if (cur === "prep" && window.SDX_PREP) window.SDX_PREP(page, { elite: !free, name: state.member.name || "" });
     else if (cur === "progress" && window.SDX_PROGRESS) window.SDX_PROGRESS(page, { elite: !free, name: state.member.name || "" });
     else if (cur === "service") renderService(page);
@@ -896,7 +916,7 @@
   function trTabs(key) { return '<div class="lc-quick">' + TR_KEYS.map(function (k) { return '<button class="lc-chip' + (k[0] === key ? " on" : "") + '" data-trk="' + k[0] + '">' + k[1] + "</button>"; }).join("") + "</div>"; }
   function bindTr(page) { page.querySelectorAll("[data-trk]").forEach(function (b) { b.onclick = function () { state.trKey = b.getAttribute("data-trk"); renderTracker(page); }; }); }
 
-  window.SDX = { liveNow: function () { return liveNow(); }, zoomLink: function (m) { return zoomLink(m); }, isLive: function (m) { return isLive(m); }, liveBanner: function (m) { return liveBanner(m); }, sb: sb, state: state, esc: esc, safeHtml: safeHtml, img: function (u) { return img(u); }, TRADES: TRADES, LOGO: LOGO, rerender: function () { renderShell(); } };
+  window.SDX = { liveNow: function () { return liveNow(); }, zoomLink: function (m) { return zoomLink(m); }, isLive: function (m) { return isLive(m); }, liveBanner: function (m) { return liveBanner(m); }, sb: sb, state: state, esc: esc, safeHtml: safeHtml, img: function (u) { return img(u); }, svg: function (n) { return svg(n); }, TRADES: TRADES, LOGO: LOGO, rerender: function () { renderShell(); } };
 
   // ---------- boot ----------
   async function start(session) {
@@ -908,8 +928,8 @@
     await start2();
   }
   async function start2() {
-    await loadMessages();
-    subscribe();
+    if (isPublic()) { state.messages = []; state.vault = []; }
+    else { await loadMessages(); subscribe(); }
     renderShell();
     clearInterval(state.clock);
     state.clock = setInterval(function () { if (route() === "dashboard") drawSessions(); }, 30000);

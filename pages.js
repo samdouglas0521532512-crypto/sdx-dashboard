@@ -119,7 +119,20 @@
   // ======================= EDUCATION =======================
   // Add videos here: [title, short description, video file, length]. Leave the file "" to show "Coming soon".
   // Video files sit next to index.html. A thumbnail with the same name (.jpg) is used automatically.
-  var EDU = [
+  // Videos for the free public account (people who sign up with their email). Same format as below.
+  // Add your free training video files here when they're ready. Leave the file "" to show "Coming soon".
+  var PUB_EDU = [
+    ["FREE TRAINING", [
+      ["Day 1: Introduction to Forex", "What forex is, how it moves and how traders make money.", "", ""],
+      ["Day 2: Introduction to Market Structure", "How to read the direction of the market.", "", ""],
+      ["Day 3", "Coming soon.", "", ""],
+      ["Day 4", "Coming soon.", "", ""],
+      ["Day 5", "Coming soon.", "", ""],
+      ["Day 6", "Coming soon.", "", ""]
+    ]]
+  ];
+  function isPub() { var m = X() && X().state && X().state.member; return !!m && m.plan === "Public"; }
+  var EDU_MEMBERS = [
     ["EDUCATION", [
       ["Welcome to the free trade service", "What you get and how it all works.", "01-welcome.mp4", "1:34"],
       ["Broker setup & signal breakdown", "Setting up your broker and reading a signal.", "02-broker-setup.mp4", "1:52"],
@@ -130,7 +143,7 @@
   ];
   // ---- video progress (saved per student in journal_items, kind "video") ----
   var VP = { rows: null };
-  function eduAll() { var a = []; EDU.forEach(function (g) { g[1].forEach(function (v) { if (v[2]) a.push(v); }); }); return a; }
+  function eduAll() { var a = []; (isPub() ? PUB_EDU : EDU_MEMBERS).forEach(function (g) { g[1].forEach(function (v) { if (v[2]) a.push(v); }); }); return a; }
   function secs(t) { var p = String(t || "0:00").split(":"); return (+p[0] || 0) * 60 + (+p[1] || 0); }
   async function vpLoad() {
     try { var r = await X().sb.from("journal_items").select("*").eq("kind", "video"); VP.rows = r.error ? [] : (r.data || []); }
@@ -164,6 +177,11 @@
   ];
   function motivation(st) {
     var days = st.last ? Math.floor((Date.now() - new Date(st.last).getTime()) / 864e5) : null;
+    if (isPub()) {
+      if (!st.total) return ["Your free training is on its way.", "The videos will show here as soon as they're up."];
+      if (st.done >= st.total) return ["You've finished every video.", "Now put it into practice and log every trade in your journal."];
+      if (st.done === 0 && !st.last) return ["Start with Day 1.", "It sets you up for everything else in the training."];
+    }
     if (st.total && st.done >= st.total) return ["You've finished every video.", "Now put it into practice. Follow the trade service and log every trade you take."];
     if (st.done === 0 && !st.last) return ["Start with the Welcome video.", "It's under 2 minutes and sets you up for everything else in the trade service."];
     var head = st.total - st.done === 1 ? "One video left. Finish it today." : "You're " + (st.total - st.done) + " videos away from finishing.";
@@ -203,7 +221,15 @@
         var d = isDone(x);
         return '<a class="les-step' + (i === cur ? " on" : "") + (d ? " done" : "") + '" href="#/education/' + i + '"><span class="les-n">' + (d ? '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="5 12 10 17 19 7"/></svg>' : i + 1) + '</span><span class="les-st"><span class="les-tt">' + esc(x[0]) + '</span><span class="les-tm">' + esc(x[3] || "") + (d ? " · Watched" : "") + "</span></span></a>";
       }).join("");
-      page.innerHTML = '<section class="hero"><h1>Education</h1><div>Step by step. Watch each lesson, read the notes underneath, then move on to the next.</div></section>' +
+      var pub = isPub(), soonList = pub ? PUB_EDU[0][1].filter(function (x) { return !x[2]; }) : [];
+      var cheat = pub && window.SDX_CONFIG.FREE_CHEATSHEET_URL ? '<section class="card pad" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap"><div><div style="font-size:14px;font-weight:600">Free trading cheatsheet</div><div class="note" style="font-size:13px">The basics on one page to keep next to your charts.</div></div><a class="btn btn-metal" href="' + esc(window.SDX_CONFIG.FREE_CHEATSHEET_URL) + '" target="_blank" rel="noopener">Download</a></section>' : "";
+      if (pub && !all.length) {
+        page.innerHTML = '<section class="hero"><h1>Free Training</h1><div>Step by step. Each lesson has a video with notes underneath.</div></section>' + cheat +
+          '<section class="card pad" style="display:flex;flex-direction:column;gap:6px"><div class="sec-t" style="margin-bottom:6px">Your free training is on its way</div>' +
+          soonList.map(function (x, i) { return '<div class="les-step"><span class="les-n">' + (i + 1) + '</span><span class="les-st"><span class="les-tt">' + esc(x[0]) + '</span><span class="les-tm">Coming soon</span></span></div>'; }).join("") + "</section>";
+        return;
+      }
+      page.innerHTML = '<section class="hero"><h1>' + (pub ? "Free Training" : "Education") + '</h1><div>Step by step. Watch each lesson, read the notes underneath, then move on to the next.</div></section>' + cheat +
         '<div class="les-wrap"><aside class="les-side card"><div class="les-prog"><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-size:13px;font-weight:600">Your progress</span><span class="muted" style="font-size:12px">' + st.done + " of " + st.total + " done</span></div>" + progressBar(pct) + "</div>" + steps + "</aside>" +
         '<article class="les-main">' + (v ? '<div class="muted" style="font-size:12px">Lesson ' + (cur + 1) + " of " + all.length + "</div><h2 class=\"les-h\">" + esc(v[0]) + "</h2>" +
           '<video id="lesVid" src="' + esc(v[2]) + '" poster="' + esc(v[2].replace(/\.mp4$/i, ".jpg")) + '" controls playsinline preload="metadata" controlsList="nodownload" disablePictureInPicture oncontextmenu="return false"></video>' +
@@ -1076,7 +1102,7 @@
 
   // ======================= ADMIN =======================
   var AD = { list: null, filter: "all", msg: "" };
-  window.SDX_EDU = EDU;
+  window.SDX_EDU = EDU_MEMBERS;
   async function adminCall(path, body) {
     var tok = (await X().sb.auth.getSession()).data.session;
     var r = await fetch(window.SDX_CONFIG.AUTH_URL + path, { method: body ? "POST" : "GET", headers: { "Content-Type": "application/json", Authorization: "Bearer " + (tok ? tok.access_token : "") }, body: body ? JSON.stringify(body) : undefined });
