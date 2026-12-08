@@ -127,10 +127,9 @@
     ["FREE BOOTCAMP", [
       ["Day 1: Introduction to Forex Trading", "How the market works and what moves it.", "bc-01-intro-to-forex.mp4", "31 mins", "bc-1"],
       ["Day 2: Market Structure Mastery", "How to read structure and which way price is going.", "", "", "bc-2"],
-      ["Day 3: Liquidity", "Where the orders sit and where price is heading next.", "", "", "bc-3"],
-      ["Day 4: Points of Interest", "Order blocks and fair value gaps, and which ones count.", "", "", "bc-4"],
-      ["Day 5: Premium, Discount and Entries", "Putting a full trade idea together.", "", "", "bc-5"],
-      ["Day 6: Risk Management", "Keeping you in the game, plus your routine from here.", "", "", "bc-6"]
+      ["Day 3: Points of Interest", "Order blocks and fair value gaps, and which ones count.", "", "", "bc-4"],
+      ["Day 4: Liquidity", "Where the orders sit and where price is heading next.", "", "", "bc-3"],
+      ["Day 5: IDM Entry Model", "Putting it all together into one entry model.", "", "", "bc-idm"]
     ]]
   ];
   function K(v) { return v[2] || v[4] || v[0]; }
@@ -215,7 +214,7 @@
     if (cur < 0) { var st0 = vpStats(); cur = st0.nextIdx >= 0 ? st0.nextIdx : 0; }
     function isDone(v) { var r = vpGet(K(v)); return !!(r && r.data.done); }
     function notesHtml(v) {
-      var n = NOTES[K(v)]; if (!n) return '<p class="les-p">' + esc(v[1]) + "</p>";
+      var n = NOTES[v[4]] || NOTES[K(v)]; if (!n) return '<p class="les-p">' + esc(v[1]) + "</p>";
       return (n.intro ? '<p class="les-intro">' + esc(n.intro) + "</p>" : "") + n.sections.map(function (sec) {
         return '<section class="les-sec"><h3>' + esc(sec.h) + "</h3>" +
           (sec.p || []).map(function (t) { return '<p class="les-p">' + esc(t) + "</p>"; }).join("") +
