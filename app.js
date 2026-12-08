@@ -409,7 +409,7 @@
     var hi = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
     var day = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/London" });
     var next = on ? "Live trading is on now" : br ? "Daily breakdown is on now" : t < 480 ? "Live trading at 08:00" : t < 1140 ? "Daily breakdown at 19:00" : "Live trading tomorrow at 08:00";
-    return '<header class="dhead"><div><h1>' + hi + (nm ? ", " + esc(nm) : "") + '</h1><div class="sub">' + esc(day) + '</div></div>' +
+    return '<header class="dhead"><div class="dhead-l"><div class="jv" aria-hidden="true"><svg viewBox="0 0 100 100"><circle class="jv-tick" cx="50" cy="50" r="46"/><g class="jv-a"><circle class="jv-arc1" cx="50" cy="50" r="40"/></g><g class="jv-b"><circle class="jv-arc2" cx="50" cy="50" r="33"/></g><g class="jv-c"><circle class="jv-arc3" cx="50" cy="50" r="26"/><circle class="jv-sat" cx="50" cy="24" r="2.2"/></g><circle class="jv-ring" cx="50" cy="50" r="17"/><circle class="jv-core" cx="50" cy="50" r="9"/><circle class="jv-pulse" cx="50" cy="50" r="9"/></svg></div><div><h1>' + hi + (nm ? ", " + esc(nm) : "") + '</h1><div class="sub">' + esc(day) + '</div></div></div>' +
       '<a class="dnext' + (on || br ? " on" : "") + '" href="#/live"><span class="dot"></span><span>' + next + '</span><span class="muted">Schedule &rarr;</span></a></header>';
   }
   function liveCta() {
