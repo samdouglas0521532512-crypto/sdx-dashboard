@@ -875,14 +875,53 @@
   }
 
   var QTX_KEYS = ["vip", "gold", "sapphire"];
+  // QTX group pages: two example flyers side by side, a join button, then how we trade it
+  var QTX_PAGE = {
+    vip: { sig: { pair: "XAUUSD", side: "BUY", entry: "3,752.00", sl: "3,748.00", tps: ["3,756.00", "3,760.00", "3,768.00"], slp: "40 pips" },
+      win: { pair: "XAUUSD", side: "BUY", hit: "TP3 HIT", pips: "+160 pips", r: "+4R", steps: ["TP1 hit, SL moved to entry", "TP2 hit", "TP3 hit, trade closed"] } },
+    gold: { sig: { pair: "XAUUSD", side: "SELL", entry: "3,768.00", sl: "3,772.00", tps: ["3,764.00", "3,760.00", "3,752.00"], slp: "40 pips" },
+      win: { pair: "XAUUSD", side: "SELL", hit: "TP3 HIT", pips: "+160 pips", r: "+4R", steps: ["TP1 hit, SL moved to entry", "TP2 hit", "TP3 hit, trade closed"] } },
+    sapphire: { sig: { pair: "XAUUSD", side: "BUY", entry: "3,742.00", sl: "3,739.00", tps: ["3,745.00", "3,748.00"], slp: "30 pips" },
+      win: { pair: "XAUUSD", side: "BUY", hit: "TP2 HIT", pips: "+60 pips", r: "+2R", steps: ["Cypher signal on the 5M, with the 15M trend", "TP1 hit, SL moved to entry", "TP2 hit, trade closed"] } }
+  };
+  var CYPHER_RULES = [
+    ["The main rule", ["Only trade in the same direction as the trend.", "No trend, no trade."]],
+    ["Check the trend", ["Look at the 15M chart first. If price is going down, only look for sells. If it is going up, only look for buys.", "Then check the 5M or 1M. If it is going the same way as the 15M, you can trade.", "If all three agree, that is the best trade."]],
+    ["The entry", ["Wait for the Cypher Scanner to show a buy or sell signal, then get in.", "Only take signals that go with the trend."]],
+    ["Stop loss", ["Stop loss about 20 to 30 pips, plus a little extra to cover the spread.", "Never use a stop loss bigger than 60 pips."]],
+    ["Take profit", ["When price hits TP1, move your stop loss to entry.", "When price hits TP2, close the trade."]],
+    ["Risk management", ["Risk the same amount on every trade, for example £30.", "Work your lot size out with the lot size calculator every time."]],
+    ["Don't", ["Trade against the trend.", "Get greedy.", "Trade when price is going sideways or it is quiet in the evening.", "Expect to win every trade."]]
+  ];
+  function qtxFlyer(kind, d, name) {
+    var green = d.side === "BUY";
+    var head = '<div class="qf-top"><img src="qtx-logo-silver.png?v=1" alt="QTX"><span>' + esc(name) + '</span></div>';
+    if (kind === "sig") {
+      return '<div class="qf">' + head + '<div class="qf-tag">NEW SIGNAL</div>' +
+        '<div class="qf-pair">' + d.pair + ' <b class="' + (green ? "up" : "dn") + '">' + d.side + ' NOW</b></div>' +
+        '<div class="qf-rows"><div><span>Entry</span><b>' + d.entry + '</b></div><div><span>Stop loss</span><b class="dn">' + d.sl + ' <i>(' + d.slp + ')</i></b></div>' +
+        d.tps.map(function (t, i) { return '<div><span>TP' + (i + 1) + '</span><b class="up">' + t + "</b></div>"; }).join("") + "</div>" +
+        '<div class="qf-foot">Example signal. Risk the same on every trade.</div></div>';
+    }
+    return '<div class="qf">' + head + '<div class="qf-tag win">WINNING TRADE</div>' +
+      '<div class="qf-pair">' + d.pair + ' <b class="' + (green ? "up" : "dn") + '">' + d.side + "</b></div>" +
+      '<div class="qf-big up">' + d.pips + '</div><div class="qf-r">' + d.r + " · " + d.hit + "</div>" +
+      '<div class="qf-steps">' + d.steps.map(function (x) { return '<div><i></i>' + esc(x) + "</div>"; }).join("") + "</div>" +
+      '<div class="qf-foot">Example trade. Past results do not guarantee future results.</div></div>';
+  }
   function renderQtx(page) {
     // #/qtx/vip, #/qtx/gold, #/qtx/sapphire = the QTX groups
     var key = location.hash.replace(/^#\/?/, "").split("/")[1];
     if (QTX_KEYS.indexOf(key) < 0) { location.hash = "#/qtx/vip"; return; }
-    var name = IDEAS[key].name;
-    var liveHtml = '<section class="card"><div class="feed-head"><div class="who"><div class="pic"><img src="' + LOGO + '" alt=""></div><div><div style="font-size:15px;font-weight:700" class="metal-text">' + esc(name) + '</div><div class="muted" style="font-size:11px">Live from Telegram</div></div></div></div>' +
-      '<div class="feed"><div class="feed-inner"><div class="note" style="text-align:center;padding:40px">' + esc(name) + " trades show here live once the group is connected to the dashboard.</div></div></div></section>";
-    renderIdeasPage(page, key, liveHtml);
+    var cfg = IDEAS[key], P = QTX_PAGE[key], url = C[cfg.tg];
+    var rules = (key === "sapphire" ? CYPHER_RULES : cfg.rules).map(function (r, i) {
+      return '<div><div style="font-family:var(--sg);font-size:18px;font-weight:700;margin-bottom:8px">' + (i + 1) + "&nbsp; " + esc(r[0]) + '</div><ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;color:var(--t-c2c6cc);font-size:14px">' +
+        r[1].map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ul></div>";
+    }).join("");
+    page.innerHTML = '<div style="display:flex;flex-direction:column;gap:26px">' +
+      '<div class="qf-grid">' + qtxFlyer("sig", P.sig, cfg.name) + qtxFlyer("win", P.win, cfg.name) + "</div>" +
+      '<div style="display:flex;justify-content:center">' + (url ? '<a class="btn btn-metal qf-join" href="' + esc(url) + '" target="_blank" rel="noopener">Join ' + esc(cfg.name) + "</a>" : '<span class="btn qf-join" style="opacity:.6;cursor:default">Join ' + esc(cfg.name) + " · link coming soon</span>") + "</div>" +
+      '<section class="card pad" style="display:flex;flex-direction:column;gap:22px"><h2 class="title" style="font-size:34px">How we trade <span class="metal-text">' + esc(cfg.name) + "</span></h2>" + rules + "</section></div>";
   }
   function renderService(page) {
     // #/service = SDX Trade Ideas, #/service/mech = Mech Model (gold Failed Break trades)
