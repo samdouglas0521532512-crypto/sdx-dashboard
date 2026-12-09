@@ -93,7 +93,7 @@
     ["TOOLKIT", [["calendar", "Calendar", "calendar"], ["scanners", "Scanners", "scanners"], ["lots", "Lot Sizing", "lots"]]],
     ["PARTNERS", [["brokers", "Brokers", "brokers"], ["edu", "Educational Platform", "edu", 0, C.ELITE_PACK_URL]]],
     ["HELP", [["support", "Support", "support"]]],
-    ["ADMIN", [["admin", "Admin", "admin"], ["callreqs", "1-1 Requests", "calls"], ["scandata", "Entry model data", "scandata"], ["manualbt", "Manual backtest", "scandata"], ["fbjournal", "Failed Break journal", "journal"], ["notion", "My Notion", "notion"]]]
+    ["ADMIN", [["admin", "Admin", "admin"], ["callreqs", "1-1 Requests", "calls"], ["trainingregs", "Training sign-ups", "education"], ["scandata", "Entry model data", "scandata"], ["manualbt", "Manual backtest", "scandata"], ["fbjournal", "Failed Break journal", "journal"], ["notion", "My Notion", "notion"]]]
   ];
 
   // Free public account (anyone who signs up with their email)
@@ -130,6 +130,7 @@
     }
   })();
   function renderLogin(msg) {
+    if (window.SDX_TRAINING && window.SDX_TRAINING.isOpen()) { window.SDX_TRAINING.render(app); return; }
     var svc = loginTab === "service", pub = loginTab === "free";
     app.innerHTML =
       '<div class="center-screen"><div class="login" style="max-width:460px">' + brand(pub) +
@@ -287,13 +288,14 @@
   // ---------- shell ----------
   function renderShell() {
     var cur = route();
+    if (window.SDX_TRAINING && window.SDX_TRAINING.isOpen()) { window.SDX_TRAINING.render(app); return; }
     var free = isFree();
     var admin = (state.member.plan || "") === "Admin";
     var pubAcc = isPublic();
     if (pubAcc && (PUBLIC_ROUTES.indexOf(cur) < 0 || (!isQtx() && /^qtx/.test(cur)))) { location.hash = "#/dashboard"; return; }
     if (!pubAcc && cur === "upgrade") { location.hash = "#/dashboard"; return; }
     if (cur === "hq" && !isOwner()) { location.hash = "#/dashboard"; return; }
-    if ((free && !pubAcc && ELITE_ONLY.indexOf(cur) > -1) || ((cur === "admin" || cur === "callreqs" || cur === "scanners" || cur === "scandata" || cur === "manualbt" || cur === "fbjournal" || cur === "notion") && !admin)) { location.hash = "#/dashboard"; return; }
+    if ((free && !pubAcc && ELITE_ONLY.indexOf(cur) > -1) || ((cur === "admin" || cur === "callreqs" || cur === "trainingregs" || cur === "scanners" || cur === "scandata" || cur === "manualbt" || cur === "fbjournal" || cur === "notion") && !admin)) { location.hash = "#/dashboard"; return; }
     var nav = (pubAcc ? PUBLIC_NAV : NAV).filter(function (g) { return (g[0] !== "ADMIN" || admin) && (g[0] !== "QTX" || isQtx()) && (g[0] !== "HQ" || isOwner()); }).map(function (g) {
       return '<div class="group"><div class="label">' + g[0] + "</div>" + g[1].filter(function (n) { return pubAcc || !(free && ELITE_ONLY.indexOf(n[0]) > -1) && !(!admin && ADMIN_ONLY_NAV.indexOf(n[0]) > -1); }).map(function (n) {
         var kids = n[5] || null;
@@ -312,7 +314,7 @@
     }).join("");
     var nm = state.member.name || state.session.user.email.split("@")[0];
     var initials = nm.split(/\s+/).map(function (w) { return w[0]; }).join("").slice(0, 2).toUpperCase();
-    var titles = pubAcc ? { qtx: "QTX Trade Ideas", qtxlive: "Cypher Live Sessions", qtxib: "Apply to be an IB", dashboard: "Dashboard", journal: "Trade Journal", education: "Free Bootcamp", toolkit: "Tool Kit", indicator: "Indicator", service: "Trade Service", upgrade: "Upgrade", tracker: "Trade Service", calendar: "News Calendar", lots: "Lot Size Calculator", propcalc: "Prop Firm Calculator" } : { hq: "SDX HQ", qtx: "QTX Trade Ideas", qtxlive: "Cypher Live Sessions", qtxib: "Apply to be an IB", propcalc: "Prop Firm Calculator", upgrade: "Upgrade", dashboard: "Dashboard", prep: "Daily Prep", progress: "My Progress", service: "Trade Ideas", tracker: "Trade Tracker", indicator: "Custom Indicator", breakdowns: "Trade Breakdowns", live: "Live Sessions", journal: "Journal", calendar: "Calendar", lots: "Lot Sizing", education: "Education", results: "My Results", coach: "AI Coach", review: "Trade Review", calls: "1-1 Booking", callreqs: "1-1 Requests", support: "Support", admin: "Admin", scandata: "Entry model data", manualbt: "Manual backtest", fbjournal: "Failed Break journal", socials: "Socials", brokers: "Brokers" };
+    var titles = pubAcc ? { qtx: "QTX Trade Ideas", qtxlive: "Cypher Live Sessions", qtxib: "Apply to be an IB", dashboard: "Dashboard", journal: "Trade Journal", education: "Free Bootcamp", toolkit: "Tool Kit", indicator: "Indicator", service: "Trade Service", upgrade: "Upgrade", tracker: "Trade Service", calendar: "News Calendar", lots: "Lot Size Calculator", propcalc: "Prop Firm Calculator" } : { hq: "SDX HQ", trainingregs: "Free training sign-ups", qtx: "QTX Trade Ideas", qtxlive: "Cypher Live Sessions", qtxib: "Apply to be an IB", propcalc: "Prop Firm Calculator", upgrade: "Upgrade", dashboard: "Dashboard", prep: "Daily Prep", progress: "My Progress", service: "Trade Ideas", tracker: "Trade Tracker", indicator: "Custom Indicator", breakdowns: "Trade Breakdowns", live: "Live Sessions", journal: "Journal", calendar: "Calendar", lots: "Lot Sizing", education: "Education", results: "My Results", coach: "AI Coach", review: "Trade Review", calls: "1-1 Booking", callreqs: "1-1 Requests", support: "Support", admin: "Admin", scandata: "Entry model data", manualbt: "Manual backtest", fbjournal: "Failed Break journal", socials: "Socials", brokers: "Brokers" };
     app.innerHTML =
       '<div class="mbar"><button class="mbtn" id="menuBtn" aria-label="Open menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>' + brand() + '<button class="theme-btn" type="button"></button></div>' +
       '<div class="shell"><div class="scrim" id="scrim"></div><nav class="side" id="side" aria-label="Main menu">' + brand() + nav +
@@ -1040,6 +1042,7 @@
   // ---------- boot ----------
   async function start(session) {
     state.session = session;
+    if (window.SDX_TRAINING && window.SDX_TRAINING.isOpen()) { window.SDX_TRAINING.render(app); return; }
     if (!session) { renderLogin(); return; }
     await loadMember();
     if (!state.member) { renderNoAccess(); return; }
