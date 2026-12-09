@@ -277,13 +277,23 @@
     url: "",
     blurb: "My free TradingView indicator. It marks out market structure, liquidity and points of interest the way I do, right on your own chart.",
     img: "indicator-preview.jpg",
+    // Walkthrough video. Drop the .mp4 in the main folder and put its name here, e.g. "indicator-walkthrough.mp4"
+    video: "",
+    // Picture of the indicator on Sam's own chart. Drop the file in the main folder and put its name here, e.g. "indicator-my-chart.jpg"
+    chart: "indicator-my-chart.jpg",
+    about: [
+      "I built this to be like having me marking your charts for you.",
+      "It marks out the structure, the liquidity and the points of interest the same way I do on my own charts every day. You still make the decisions, but the context is already there when you open the chart.",
+      "It only shows POIs from the leg that caused the break, and only in discount for buys or premium for sells, so you're not left with a chart full of boxes.",
+      "It works on any market and any timeframe, and it's completely free."
+    ],
     features: [
       ["Market structure", "External and internal structure on whatever timeframe you're on. BOS only counts on a candle body close, and an MSS only shows when the swing that caused the last BOS gets taken."],
       ["Strong and weak highs and lows", "Shows which high or low is protected and which one is weak and likely to get taken. Failed breaks are marked too."],
       ["Premium and discount", "Splits the last BOS range into premium and discount with the 50% line. It stays on that range through an MSS until a new BOS confirms the trend."],
-      ["Points of interest", "Order blocks and FVGs, only from the leg that caused the break, and only in discount when bullish or premium when bearish. Each one is tagged with its timeframe."],
-      ["Liquidity", "Previous day high and low, session highs and lows, and weak highs and lows, with sweeps marked when they get taken."],
-      ["Info table and alerts", "A small table shows the trend, where price is and the nearest POI. Set alerts for a BOS, an MSS or price tapping a POI."]
+      ["Points of interest", "Order blocks, FVGs, flip zones, BPRs and fib zones, only from the leg that caused the break, and only in discount when bullish or premium when bearish. Each one is tagged with its timeframe."],
+      ["Liquidity", "Asia, London and New York session highs and lows, previous day and week highs and lows, inducement and equal highs and lows, with sweeps marked when they get taken."],
+      ["Info table and alerts", "A small table shows the external and internal trend, and whether price is in premium or discount. Set alerts for a BOS or an MSS, external or internal."]
     ],
     use: [
       "Check the external structure first. That's your direction.",
@@ -303,9 +313,11 @@
     var btn = live ? '<a class="btn btn-metal" href="' + esc(IND.url) + '" target="_blank" rel="noopener">Get it free</a>' : '<span class="btn btn-ghost" style="pointer-events:none;opacity:.7">Coming to TradingView soon</span>';
     var list = function (arr) { return '<ol class="ind-steps">' + arr.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ol>"; };
     page.innerHTML = '<section class="hero"><h1>' + esc(IND.name) + "</h1><div>" + esc(IND.blurb) + "</div></section>" +
-      '<section class="card ind-show"><img src="' + esc(IND.img) + '" alt="The indicator on a gold M15 chart, showing structure, premium and discount, an order block, an FVG and liquidity" loading="lazy">' +
+      '<section class="card ind-show">' + (IND.video ? '<video class="ind-video" src="' + esc(IND.video) + '" poster="' + esc(IND.chart || IND.img) + '" controls playsinline preload="metadata" controlsList="nodownload" oncontextmenu="return false"></video>' : '<img src="' + esc(IND.chart || IND.img) + '" alt="The SDX - Sam Douglas Strategy indicator on a chart, showing structure, premium and discount, points of interest and liquidity" loading="lazy">') +
         '<div class="ind-bar"><div><div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span style="font-size:16px;font-weight:600">' + esc(IND.name) + '</span><span class="tag" style="background:rgba(var(--r-127-217-154),.14);color:var(--t-7fd99a)">FREE</span></div>' +
         '<div class="note" style="font-size:13px">Free on TradingView. Works on any market and any timeframe.</div></div>' + btn + "</div></section>" +
+      '<div class="sec-t">About the indicator</div><section class="card pad ind-about">' + IND.about.map(function (t) { return "<p>" + esc(t) + "</p>"; }).join("") + "</section>" +
+      (IND.video && IND.chart ? '<div class="sec-t">On my chart</div><section class="card ind-show"><img src="' + esc(IND.chart) + '" alt="The indicator on Sam\'s own chart" loading="lazy"></section>' : "") +
       '<div class="sec-t">What it marks</div><div class="ind-grid">' + IND.features.map(function (f) { return '<div class="card pad"><div style="font-size:14px;font-weight:600;margin-bottom:6px">' + esc(f[0]) + '</div><div class="note" style="font-size:13px;line-height:1.6">' + esc(f[1]) + "</div></div>"; }).join("") + "</div>" +
       '<div class="ind-two"><div style="display:flex;flex-direction:column;gap:12px"><div class="sec-t">How to use it</div><section class="card pad">' + list(IND.use) + "</section></div>" +
       '<div style="display:flex;flex-direction:column;gap:12px"><div class="sec-t">How to add it</div><section class="card pad">' + list(IND.steps) + "</section></div></div>" +
