@@ -98,7 +98,7 @@
   // Free public account (anyone who signs up with their email)
   var PUBLIC_NAV = [
     ["MENU", [["dashboard", "Dashboard", "dashboard"], ["journal", "Trade Journal", "journal"], ["education", "Free Bootcamp", "education"], ["toolkit", "Tool Kit", "lots", 0, 0, [["calendar", "News Calendar", "calendar"], ["lots", "Lot Size Calculator", "lots"], ["propcalc", "Prop Firm Calculator", "progress"]]], ["indicator", "Indicator", "indicator"], ["upgrade", "Upgrade", "edu"]]],
-    ["QTX", [["qtx", "QTX Trade Ideas", "service", 0, 0, [["vip", "VIP Chat", "service"], ["gold", "Gold Vault", "vault"], ["sapphire", "Sapphire", "service"]]], ["qtxlive", "Live Sessions", "live"], ["qtxib", "Apply to be an IB", "brokers"]]]
+    ["QTX", [["qtx", "QTX Trade Ideas", "service", 0, 0, [["vip", "VIP Trades", "service"], ["gold", "XAU Vault", "vault"], ["sapphire", "Cypher", "service"]]], ["qtxlive", "Live Sessions", "live"], ["qtxib", "Apply to be an IB", "brokers"]]]
   ];
   var PUBLIC_ROUTES = ["qtx", "qtxlive", "qtxib", "dashboard", "journal", "education", "toolkit", "indicator", "upgrade", "calendar", "lots", "propcalc"];
   function isPublic() { return !!state.member && state.member.plan === "Public"; }
@@ -675,9 +675,9 @@
       ]
     },
     vip: {
-      name: "VIP Chat", full: "VIP <span class=\"metal-text\">Chat</span>", icon: "service", tg: "QTX_VIP_URL", risk: 1, hasBt: false, src: "from the QTX trade tracker",
-      desc: "VIP Chat is the QTX VIP group. Trade ideas go out here through the day, every one with the entry, SL and TPs, plus updates as the trade plays out.",
-      videos: ["VIP Chat as a Beginner (Must Watch)", "VIP Chat Advanced Training (Must Watch)"],
+      name: "VIP Trades", full: "VIP <span class=\"metal-text\">Trades</span>", icon: "service", tg: "QTX_VIP_URL", risk: 1, hasBt: false, src: "from the QTX trade tracker",
+      desc: "VIP Trades is the QTX VIP group. Trade ideas go out here through the day, every one with the entry, SL and TPs, plus updates as the trade plays out.",
+      videos: ["VIP Trades as a Beginner (Must Watch)", "VIP Trades Advanced Training (Must Watch)"],
       rules: [
         ["Discipline and consistency", ["Take every trade idea the same way.", "Follow the plan that is sent, no changing it to suit you.", "Keep your sizing consistent from trade to trade.", "Take the emotion out of it."]],
         ["Position sizing", ["Use the risk that is sent with each trade.", "Work your lot size out from the SL pips using the lot size calculator.", "Never size up because a trade looks good or you feel confident."]],
@@ -689,9 +689,9 @@
       ]
     },
     gold: {
-      name: "Gold Vault", full: "Gold <span class=\"metal-text\">Vault</span>", icon: "vault", tg: "QTX_GOLD_URL", risk: 1, hasBt: false, src: "from the QTX trade tracker",
-      desc: "Gold Vault is the QTX gold group. Every gold trade comes with the entry, SL and TPs, plus updates as the trade plays out.",
-      videos: ["Gold Vault as a Beginner (Must Watch)", "Gold Vault Advanced Training (Must Watch)"],
+      name: "XAU Vault", full: "XAU <span class=\"metal-text\">Vault</span>", icon: "vault", tg: "QTX_GOLD_URL", risk: 1, hasBt: false, src: "from the QTX trade tracker",
+      desc: "XAU Vault is the QTX gold group. Every gold trade comes with the entry, SL and TPs, plus updates as the trade plays out.",
+      videos: ["XAU Vault as a Beginner (Must Watch)", "XAU Vault Advanced Training (Must Watch)"],
       rules: [
         ["Discipline and consistency", ["Take every trade idea the same way.", "Follow the plan that is sent, no changing it to suit you.", "Keep your sizing consistent from trade to trade.", "Take the emotion out of it."]],
         ["Position sizing", ["Use the risk that is sent with each trade.", "Work your lot size out from the SL pips using the lot size calculator.", "Never size up because a trade looks good or you feel confident."]],
@@ -703,9 +703,9 @@
       ]
     },
     sapphire: {
-      name: "Sapphire", full: "<span class=\"metal-text\">Sapphire</span>", icon: "service", tg: "QTX_SAPPHIRE_URL", risk: 1, hasBt: false, src: "from the QTX trade tracker",
-      desc: "Sapphire is a QTX trade ideas group. Every trade comes with the entry, SL and TPs, plus updates as the trade plays out.",
-      videos: ["Sapphire as a Beginner (Must Watch)", "Sapphire Advanced Training (Must Watch)"],
+      name: "Cypher", full: "<span class=\"metal-text\">Cypher</span>", icon: "service", tg: "QTX_SAPPHIRE_URL", risk: 1, hasBt: false, src: "from the QTX trade tracker",
+      desc: "Cypher is a QTX trade ideas group. Every trade comes with the entry, SL and TPs, plus updates as the trade plays out.",
+      videos: ["Cypher as a Beginner (Must Watch)", "Cypher Advanced Training (Must Watch)"],
       rules: [
         ["Discipline and consistency", ["Take every trade idea the same way.", "Follow the plan that is sent, no changing it to suit you.", "Keep your sizing consistent from trade to trade.", "Take the emotion out of it."]],
         ["Position sizing", ["Use the risk that is sent with each trade.", "Work your lot size out from the SL pips using the lot size calculator.", "Never size up because a trade looks good or you feel confident."]],
