@@ -23,6 +23,23 @@ window.SDX_CONFIG = {
   MECH_TELEGRAM_URL: "https://t.me/c/3904361216/4",
   // Link for the Open Telegram chat button on XAUUSD Vault (leave empty to hide the button)
   VAULT_TELEGRAM_URL: "https://t.me/c/3904361216/316",
+  // QTX Members section. Leave a url empty and its button says "Link coming soon".
+  QTX: {
+    GROUP_URL: "",
+    CHATS: [
+      { name: "Signal Room", blurb: "The main trade ideas, with entry, stop loss and take profits.", url: "" },
+      { name: "VIP Chat", blurb: "Chat with the team and other QTX members.", url: "" },
+      { name: "Scalp Zone", blurb: "Quicker scalp trades through the sessions.", url: "" },
+      { name: "Premium Members", blurb: "Trades and updates for premium members.", url: "" }
+    ],
+    // Month by month results, e.g. { month: "2026-11", wins: 20, losses: 8, be: 4, r: 31.5 }
+    RESULTS: [],
+    CIPHER_TIMES: "",
+    CIPHER_CALL_URL: "",
+    // e.g. { title: "Cipher call - reading the scanner", date: "8 December 2026", url: "https://..." }
+    CIPHER_RECORDINGS: [],
+    IB_APPLY_EMAIL: "samdouglas@sdtradingeducation.com"
+  },
   // Only these logins see the Mech Model groups on the Trade Service page
   OWNER_EMAILS: ["samdouglas@sdtradingeducation.com"]
 };

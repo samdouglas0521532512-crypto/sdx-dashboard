@@ -88,6 +88,7 @@
   function svg(name) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICON[name] + "</svg>"; }
   var NAV = [
     ["WORKSPACE", [["dashboard", "Dashboard", "dashboard"], ["prep", "Daily Prep", "prep"], ["progress", "My Progress", "progress"], ["service", "Trade Ideas", "service", 0, 0, [["vault", "XAUUSD Vault", "vault"], ["mech", "Mech Model", "mech"], ["", "SDX Trade Ideas", "service"]]], ["indicator", "Custom Indicator", "indicator"], ["live", "Live Sessions", "live"], ["tracker", "Trade Tracker", "tracker"], ["breakdowns", "Trade Breakdowns", "breakdowns"], ["journal", "Journal", "journal"]]],
+    ["QTX", [["qtx", "QTX Members", "service", 0, 0, [["", "Trade Ideas", "service"], ["results", "Results", "tracker"], ["cipher", "Cipher Calls", "live"], ["ib", "Become an IB", "brokers"]]]]],
     ["LEARN", [["education", "Education", "education"], ["coach", "AI Coach", "coach"], ["review", "Trade Review", "review"], ["calls", "1-1 Booking", "calls"]]],
     ["TOOLKIT", [["calendar", "Calendar", "calendar"], ["scanners", "Scanners", "scanners"], ["lots", "Lot Sizing", "lots"]]],
     ["PARTNERS", [["brokers", "Brokers", "brokers"], ["edu", "Educational Platform", "edu", 0, C.ELITE_PACK_URL]]],
@@ -97,9 +98,10 @@
 
   // Free public account (anyone who signs up with their email)
   var PUBLIC_NAV = [
-    ["MENU", [["dashboard", "Dashboard", "dashboard"], ["journal", "Trade Journal", "journal"], ["education", "Free Bootcamp", "education"], ["toolkit", "Tool Kit", "lots", 0, 0, [["calendar", "News Calendar", "calendar"], ["lots", "Lot Size Calculator", "lots"], ["propcalc", "Prop Firm Calculator", "progress"]]], ["indicator", "Indicator", "indicator"], ["service", "Trade Service", "service"], ["upgrade", "Upgrade", "edu"]]]
+    ["MENU", [["dashboard", "Dashboard", "dashboard"], ["journal", "Trade Journal", "journal"], ["education", "Free Bootcamp", "education"], ["toolkit", "Tool Kit", "lots", 0, 0, [["calendar", "News Calendar", "calendar"], ["lots", "Lot Size Calculator", "lots"], ["propcalc", "Prop Firm Calculator", "progress"]]], ["indicator", "Indicator", "indicator"], ["service", "Trade Service", "service"], ["upgrade", "Upgrade", "edu"]]],
+    ["QTX", [["qtx", "QTX Members", "service", 0, 0, [["", "Trade Ideas", "service"], ["results", "Results", "tracker"], ["cipher", "Cipher Calls", "live"], ["ib", "Become an IB", "brokers"]]]]]
   ];
-  var PUBLIC_ROUTES = ["dashboard", "journal", "education", "toolkit", "indicator", "service", "upgrade", "calendar", "lots", "propcalc", "tracker"];
+  var PUBLIC_ROUTES = ["qtx", "dashboard", "journal", "education", "toolkit", "indicator", "service", "upgrade", "calendar", "lots", "propcalc", "tracker"];
   function isPublic() { return !!state.member && state.member.plan === "Public"; }
   var ELITE_ONLY = ["journal", "review", "calls"];
   var ADMIN_ONLY_NAV = ["scanners"]; // scanners hidden from Elite and free members
@@ -306,7 +308,7 @@
     }).join("");
     var nm = state.member.name || state.session.user.email.split("@")[0];
     var initials = nm.split(/\s+/).map(function (w) { return w[0]; }).join("").slice(0, 2).toUpperCase();
-    var titles = pubAcc ? { dashboard: "Dashboard", journal: "Trade Journal", education: "Free Bootcamp", toolkit: "Tool Kit", indicator: "Indicator", service: "Trade Service", upgrade: "Upgrade", tracker: "Trade Service", calendar: "News Calendar", lots: "Lot Size Calculator", propcalc: "Prop Firm Calculator" } : { propcalc: "Prop Firm Calculator", upgrade: "Upgrade", dashboard: "Dashboard", prep: "Daily Prep", progress: "My Progress", service: "Trade Ideas", tracker: "Trade Tracker", indicator: "Custom Indicator", breakdowns: "Trade Breakdowns", live: "Live Sessions", journal: "Journal", calendar: "Calendar", lots: "Lot Sizing", education: "Education", results: "My Results", coach: "AI Coach", review: "Trade Review", calls: "1-1 Booking", callreqs: "1-1 Requests", support: "Support", admin: "Admin", scandata: "Entry model data", manualbt: "Manual backtest", fbjournal: "Failed Break journal", socials: "Socials", brokers: "Brokers" };
+    var titles = pubAcc ? { qtx: "QTX Members", dashboard: "Dashboard", journal: "Trade Journal", education: "Free Bootcamp", toolkit: "Tool Kit", indicator: "Indicator", service: "Trade Service", upgrade: "Upgrade", tracker: "Trade Service", calendar: "News Calendar", lots: "Lot Size Calculator", propcalc: "Prop Firm Calculator" } : { qtx: "QTX Members", propcalc: "Prop Firm Calculator", upgrade: "Upgrade", dashboard: "Dashboard", prep: "Daily Prep", progress: "My Progress", service: "Trade Ideas", tracker: "Trade Tracker", indicator: "Custom Indicator", breakdowns: "Trade Breakdowns", live: "Live Sessions", journal: "Journal", calendar: "Calendar", lots: "Lot Sizing", education: "Education", results: "My Results", coach: "AI Coach", review: "Trade Review", calls: "1-1 Booking", callreqs: "1-1 Requests", support: "Support", admin: "Admin", scandata: "Entry model data", manualbt: "Manual backtest", fbjournal: "Failed Break journal", socials: "Socials", brokers: "Brokers" };
     app.innerHTML =
       '<div class="mbar"><button class="mbtn" id="menuBtn" aria-label="Open menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>' + brand() + '<button class="theme-btn" type="button"></button></div>' +
       '<div class="shell"><div class="scrim" id="scrim"></div><nav class="side" id="side" aria-label="Main menu">' + brand() + nav +
