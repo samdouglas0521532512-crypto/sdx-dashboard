@@ -9,7 +9,6 @@
   var MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
   var HEADS = {
-    "": ["QTX Trade Ideas", "The QTX trade ideas group and every chat in it."],
     results: ["QTX Results", "QTX results, month by month."],
     cipher: ["Cipher Calls", "Live calls on the Cipher Scanner, and the recordings."],
     ib: ["Apply to be an IB", "Bring people into QTX and earn from the trades they place."]
@@ -24,21 +23,24 @@
   }
   var risk = '<div class="note" style="font-size:12px;padding:10px 14px;border-radius:10px;box-shadow:inset 0 0 0 1px var(--t-2a2b2f)">These trade ideas are for education only. Past results do not guarantee future results. Trading carries high risk.</div>';
 
-  // ---------- Trade Ideas: the QTX group and every chat in it ----------
-  function ideas() {
-    var q = Q(), chats = q.CHATS || [];
-    return '<section class="card pad" style="display:flex;flex-direction:column;gap:16px">' + risk +
-      '<div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap"><div><div class="eyebrow">TELEGRAM</div><div style="font-size:20px;font-weight:600">QTX Trade Ideas</div>' +
-      '<div class="note" style="font-size:13px">The main QTX group. Trade ideas go out here through the day with entry, stop loss and take profits.</div></div>' + btn(q.GROUP_URL, "Open QTX Trade Ideas") + "</div></section>" +
-      '<div class="sec-t">All the chats</div>' +
-      '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px">' + chats.map(function (c) {
-        return '<section class="card pad" style="display:flex;flex-direction:column;gap:10px;justify-content:space-between"><div><div style="font-size:15px;font-weight:600;margin-bottom:6px">' + esc(c.name) + '</div><div class="note" style="font-size:13px;line-height:1.6">' + esc(c.blurb || "") + "</div></div><div>" + btn(c.url, "Open chat") + "</div></section>";
-      }).join("") + "</div>";
-  }
+  // ---------- every chat in the QTX group (shown on the QTX Trade Ideas overview) ----------
+  P.qtxChats = function () {
+    var chats = Q().CHATS || [];
+    if (!chats.length) return "";
+    return '<div class="eyebrow">QTX CHATS</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">' + chats.map(function (c) {
+      return '<section class="card pad" style="display:flex;flex-direction:column;gap:10px;justify-content:space-between"><div><div style="font-size:15px;font-weight:600;margin-bottom:6px">' + esc(c.name) + '</div><div class="note" style="font-size:13px;line-height:1.6">' + esc(c.blurb || "") + "</div></div><div>" + btn(c.url, "Open chat") + "</div></section>";
+    }).join("") + "</div>";
+  };
 
   // ---------- Results: month by month ----------
   function results() {
-    var rows = (Q().RESULTS || []).slice().sort(function (a, b) { return a.month < b.month ? 1 : -1; });
+    var by = {};
+    (Q().TRADES || []).forEach(function (x) {
+      var k = String(x[0]).slice(0, 7), m = by[k] = by[k] || { month: k, wins: 0, losses: 0, be: 0, r: 0 };
+      if (x[1] === "tp") m.wins++; else if (x[1] === "sl") m.losses++; else m.be++;
+      m.r += +x[2] || 0;
+    });
+    var rows = Object.keys(by).sort().reverse().map(function (k) { return by[k]; });
     if (!rows.length) return '<section class="card pad note">QTX results go up here month by month once they are added.</section>';
     var R = function (x) { x = Math.round(x * 10) / 10; return (x > 0 ? "+" : "") + x + "R"; };
     var col = function (x) { return x > 0 ? "pos" : x < 0 ? "neg" : ""; };
@@ -115,10 +117,9 @@
   }
 
   function show(page, sub) {
-    page.innerHTML = head(sub) + '<div style="display:flex;flex-direction:column;gap:22px">' + (sub === "results" ? results() : sub === "cipher" ? cipher() : sub === "ib" ? ib() : ideas()) + "</div>";
+    page.innerHTML = head(sub) + '<div style="display:flex;flex-direction:column;gap:22px">' + (sub === "results" ? results() : sub === "cipher" ? cipher() : ib()) + "</div>";
     if (sub === "ib") bindIb(page);
   }
-  P.qtx = function (page) { show(page, ""); };
   P.qtxresults = function (page) { show(page, "results"); };
   P.qtxcipher = function (page) { show(page, "cipher"); };
   P.qtxib = function (page) { show(page, "ib"); };

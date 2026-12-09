@@ -353,6 +353,7 @@
     else if (cur === "dashboard") renderDashboard(page);
     else if (cur === "prep" && window.SDX_PREP) window.SDX_PREP(page, { elite: !free, name: state.member.name || "" });
     else if (cur === "progress" && window.SDX_PROGRESS) window.SDX_PROGRESS(page, { elite: !free, name: state.member.name || "" });
+    else if (cur === "qtx") renderQtx(page);
     else if (cur === "service") renderService(page);
     else if (cur === "tracker") {
       var tsub = location.hash.replace(/^#\/?/, "").split("/")[1] === "mine" ? "mine" : "sdx";
@@ -673,6 +674,20 @@
         ["Behaviour rules", ["No revenge trading, overtrading, emotional sizing or random entries.", "You are either following the plan, or you are not in the trade."]]
       ]
     },
+    qtx: {
+      name: "QTX", full: "QTX <span class=\"metal-text\">Trade Ideas</span>", icon: "service", tg: "QTX_TELEGRAM_URL", risk: 1, hasBt: false, src: "from the QTX trade tracker",
+      desc: "QTX Trade Ideas are the free trade ideas sent in the QTX group through the day. Every idea comes with the entry, SL and TPs, plus updates as the trade plays out.",
+      videos: ["QTX Trade Ideas as a Beginner (Must Watch)", "QTX Trade Ideas Advanced Training (Must Watch)"],
+      rules: [
+        ["Discipline and consistency", ["Take every QTX trade idea the same way.", "Follow the plan that is sent, no changing it to suit you.", "Keep your sizing consistent from trade to trade.", "Take the emotion out of it."]],
+        ["Position sizing", ["Use the risk that is sent with each trade.", "Work your lot size out from the SL pips using the lot size calculator.", "Never size up because a trade looks good or you feel confident."]],
+        ["Entry rules", ["Trades marked NOW are taken at market straight away.", "Limit orders go in at the exact price that is sent.", "If you miss it and price has already moved away, leave it, do not chase."]],
+        ["Take profit", ["Set the TPs that are sent as soon as you are in.", "When TP1 hits, move your SL to entry.", "Follow any partials or updates as they are sent."]],
+        ["Stop loss and risk free", ["Every trade has a stop loss on from the start.", "When we say go risk free, move your SL to entry straight away.", "Never widen a stop loss."]],
+        ["Trade validity", ["A trade is live until the TP (done) or the SL (invalid) is hit.", "If we close a trade or cancel an order, do the same."]],
+        ["Behaviour rules", ["No revenge trading, overtrading, emotional sizing or random entries.", "If you missed the entry, wait for the next idea or sit out."]]
+      ]
+    },
     sdx: {
       name: "SDX", icon: "service", tg: "SDX_TELEGRAM_URL", risk: 1, hasBt: false,
       desc: "SDX Trade Ideas are the trades I take myself, sent straight from my own analysis on gold, the majors and indices. Every idea comes with the entry, SL, TP and risk, plus updates as the trade plays out.",
@@ -713,7 +728,7 @@
       return '<div><div style="font-family:var(--sg);font-size:18px;font-weight:700;margin-bottom:8px">' + (i + 1) + "&nbsp; " + esc(r[0]) + '</div><ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;color:var(--t-c2c6cc);font-size:14px">' +
         r[1].map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ul></div>";
     }).join("");
-    return '<div class="eyebrow">TRAINING VIDEOS</div>' + vids +
+    return (cfg.extra ? cfg.extra() : "") + '<div class="eyebrow">TRAINING VIDEOS</div>' + vids +
       '<section class="card pad" style="display:flex;flex-direction:column;gap:22px"><h2 class="title" style="font-size:34px">How we trade <span class="metal-text">' + cfg.name + (cfg.full ? "" : " Trade Ideas") + "</span></h2>" + rules + "</section>";
   }
   // closed trades from 1 Jan 2026 as { t, label, res, r, bt }
@@ -736,6 +751,7 @@
     return out;
   }
   function ideasTrades(key) {
+    if (key === "qtx") return ((C.QTX || {}).TRADES || []).map(function (x, i) { return { t: new Date(x[0] + "T12:00:00Z").getTime() + i, label: x[3] || "QTX", res: x[1], r: +x[2] || 0, bt: 0 }; }).sort(function (a, b) { return a.t - b.t; });
     if (state.sheet && state.sheet[key] && state.sheet[key].length) return sheetTrades(key);
     var start = new Date("2026-01-01T00:00:00Z").getTime(), out = [];
     if (key === "sdx") {
@@ -773,7 +789,7 @@
     var inp = 'style="width:100%;padding:11px 12px;border-radius:10px;border:0;background:var(--t-0a0a0b);box-shadow:inset 0 0 0 1px var(--t-2a2b2f);color:var(--t-e6e8eb);font:500 15px Inter,sans-serif"';
     var lab = 'style="flex:1 1 160px;display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--t-9aa0a8)"';
     return '<section class="card pad" style="display:flex;flex-direction:column;gap:16px"><div style="display:flex;flex-direction:column;gap:6px"><div class="sec-t" style="font-size:18px">2026 results so far</div>' +
-      '<div class="note" style="font-size:13px">Every ' + cfg.name + ' trade from the SDX trade tracker, updated daily. Put in your account size and risk to see what you would have made.</div></div>' +
+      '<div class="note" style="font-size:13px">Every ' + cfg.name + ' trade ' + (cfg.src || "from the SDX trade tracker") + ', updated daily. Put in your account size and risk to see what you would have made.</div></div>' +
       '<div style="display:flex;gap:14px;flex-wrap:wrap">' +
       '<label ' + lab + '>Account size (£)<input id="mAcc" type="number" min="0" value="' + c.acc + '" ' + inp + "></label>" +
       '<label ' + lab + '>Risk per trade (%)<input id="mRisk" type="number" min="0" step="0.1" value="' + c.risk + '" ' + inp + "></label>" +
@@ -816,9 +832,9 @@
     state.calc[key] = state.calc[key] || { acc: 5000, risk: cfg.risk, from: "2026-01", bt: true };
     state.ideasTab = state.ideasTab || {};
     var t = state.ideasTab[key] || "overview";
-    if (t === "results" && !(state.sheet && state.sheet[key])) { page.innerHTML = '<div class="note">Loading…</div>'; loadSheet(key).then(function () { renderService(page); }); return; }
+    if (t === "results" && key !== "qtx" && !(state.sheet && state.sheet[key])) { page.innerHTML = '<div class="note">Loading…</div>'; loadSheet(key).then(function () { renderService(page); }); return; }
     page.innerHTML = ideasHeader(cfg) + ideasTabs(t) + '<div style="display:flex;flex-direction:column;gap:26px">' + (t === "overview" ? ideasOverview(cfg) : t === "results" ? ideasResults(key) : liveHtml) + "</div>";
-    page.querySelectorAll("[data-mtab]").forEach(function (b) { b.onclick = function () { state.ideasTab[key] = b.getAttribute("data-mtab"); renderService(page); }; });
+    page.querySelectorAll("[data-mtab]").forEach(function (b) { b.onclick = function () { state.ideasTab[key] = b.getAttribute("data-mtab"); if (key === "qtx") renderQtx(page); else renderService(page); }; });
     if (t === "results") {
       var c = state.calc[key], q = function (id) { return page.querySelector(id); };
       var upd = function () { c.acc = q("#mAcc").value; c.risk = q("#mRisk").value; c.from = q("#mFrom").value; if (q("#mBt")) c.bt = q("#mBt").checked; drawIdeasResults(page, key); };
@@ -827,6 +843,12 @@
     }
   }
 
+  function renderQtx(page) {
+    IDEAS.qtx.extra = window.SDX_PAGES && window.SDX_PAGES.qtxChats;
+    var liveHtml = '<section class="card"><div class="feed-head"><div class="who"><div class="pic"><img src="' + LOGO + '" alt=""></div><div><div style="font-size:15px;font-weight:700" class="metal-text">QTX Trade Ideas</div><div class="muted" style="font-size:11px">Live from Telegram</div></div></div></div>' +
+      '<div class="feed"><div class="feed-inner"><div class="note" style="text-align:center;padding:40px">QTX trades show here live once the QTX group is connected to the dashboard.</div></div></div></section>';
+    renderIdeasPage(page, "qtx", liveHtml);
+  }
   function renderService(page) {
     // #/service = SDX Trade Ideas, #/service/mech = Mech Model (gold Failed Break trades)
     var sub = location.hash.replace(/^#\/?/, "").split("/")[1];
