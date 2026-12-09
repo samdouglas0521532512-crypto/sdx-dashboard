@@ -346,15 +346,9 @@
       window.SDX_PAGES[tk](page);
     }
     else if (pubAcc && (cur === "service" || cur === "tracker")) {
-      var tg = window.SDX_CONFIG.FREE_TRADE_SERVICE_URL || "#/upgrade";
       var psub = location.hash.replace(/^#\/?/, "").split("/")[1];
       if (cur !== "service" || ["vault", "mech", "sdx"].indexOf(psub) < 0) { location.hash = "#/service/vault"; return; }
-      state.trKey = psub; state.noTrTabs = true;
-      var pname = { vault: "XAUUSD Vault", mech: "Mech Model", sdx: "SDX Trade Ideas" }[psub];
-      page.innerHTML = '<section class="hero"><h1>' + pname + '</h1><div>My trade ideas, sent live on Telegram for free. Here are the ' + pname + ' results so far, month by month.</div></section>' +
-        '<section class="card pad" style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap"><div><div style="font-size:15px;font-weight:600">Get the trades as I take them</div><div class="note" style="font-size:13px">XAUUSD Vault, Mech Model and SDX Trade Ideas. Entry, stop loss and take profit on every trade.</div></div><a class="btn btn-metal" href="' + esc(tg) + '" target="_blank" rel="noopener">Join the Trade Service</a></section>' +
-        '<div id="tpage" style="display:flex;flex-direction:column;gap:20px"></div>';
-      renderTracker(document.getElementById("tpage"));
+      renderIdeasPage(page, psub, "");
     }
     else if (cur === "dashboard") renderDashboard(page);
     else if (cur === "prep" && window.SDX_PREP) window.SDX_PREP(page, { elite: !free, name: state.member.name || "" });
@@ -365,7 +359,7 @@
       var tsub = location.hash.replace(/^#\/?/, "").split("/")[1] === "mine" ? "mine" : "sdx";
       page.innerHTML = '<section class="hero"><h1>Trade tracker</h1><div>' + (tsub === "sdx" ? "XAUUSD Vault, Mech Model and SDX Trade Ideas results, month by month." : "Tick every signal you take and track your own balance.") + '</div></section>' +
         '<div class="tabs"><a class="tab' + (tsub === "sdx" ? " on" : "") + '" href="#/tracker" style="display:inline-flex;align-items:center">Trade Service Tracker</a><a class="tab' + (tsub === "mine" ? " on" : "") + '" href="#/tracker/mine" style="display:inline-flex;align-items:center">My Trade Tracker</a></div><div id="tpage" class="tpage" style="display:flex;flex-direction:column;gap:22px"></div>';
-      var tp = document.getElementById("tpage"); state.noTrTabs = false;
+      var tp = document.getElementById("tpage");
       if (tsub === "mine" && window.SDX_PAGES && window.SDX_PAGES.results) window.SDX_PAGES.results(tp); else renderTracker(tp);
     }
     else if (window.SDX_PAGES && window.SDX_PAGES[cur]) window.SDX_PAGES[cur](page, location.hash.replace(/^#\/?/, "").split("/").slice(1));
@@ -738,8 +732,9 @@
       ]
     }
   };
-  function ideasHeader(cfg) {
-    var url = C[cfg.tg], join = url ? '<a class="btn btn-metal" href="' + esc(url) + '" target="_blank" rel="noopener">Open Telegram chat</a>' : "";
+  function ideasHeader(cfg, key) {
+    var pubJoin = isPublic() && ["vault", "mech", "sdx"].indexOf(key) > -1;
+    var url = pubJoin ? C.FREE_TRADE_SERVICE_URL : C[cfg.tg], join = url ? '<a class="btn btn-metal" href="' + esc(url) + '" target="_blank" rel="noopener">' + (pubJoin ? "Join the group" : "Open Telegram chat") + "</a>" : "";
     return '<section class="card pad" style="display:flex;flex-direction:column;gap:16px">' +
       '<div class="note" style="font-size:12px;padding:10px 14px;border-radius:10px;box-shadow:inset 0 0 0 1px var(--t-2a2b2f)">These trade ideas are for education only. Past results do not guarantee future results. Trading carries high risk.</div>' +
       '<div style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap"><div style="display:flex;align-items:center;gap:16px">' +
@@ -747,8 +742,8 @@
       '<div><div class="eyebrow">TRADE IDEAS</div><h1 class="title" style="font-size:34px">' + (cfg.full || cfg.name + ' <span class="metal-text">Trade Ideas</span>') + '</h1></div></div>' + join + "</div>" +
       '<div style="font-size:15px;line-height:1.6;color:var(--t-d7dade)">' + esc(cfg.desc) + "</div></section>";
   }
-  function ideasTabs(t) {
-    return '<div class="tabs" style="align-self:flex-start">' + [["overview", "Overview"], ["live", "Live trades"], ["results", "Results"]].map(function (x) {
+  function ideasTabs(t, noLive) {
+    return '<div class="tabs" style="align-self:flex-start">' + [["overview", "Overview"], ["live", "Live trades"], ["results", "Results"]].filter(function (x) { return !(noLive && x[0] === "live"); }).map(function (x) {
       return '<button class="tab' + (t === x[0] ? " on" : "") + '" data-mtab="' + x[0] + '">' + x[1] + "</button>";
     }).join("") + "</div>";
   }
@@ -866,9 +861,11 @@
     state.calc[key] = state.calc[key] || { acc: 5000, risk: cfg.risk, from: "2026-01", bt: true };
     state.ideasTab = state.ideasTab || {};
     var t = state.ideasTab[key] || "overview";
-    if (t === "results" && QTX_KEYS.indexOf(key) < 0 && !(state.sheet && state.sheet[key])) { page.innerHTML = '<div class="note">Loading…</div>'; loadSheet(key).then(function () { renderService(page); }); return; }
-    page.innerHTML = ideasHeader(cfg) + ideasTabs(t) + '<div style="display:flex;flex-direction:column;gap:26px">' + (t === "overview" ? ideasOverview(cfg) : t === "results" ? ideasResults(key) : liveHtml) + "</div>";
-    page.querySelectorAll("[data-mtab]").forEach(function (b) { b.onclick = function () { state.ideasTab[key] = b.getAttribute("data-mtab"); if (QTX_KEYS.indexOf(key) > -1) renderQtx(page); else renderService(page); }; });
+    var noLive = isPublic() && QTX_KEYS.indexOf(key) < 0;
+    if (noLive && t === "live") t = "overview";
+    if (t === "results" && QTX_KEYS.indexOf(key) < 0 && !(state.sheet && state.sheet[key])) { page.innerHTML = '<div class="note">Loading…</div>'; loadSheet(key).then(function () { if (isPublic()) renderShell(); else renderService(page); }); return; }
+    page.innerHTML = ideasHeader(cfg, key) + ideasTabs(t, noLive) + '<div style="display:flex;flex-direction:column;gap:26px">' + (t === "overview" ? ideasOverview(cfg) : t === "results" ? ideasResults(key) : liveHtml) + "</div>";
+    page.querySelectorAll("[data-mtab]").forEach(function (b) { b.onclick = function () { state.ideasTab[key] = b.getAttribute("data-mtab"); if (isPublic()) renderShell(); else renderService(page); }; });
     if (t === "results") {
       var c = state.calc[key], q = function (id) { return page.querySelector(id); };
       var upd = function () { c.acc = q("#mAcc").value; c.risk = q("#mRisk").value; c.from = q("#mFrom").value; if (q("#mBt")) c.bt = q("#mBt").checked; drawIdeasResults(page, key); };
@@ -990,7 +987,7 @@
       '<div class="note">From the SDX trade tracker, updated daily. Results in R, so they work on any account size. Win rate counts wins and losses only.</div>';
     bindTr(page);
   }
-  function trTabs(key) { if (state.noTrTabs) return ""; return '<div class="lc-quick">' + TR_KEYS.map(function (k) { return '<button class="lc-chip' + (k[0] === key ? " on" : "") + '" data-trk="' + k[0] + '">' + k[1] + "</button>"; }).join("") + "</div>"; }
+  function trTabs(key) { return '<div class="lc-quick">' + TR_KEYS.map(function (k) { return '<button class="lc-chip' + (k[0] === key ? " on" : "") + '" data-trk="' + k[0] + '">' + k[1] + "</button>"; }).join("") + "</div>"; }
   function bindTr(page) { page.querySelectorAll("[data-trk]").forEach(function (b) { b.onclick = function () { state.trKey = b.getAttribute("data-trk"); renderTracker(page); }; }); }
 
   window.SDX = { liveNow: function () { return liveNow(); }, zoomLink: function (m) { return zoomLink(m); }, isLive: function (m) { return isLive(m); }, liveBanner: function (m) { return liveBanner(m); }, sb: sb, state: state, esc: esc, safeHtml: safeHtml, img: function (u) { return img(u); }, svg: function (n) { return svg(n); }, JV: JV, drawSessions: function () { drawSessions(); }, TRADES: TRADES, LOGO: LOGO, rerender: function () { renderShell(); } };
