@@ -2,6 +2,7 @@
 (function () {
   "use strict";
   var API = "http://localhost:8765";
+  var NEED = "1.2.0";
   var FONT_FILES = { "Bebas Neue": "BebasNeue-Regular.ttf", "Anton": "Anton-Regular.ttf", "Montserrat ExtraBold": "Montserrat-ExtraBold.ttf", "Montserrat": "Montserrat-Bold.ttf", "Poppins ExtraBold": "Poppins-ExtraBold.ttf", "Poppins": "Poppins-Bold.ttf", "Archivo Black": "ArchivoBlack-Regular.ttf", "DM Serif Display": "DMSerifDisplay-Regular.ttf" };
   var FONTS = Object.keys(FONT_FILES);
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
@@ -75,7 +76,8 @@
   }
 
   function tabs() {
-    return '<div class="hq-nav">' +
+    var old = ST.status && ST.status.version && ST.status.version < NEED;
+    return (old ? '<div class="hq-card hq-note amb">Your SDX Studio is out of date, so some things won\'t work. Go to <b>Setup</b>, click <b>Download SDX Studio</b>, unzip it over your old SDX Studio folder, close the black window and start it again.</div>' : "") + '<div class="hq-nav">' +
       '<span style="margin-left:auto;display:inline-flex;align-items:center;gap:8px" class="hq-note"><span class="sx-dot' + (ST.status ? " on" : "") + '"></span>' + (ST.status ? "Studio connected" : "Studio not running") + "</span></div>";
   }
   function draw() {
@@ -107,7 +109,7 @@
   // ---------------------------------------------------------------- not running
   function steps() {
     return '<ol class="sx-steps">' +
-      "<li><b>Download SDX Studio</b> and unzip it somewhere you'll keep it, like your Documents.<div style=\"margin-top:10px\"><a class=\"hq-btn sm\" href=\"sdx-studio.zip\" download>Download SDX Studio</a></div></li>" +
+      "<li><b>Download SDX Studio</b> and unzip it somewhere you'll keep it, like your Documents.<div style=\"margin-top:10px\"><a class=\"hq-btn sm\" href=\"sdx-studio.zip?v=120\" download>Download SDX Studio</a></div></li>" +
       "<li><b>Install Python</b> if you haven't got it, from python.org. On Windows, tick <b>Add Python to PATH</b> on the first screen.</li>" +
       "<li><b>Start it.</b> On Windows double-click <b>Start SDX Studio.bat</b>. On a Mac double-click <b>Start SDX Studio.command</b>. The first time it sets itself up, which takes a couple of minutes.</li>" +
       "<li><b>Keep that window open</b> while you edit, then come back here. Use Chrome or Edge for this page.</li></ol>";
@@ -148,7 +150,12 @@
     var x = new XMLHttpRequest();
     x.open("POST", API + "/talking");
     x.upload.onprogress = function (e) { if (e.lengthComputable) { ST.uploading = Math.round((e.loaded / e.total) * 100); var t = $("#sxDrop .t", ST.el); if (t) t.textContent = "Uploading… " + ST.uploading + "%"; } };
-    x.onload = function () { ST.uploading = 0; try { var j = JSON.parse(x.responseText); ST.job = j; ST.chunks = null; draw(); } catch (e) { alert("Upload failed"); draw(); } };
+    x.onload = function () {
+      ST.uploading = 0;
+      var j = null; try { j = JSON.parse(x.responseText); } catch (e) {}
+      if (x.status >= 300 || !j || !j.id) { alert("That didn't work: " + ((j && j.detail) || "SDX Studio gave an error")); draw(); return; }
+      ST.job = j; ST.chunks = null; draw();
+    };
     x.onerror = function () { ST.uploading = 0; alert("Couldn't reach SDX Studio. Is it still running?"); draw(); };
     x.send(fd);
   }
@@ -275,7 +282,8 @@
 
   // ---------------------------------------------------------------- B-roll
   function brollTop() {
-    return '<div class="hq-nav">' + [["recreate", "Remake a video"], ["quotes", "Quote batch"], ["library", "Clip library"]].map(function (x) { return '<button class="hq-pill' + (ST.rmode === x[0] ? " on" : "") + '" data-rmode="' + x[0] + '">' + x[1] + "</button>"; }).join("") + "</div>";
+    var old = ST.status && ST.status.version && ST.status.version < NEED;
+    return (old ? '<div class="hq-card hq-note amb">Your SDX Studio is out of date, so some things won\'t work. Go to <b>Setup</b>, click <b>Download SDX Studio</b>, unzip it over your old SDX Studio folder, close the black window and start it again.</div>' : "") + '<div class="hq-nav">' + [["recreate", "Remake a video"], ["quotes", "Quote batch"], ["library", "Clip library"]].map(function (x) { return '<button class="hq-pill' + (ST.rmode === x[0] ? " on" : "") + '" data-rmode="' + x[0] + '">' + x[1] + "</button>"; }).join("") + "</div>";
   }
   function broll() {
     var body = ST.rmode === "quotes" ? quotesView() : ST.rmode === "library" ? libraryView() : recreateView();
@@ -394,7 +402,13 @@
     var x = new XMLHttpRequest();
     x.open("POST", API + "/broll/recreate");
     x.upload.onprogress = function (e) { if (e.lengthComputable) { ST.uploading = Math.round((e.loaded / e.total) * 100); var t = $("#rcDrop .t", ST.el); if (t) t.textContent = "Uploading… " + ST.uploading + "%"; } };
-    x.onload = function () { ST.uploading = 0; try { ST.rec = JSON.parse(x.responseText); draw(); } catch (e) { alert("Upload failed"); draw(); } };
+    x.onload = function () {
+      ST.uploading = 0;
+      var j = null; try { j = JSON.parse(x.responseText); } catch (e) {}
+      if (x.status === 404) { alert("Your SDX Studio is out of date. Go to Setup, download SDX Studio again, unzip it over the old folder and start it again."); draw(); return; }
+      if (x.status >= 300 || !j || !j.id) { alert("That didn't work: " + ((j && j.detail) || "SDX Studio gave an error")); draw(); return; }
+      ST.rec = j; draw();
+    };
     x.onerror = function () { ST.uploading = 0; alert("Couldn't reach SDX Studio. Is it still running?"); draw(); };
     x.send(fd);
   }
