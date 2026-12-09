@@ -909,6 +909,7 @@
       '<div class="qf-steps">' + d.steps.map(function (x) { return '<div><i></i>' + esc(x) + "</div>"; }).join("") + "</div>" +
       '<div class="qf-foot">Example trade. Past results do not guarantee future results.</div></div>';
   }
+  var QTX_WIN = { vip: false, gold: false, sapphire: false };
   function renderQtx(page) {
     // #/qtx/vip, #/qtx/gold, #/qtx/sapphire = the QTX groups
     var key = location.hash.replace(/^#\/?/, "").split("/")[1];
@@ -918,8 +919,11 @@
       return '<div><div style="font-family:var(--sg);font-size:18px;font-weight:700;margin-bottom:8px">' + (i + 1) + "&nbsp; " + esc(r[0]) + '</div><ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;color:var(--t-c2c6cc);font-size:14px">' +
         r[1].map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ul></div>";
     }).join("");
+    // Flyers: qtx-<group>-signal.jpg (real signal) and qtx-<group>-win.jpg (real winning trade, add the file and set QTX_WIN)
+    var fly = ['<img class="qf-img" src="qtx-' + key + '-signal.jpg?v=1" alt="' + esc(cfg.name) + ' signal">'];
+    if (QTX_WIN[key]) fly.push('<img class="qf-img" src="qtx-' + key + '-win.jpg?v=1" alt="' + esc(cfg.name) + ' winning trade">');
     page.innerHTML = '<div style="display:flex;flex-direction:column;gap:26px">' +
-      '<div class="qf-grid">' + qtxFlyer("sig", P.sig, cfg.name) + qtxFlyer("win", P.win, cfg.name) + "</div>" +
+      '<div class="qf-grid' + (fly.length < 2 ? " one" : "") + '">' + fly.join("") + "</div>" +
       '<div style="display:flex;justify-content:center">' + (url ? '<a class="btn btn-metal qf-join" href="' + esc(url) + '" target="_blank" rel="noopener">Join ' + esc(cfg.name) + "</a>" : '<span class="btn qf-join" style="opacity:.6;cursor:default">Join ' + esc(cfg.name) + " · link coming soon</span>") + "</div>" +
       '<section class="card pad" style="display:flex;flex-direction:column;gap:22px"><h2 class="title" style="font-size:34px">How we trade <span class="metal-text">' + esc(cfg.name) + "</span></h2>" + rules + "</section></div>";
   }
