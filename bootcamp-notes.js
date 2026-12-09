@@ -467,9 +467,6 @@ Object.assign(window.SDX_EDU_NOTES, {
           "A POI needs a liquidity sweep or a break of structure",
           "Break and sweep together -> even better",
           "Always ask -> what's the story behind this POI?"
-        ],
-        "img": [
-          "edu/bootcamp/d5-valid-poi.jpg"
         ]
       },
       {
@@ -490,9 +487,6 @@ Object.assign(window.SDX_EDU_NOTES, {
           "Also marks -> internal and external structure, 50% of the range, order blocks, FVGs, BPRs, flip zones, sessions and previous day levels",
           "Works on all time frames",
           "Completely free -> find it on the Indicator page"
-        ],
-        "img": [
-          "edu/bootcamp/d5-free-indicator.jpg"
         ]
       },
       {
