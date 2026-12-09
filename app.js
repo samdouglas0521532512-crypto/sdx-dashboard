@@ -87,6 +87,7 @@
   };
   function svg(name) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICON[name] + "</svg>"; }
   var NAV = [
+    ["HQ", [["hq", "Command Centre", "dashboard"]]],
     ["WORKSPACE", [["dashboard", "Dashboard", "dashboard"], ["prep", "Daily Prep", "prep"], ["progress", "My Progress", "progress"], ["service", "Trade Ideas", "service", 0, 0, [["vault", "XAUUSD Vault", "vault"], ["mech", "Mech Model", "mech"], ["", "SDX Trade Ideas", "service"]]], ["indicator", "Custom Indicator", "indicator"], ["live", "Live Sessions", "live"], ["tracker", "Trade Tracker", "tracker"], ["breakdowns", "Trade Breakdowns", "breakdowns"], ["journal", "Journal", "journal"]]],
     ["LEARN", [["education", "Education", "education"], ["coach", "AI Coach", "coach"], ["review", "Trade Review", "review"], ["calls", "1-1 Booking", "calls"]]],
     ["TOOLKIT", [["calendar", "Calendar", "calendar"], ["scanners", "Scanners", "scanners"], ["lots", "Lot Sizing", "lots"]]],
@@ -291,8 +292,9 @@
     var pubAcc = isPublic();
     if (pubAcc && (PUBLIC_ROUTES.indexOf(cur) < 0 || (!isQtx() && /^qtx/.test(cur)))) { location.hash = "#/dashboard"; return; }
     if (!pubAcc && cur === "upgrade") { location.hash = "#/dashboard"; return; }
+    if (cur === "hq" && !isOwner()) { location.hash = "#/dashboard"; return; }
     if ((free && !pubAcc && ELITE_ONLY.indexOf(cur) > -1) || ((cur === "admin" || cur === "callreqs" || cur === "scanners" || cur === "scandata" || cur === "manualbt" || cur === "fbjournal" || cur === "notion") && !admin)) { location.hash = "#/dashboard"; return; }
-    var nav = (pubAcc ? PUBLIC_NAV : NAV).filter(function (g) { return (g[0] !== "ADMIN" || admin) && (g[0] !== "QTX" || isQtx()); }).map(function (g) {
+    var nav = (pubAcc ? PUBLIC_NAV : NAV).filter(function (g) { return (g[0] !== "ADMIN" || admin) && (g[0] !== "QTX" || isQtx()) && (g[0] !== "HQ" || isOwner()); }).map(function (g) {
       return '<div class="group"><div class="label">' + g[0] + "</div>" + g[1].filter(function (n) { return pubAcc || !(free && ELITE_ONLY.indexOf(n[0]) > -1) && !(!admin && ADMIN_ONLY_NAV.indexOf(n[0]) > -1); }).map(function (n) {
         var kids = n[5] || null;
         if (kids && kids.length < 2) { n = n.slice(0, 5); }
@@ -310,7 +312,7 @@
     }).join("");
     var nm = state.member.name || state.session.user.email.split("@")[0];
     var initials = nm.split(/\s+/).map(function (w) { return w[0]; }).join("").slice(0, 2).toUpperCase();
-    var titles = pubAcc ? { qtx: "QTX Trade Ideas", qtxlive: "Cypher Live Sessions", qtxib: "Apply to be an IB", dashboard: "Dashboard", journal: "Trade Journal", education: "Free Bootcamp", toolkit: "Tool Kit", indicator: "Indicator", service: "Trade Service", upgrade: "Upgrade", tracker: "Trade Service", calendar: "News Calendar", lots: "Lot Size Calculator", propcalc: "Prop Firm Calculator" } : { qtx: "QTX Trade Ideas", qtxlive: "Cypher Live Sessions", qtxib: "Apply to be an IB", propcalc: "Prop Firm Calculator", upgrade: "Upgrade", dashboard: "Dashboard", prep: "Daily Prep", progress: "My Progress", service: "Trade Ideas", tracker: "Trade Tracker", indicator: "Custom Indicator", breakdowns: "Trade Breakdowns", live: "Live Sessions", journal: "Journal", calendar: "Calendar", lots: "Lot Sizing", education: "Education", results: "My Results", coach: "AI Coach", review: "Trade Review", calls: "1-1 Booking", callreqs: "1-1 Requests", support: "Support", admin: "Admin", scandata: "Entry model data", manualbt: "Manual backtest", fbjournal: "Failed Break journal", socials: "Socials", brokers: "Brokers" };
+    var titles = pubAcc ? { qtx: "QTX Trade Ideas", qtxlive: "Cypher Live Sessions", qtxib: "Apply to be an IB", dashboard: "Dashboard", journal: "Trade Journal", education: "Free Bootcamp", toolkit: "Tool Kit", indicator: "Indicator", service: "Trade Service", upgrade: "Upgrade", tracker: "Trade Service", calendar: "News Calendar", lots: "Lot Size Calculator", propcalc: "Prop Firm Calculator" } : { hq: "SDX HQ", qtx: "QTX Trade Ideas", qtxlive: "Cypher Live Sessions", qtxib: "Apply to be an IB", propcalc: "Prop Firm Calculator", upgrade: "Upgrade", dashboard: "Dashboard", prep: "Daily Prep", progress: "My Progress", service: "Trade Ideas", tracker: "Trade Tracker", indicator: "Custom Indicator", breakdowns: "Trade Breakdowns", live: "Live Sessions", journal: "Journal", calendar: "Calendar", lots: "Lot Sizing", education: "Education", results: "My Results", coach: "AI Coach", review: "Trade Review", calls: "1-1 Booking", callreqs: "1-1 Requests", support: "Support", admin: "Admin", scandata: "Entry model data", manualbt: "Manual backtest", fbjournal: "Failed Break journal", socials: "Socials", brokers: "Brokers" };
     app.innerHTML =
       '<div class="mbar"><button class="mbtn" id="menuBtn" aria-label="Open menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>' + brand() + '<button class="theme-btn" type="button"></button></div>' +
       '<div class="shell"><div class="scrim" id="scrim"></div><nav class="side" id="side" aria-label="Main menu">' + brand() + nav +
