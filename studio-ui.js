@@ -282,8 +282,7 @@
 
   // ---------------------------------------------------------------- B-roll
   function brollTop() {
-    var old = ST.status && ST.status.version && ST.status.version < NEED;
-    return (old ? '<div class="hq-card hq-note amb">Your SDX Studio is out of date, so some things won\'t work. Go to <b>Setup</b>, click <b>Download SDX Studio</b>, unzip it over your old SDX Studio folder, close the black window and start it again.</div>' : "") + '<div class="hq-nav">' + [["recreate", "Remake a video"], ["quotes", "Quote batch"], ["library", "Clip library"]].map(function (x) { return '<button class="hq-pill' + (ST.rmode === x[0] ? " on" : "") + '" data-rmode="' + x[0] + '">' + x[1] + "</button>"; }).join("") + "</div>";
+    return '<div class="hq-nav">' + [["recreate", "Remake a video"], ["quotes", "Quote batch"], ["library", "Clip library"]].map(function (x) { return '<button class="hq-pill' + (ST.rmode === x[0] ? " on" : "") + '" data-rmode="' + x[0] + '">' + x[1] + "</button>"; }).join("") + "</div>";
   }
   function broll() {
     var body = ST.rmode === "quotes" ? quotesView() : ST.rmode === "library" ? libraryView() : recreateView();
