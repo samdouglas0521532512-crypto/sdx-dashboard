@@ -358,9 +358,6 @@ Object.assign(window.SDX_EDU_NOTES, {
           "QTX gold results July to December -> over 127.4R in six months",
           "Think about that at 2-3% risk per trade",
           "The model works because it's based on market mechanics"
-        ],
-        "img": [
-          "edu/bootcamp/d5-results-tracker.jpg"
         ]
       },
       {
