@@ -347,5 +347,198 @@ Object.assign(window.SDX_EDU_NOTES, {
       { h: "What's next",
         p: ["You've got the full foundation now. The best next step is to watch the setups play out live. Join the free Trade Service to see the exact trades I take, and when you're ready for the full journal, 1-1 calls and the complete education, look at the Elite Pack."] }
     ]
+  },
+  "bc-idm": {
+    "intro": "The IDM (inducement) entry model is the model I built when I was starting out, to flip accounts and pass fundeds quickly. It's high trade frequency and high win rate, which makes it perfect for beginners. In this lesson you'll learn how the model uses everything from the last four days: structure to build the idea, points of interest to find the zone and liquidity to get a precise entry. We go through the full entry, when a setup isn't valid, bullish and bearish examples and live examples on gold. We also take a first look at the free indicator and the free dashboard.",
+    "sections": [
+      {
+        "h": "PROOF IT WORKS",
+        "li": [
+          "Every trade is sent to the group live -> no screenshots after the fact",
+          "QTX gold results July to December -> over 127.4R in six months",
+          "Think about that at 2-3% risk per trade",
+          "The model works because it's based on market mechanics"
+        ],
+        "img": [
+          "edu/bootcamp/d5-results-tracker.jpg"
+        ]
+      },
+      {
+        "h": "WHY A HIGH WIN RATE MODEL",
+        "li": [
+          "Confidence -> the biggest thing beginners struggle with",
+          "Confidence comes from applying a simple framework that pays you, not watching someone else win",
+          "More trades -> more chances to learn the market",
+          "Win rate -> around 60-70%",
+          "Risk to reward -> 1:1 to 1:2",
+          "No crazy losing streaks -> the most annoying thing will be breakevens",
+          "Easier to pass accounts, scale accounts and keep your emotions in check"
+        ]
+      },
+      {
+        "h": "START ON THE HIGH TIME FRAME",
+        "li": [
+          "High time frame -> gives us the picture and the idea",
+          "Mark the break of structure -> this gives us our trading range (the high and the low)",
+          "Price taps a high time frame POI after the break -> we expect a pullback",
+          "The internal pullback goes to EQ -> the 50% of the range",
+          "Most traders only trade the big moves -> we also catch the move down to EQ"
+        ],
+        "img": [
+          "edu/bootcamp/d5-htf-range.jpg"
+        ]
+      },
+      {
+        "h": "CONFIRMING THE INTERNAL PULLBACK",
+        "li": [
+          "Green liquidity taken -> market structure shift (MSS) on the lower time frame",
+          "MSS on its own -> not confirmed, no trade yet",
+          "Break of structure after the MSS -> the internal pullback is confirmed",
+          "Now we're confident price is heading to EQ -> this is where we start setting up entries"
+        ],
+        "img": [
+          "edu/bootcamp/d5-internal-pullback.jpg"
+        ]
+      },
+      {
+        "h": "THE INDUCEMENT",
+        "li": [
+          "Inducement -> getting someone to do something by offering them a reward",
+          "Price breaks and makes a little pullback -> early traders jump in",
+          "Fib traders, FVG traders, anyone entering early -> their stops sit above the high",
+          "Strong (protected) structure -> doesn't get used as liquidity",
+          "The little high from the pullback -> that's the liquidity",
+          "We don't want to be the liquidity -> we wait for the sweep",
+          "Best inducement -> liquidity price creates itself, then sweeps -> not old liquidity"
+        ],
+        "img": [
+          "edu/bootcamp/d5-inducement.jpg"
+        ]
+      },
+      {
+        "h": "THE ENTRY",
+        "li": [
+          "1. 5 minute break of structure",
+          "2. Inducement -> price sweeps the liquidity",
+          "3. Into a point of interest -> premium for sells, discount for buys",
+          "4. Enter on the candle close from the POI",
+          "5. Stop loss -> at the protected high (sells) or protected low (buys)",
+          "6. Take profit -> the low / high, or a fixed 1-2R",
+          "Passing or flipping accounts -> I take 1R, 1.5R or 2R",
+          "Don't force it -> no sweep, no trade, move on to the next structure"
+        ],
+        "img": [
+          "edu/bootcamp/d5-bullish-diagram.jpg"
+        ]
+      },
+      {
+        "h": "WHEN THE IDEA CHANGES",
+        "li": [
+          "Red, orange and green -> our internal pullback liquidity",
+          "Green -> the shift",
+          "Orange -> sits around the 50% level (EQ)",
+          "Orange gets hit -> we're at EQ, so no more sells",
+          "Red gets taken -> we start looking for buys",
+          "Same model in the other direction -> MSS, BOS, inducement, POI, entry"
+        ],
+        "img": [
+          "edu/bootcamp/d5-idea-changes.jpg"
+        ]
+      },
+      {
+        "h": "BEARISH EXAMPLE",
+        "li": [
+          "Exact same model, just flipped",
+          "Break of structure -> gives us the high and the low",
+          "Tap into a POI -> the internal pullback can start",
+          "Green taken -> MSS -> 5 minute BOS",
+          "Fake out leg -> price pulls back to tempt early traders in",
+          "Early traders get swept -> POI tap -> enter on the candle close",
+          "Target the high or a fixed R"
+        ],
+        "img": [
+          "edu/bootcamp/d5-bearish-diagram.jpg"
+        ]
+      },
+      {
+        "h": "VALID POINTS OF INTEREST",
+        "li": [
+          "A POI has to break structure -> no break, not valid",
+          "A POI needs a liquidity sweep or a break of structure",
+          "Break and sweep together -> even better",
+          "Always ask -> what's the story behind this POI?"
+        ],
+        "img": [
+          "edu/bootcamp/d5-valid-poi.jpg"
+        ]
+      },
+      {
+        "h": "THE CONTEXT IS WHAT PAYS",
+        "li": [
+          "The entry model is the easy part",
+          "The context is what gets you paid -> structure, liquidity and points of interest",
+          "The entry model on its own won't work",
+          "Mark the context first, then let the entry model do the rest"
+        ]
+      },
+      {
+        "h": "FREE INDICATOR",
+        "li": [
+          "Built to be like having me marking your charts for you",
+          "Marks structure, points of interest, inducements and liquidity sweeps",
+          "Only shows POIs in discount for buys and premium for sells",
+          "Also marks -> internal and external structure, 50% of the range, order blocks, FVGs, BPRs, flip zones, sessions and previous day levels",
+          "Works on all time frames",
+          "Completely free -> find it on the Indicator page"
+        ],
+        "img": [
+          "edu/bootcamp/d5-free-indicator.jpg"
+        ]
+      },
+      {
+        "h": "FREE DASHBOARD",
+        "li": [
+          "Built to be useful, not to look good",
+          "Trade journal -> win rate, total R, average per trade, did you follow your plan, emotional and financial journal",
+          "Free bootcamp -> every lesson with the video and full notes",
+          "News calendar -> what each event is, what happens if it comes in higher or lower, and which pairs it moves",
+          "Lot size and prop firm calculators",
+          "QTX members -> custom lot size on every trade sent, trade trackers and trade breakdowns",
+          "Trade review -> send in your trade and I review it personally",
+          "AI coach -> built on 36-40 hours of my own trainings, so it answers the way I would"
+        ],
+        "img": [
+          "edu/bootcamp/d5-dashboard-home.jpg",
+          "edu/bootcamp/d5-news-calendar.jpg",
+          "edu/bootcamp/d5-trade-tracker.jpg",
+          "edu/bootcamp/d5-trade-review.jpg",
+          "edu/bootcamp/d5-ai-coach.jpg"
+        ]
+      },
+      {
+        "h": "LIVE EXAMPLES",
+        "li": [
+          "5 minute break -> mark the weak and strong high or low",
+          "Trade from the strong side towards the weak side",
+          "Wait for the inducement -> price creates liquidity, then sweeps it",
+          "Find the POI in premium (sells) or discount (buys)",
+          "Candle close entry, stop at the protected high or low, target the liquidity",
+          "No sweep -> no trade -> move on"
+        ],
+        "img": [
+          "edu/bootcamp/d5-live-1.jpg",
+          "edu/bootcamp/d5-live-2.jpg",
+          "edu/bootcamp/d5-live-3.jpg"
+        ]
+      },
+      {
+        "h": "YOUR HOMEWORK",
+        "li": [
+          "Find five IDM setups on past gold charts",
+          "Check each one ticks every step -> break, inducement, POI, candle close",
+          "Log them in your Trade Journal with the R they would have made"
+        ]
+      }
+    ]
   }
 });

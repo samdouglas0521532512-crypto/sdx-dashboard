@@ -129,7 +129,7 @@
       ["Day 2: Market Structure Mastery", "How to read structure and which way price is going.", "", "", "bc-2"],
       ["Day 3: Points of Interest", "Order blocks and fair value gaps, and which ones count.", "", "", "bc-4"],
       ["Day 4: Liquidity", "Where the orders sit and where price is heading next.", "", "", "bc-3"],
-      ["Day 5: IDM Entry Model", "Putting it all together into one entry model.", "", "", "bc-idm"]
+      ["Day 5: IDM Entry Model", "Putting it all together into one entry model.", "bc-05-idm-entry-model.mp4", "45 mins", "bc-idm"]
     ]]
   ];
   function K(v) { return v[2] || v[4] || v[0]; }
