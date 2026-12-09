@@ -909,7 +909,7 @@
       '<div class="qf-steps">' + d.steps.map(function (x) { return '<div><i></i>' + esc(x) + "</div>"; }).join("") + "</div>" +
       '<div class="qf-foot">Example trade. Past results do not guarantee future results.</div></div>';
   }
-  var QTX_WIN = { vip: false, gold: false, sapphire: false };
+  var QTX_WIN = { vip: true, gold: false, sapphire: true };
   function renderQtx(page) {
     // #/qtx/vip, #/qtx/gold, #/qtx/sapphire = the QTX groups
     var key = location.hash.replace(/^#\/?/, "").split("/")[1];
@@ -920,8 +920,8 @@
         r[1].map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ul></div>";
     }).join("");
     // Flyers: qtx-<group>-signal.jpg (real signal) and qtx-<group>-win.jpg (real winning trade, add the file and set QTX_WIN)
-    var fly = ['<img class="qf-img" src="qtx-' + key + '-signal.jpg?v=1" alt="' + esc(cfg.name) + ' signal">'];
-    if (QTX_WIN[key]) fly.push('<img class="qf-img" src="qtx-' + key + '-win.jpg?v=1" alt="' + esc(cfg.name) + ' winning trade">');
+    var fly = ['<img class="qf-img" src="qtx-' + key + '-signal.jpg?v=2" alt="' + esc(cfg.name) + ' signal">'];
+    if (QTX_WIN[key]) fly.push('<img class="qf-img" src="qtx-' + key + '-win.jpg?v=2" alt="' + esc(cfg.name) + ' winning trade">');
     page.innerHTML = '<div style="display:flex;flex-direction:column;gap:26px">' +
       '<div class="qf-grid' + (fly.length < 2 ? " one" : "") + '">' + fly.join("") + "</div>" +
       '<div style="display:flex;justify-content:center">' + (url ? '<a class="btn btn-metal qf-join" href="' + esc(url) + '" target="_blank" rel="noopener">Join ' + esc(cfg.name) + "</a>" : '<span class="btn qf-join" style="opacity:.6;cursor:default">Join ' + esc(cfg.name) + " · link coming soon</span>") + "</div>" +
