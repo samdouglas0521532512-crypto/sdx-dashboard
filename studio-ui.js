@@ -20,7 +20,7 @@
   function loadStyle() { try { var s = JSON.parse(localStorage.getItem("sdx_studio_style") || "{}"); return { cap: Object.assign({}, DEF.cap, s.cap), hook: Object.assign({}, DEF.hook, s.hook, { text: "" }), quote: Object.assign({}, DEF.quote, s.quote), batch: Object.assign({}, DEF.batch, s.batch) }; } catch (e) { return JSON.parse(JSON.stringify(DEF)); } }
   function keepStyle() { try { localStorage.setItem("sdx_studio_style", JSON.stringify({ cap: ST.cap, hook: Object.assign({}, ST.hook, { text: "" }), quote: ST.quote, batch: ST.batch })); } catch (e) {} }
 
-  var ST = Object.assign({ tab: "talk", status: null, jobs: [], job: null, chunks: null, lib: null, filter: "All", outputs: null, upMode: "relaxed", uploading: 0, poll: null, el: null, brollJobs: [] }, loadStyle());
+  var ST = Object.assign({ rmode: "recreate", rec: null, recs: [], rstyle: null, rquote: "", rcount: 25, rvary: { fonts: true, colours: true, position: true, size: true, look: true, timing: true, wording: false }, tab: "talk", status: null, jobs: [], job: null, chunks: null, lib: null, filter: "All", outputs: null, upMode: "relaxed", uploading: 0, poll: null, el: null, brollJobs: [] }, loadStyle());
 
   async function api(path, opt) {
     var r = await fetch(API + path, opt);
@@ -56,6 +56,10 @@
         else if (rw === "working" && j.render_status !== "working") draw();
         else updateProgress();
       } else if (ST.tab === "talk" && !ST.job && ST.jobs.some(function (x) { return x.status === "working"; })) { ST.jobs = await api("/jobs?kind=talking"); draw(); }
+      else if (ST.tab === "broll" && ST.rec && ST.rec.status === "working") {
+        var r = await api("/jobs/" + ST.rec.id); ST.rec = r;
+        if (r.status !== "working") { if (r.status === "ready") { ST.rstyle = Object.assign({ width: 84, outline: 0.06 }, r.style); ST.rquote = r.quote || ""; } draw(); } else updateProgress();
+      }
       else if (ST.tab === "broll") {
         var busy = ST.lib && ST.lib.scan.running, bj = ST.brollJobs.some(function (x) { return x.status === "working"; });
         if (busy) { ST.lib = await api("/broll/library"); draw(); }
@@ -65,8 +69,9 @@
   }
   function updateProgress() {
     var p = $("#sxProg", ST.el), s = $("#sxStep", ST.el);
-    if (p && ST.job) p.style.width = (ST.job.progress || 0) + "%";
-    if (s && ST.job) s.textContent = ST.job.step || "";
+    var j = ST.tab === "broll" ? ST.rec : ST.job;
+    if (p && j) p.style.width = (j.progress || 0) + "%";
+    if (s && j) s.textContent = j.step || "";
   }
 
   function tabs() {
@@ -93,7 +98,7 @@
     if (!ST.status) return;
     try {
       if (ST.tab === "talk" && !ST.job) ST.jobs = await api("/jobs?kind=talking");
-      if (ST.tab === "broll") { ST.lib = await api("/broll/library"); ST.brollJobs = await api("/jobs?kind=broll"); }
+      if (ST.tab === "broll") { ST.lib = await api("/broll/library"); ST.brollJobs = await api("/jobs?kind=broll"); ST.recs = await api("/jobs?kind=recreate"); }
       if (ST.tab === "finished") ST.outputs = await api("/outputs");
       if (ST.tab === "setup") ST.status = await api("/status");
     } catch (e) {}
@@ -269,10 +274,45 @@
   function hexA(h, a) { h = (h || "#000").replace("#", ""); if (h.length === 3) h = h.split("").map(function (c) { return c + c; }).join(""); return "rgba(" + parseInt(h.slice(0, 2), 16) + "," + parseInt(h.slice(2, 4), 16) + "," + parseInt(h.slice(4, 6), 16) + "," + a + ")"; }
 
   // ---------------------------------------------------------------- B-roll
+  function brollTop() {
+    return '<div class="hq-nav">' + [["recreate", "Remake a video"], ["quotes", "Quote batch"], ["library", "Clip library"]].map(function (x) { return '<button class="hq-pill' + (ST.rmode === x[0] ? " on" : "") + '" data-rmode="' + x[0] + '">' + x[1] + "</button>"; }).join("") + "</div>";
+  }
   function broll() {
+    var body = ST.rmode === "quotes" ? quotesView() : ST.rmode === "library" ? libraryView() : recreateView();
+    return brollTop() + body + (ST.rmode !== "library" ? '<section class="hq-card"><span class="hq-eyebrow">Being made</span><div id="bqJobs">' + brollJobsHtml() + "</div></section>" : "");
+  }
+  // ---------- remake a video
+  var VARY = [["fonts", "Fonts"], ["colours", "Colours"], ["position", "Text position"], ["size", "Text size"], ["look", "Darkness and zoom"], ["timing", "Cut timing"], ["wording", "Reword the quote"]];
+  function recreateView() {
+    var r = ST.rec;
+    if (!r) {
+      return '<section class="hq-card" style="display:flex;flex-direction:column;gap:16px"><span class="hq-eyebrow" style="margin:0">Remake a video</span><div class="hq-note">Drop in a B-roll video you like. It reads the quote, the font, the colours and where it cuts, then makes it again with your own clips. Then you can make up to 30 versions for trial reels.</div>' +
+        (ST.status.has_key ? "" : '<div class="hq-note amb">Add your Claude key in Setup first so it can read the text and style.</div>') +
+        '<label class="sx-drop" id="rcDrop"><input type="file" id="rcFile" accept="video/*" hidden><span class="t">' + (ST.uploading ? "Uploading… " + ST.uploading + "%" : "Drop the video you want remade") + '</span><span class="hq-note">Save it from Instagram or TikTok first, then drop it here</span></label></section>' +
+        (ST.recs && ST.recs.length ? '<section class="hq-card"><span class="hq-eyebrow">Videos you\'ve remade</span>' + ST.recs.map(function (j) { return '<div class="hq-row hq-click" data-rec="' + j.id + '"><span><b>' + esc(j.quote || j.source_name || "Video") + '</b> <span class="hq-note">' + ago(j.created) + "</span></span>" + (j.status === "ready" ? '<span class="hq-tag s">Open</span>' : j.status === "error" ? '<span class="hq-tag r">Failed</span>' : '<span class="hq-tag a">' + esc(j.step) + "</span>") + "</div>"; }).join("") + "</section>" : "");
+    }
+    if (r.status === "working") return '<section class="hq-card" style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;justify-content:space-between;align-items:center"><span class="hq-eyebrow" style="margin:0">Reading the video</span><button class="hq-btn ghost sm" data-recback>Back</button></div><h3 id="sxStep">' + esc(r.step) + '</h3><div class="hq-bar"><span id="sxProg" style="width:' + (r.progress || 0) + '%"></span></div></section>';
+    if (r.status === "error") return '<section class="hq-card" style="display:flex;flex-direction:column;gap:14px"><span class="hq-eyebrow" style="margin:0">That one didn\'t work</span><div class="hq-note">' + esc(r.error) + '</div><div class="hq-actions"><button class="hq-btn ghost" data-recback>Back</button></div></section>';
+    var st = ST.rstyle, avg = r.lengths.reduce(function (a, b) { return a + b; }, 0) / r.lengths.length;
+    var bgc = matchThumb(r.labels);
+    return '<div class="sx-ed sx-rec">' +
+      '<div class="sx-left"><div class="sx-pair"><div><div class="hq-note" style="text-align:center;margin-bottom:6px">Original</div><div class="sx-phone" style="aspect-ratio:9/16"><video src="' + API + "/jobs/" + r.id + '/ref" autoplay muted loop playsinline></video></div></div>' +
+        '<div><div class="hq-note" style="text-align:center;margin-bottom:6px">Yours</div><div class="sx-phone" id="qPhone" style="aspect-ratio:9/16;background:#111 ' + (bgc ? "url('" + bgc + "') center/cover" : "") + '"><div class="sx-dark" id="qDark"></div><div class="sx-ov"><div class="sx-cap sx-q" id="qTxt"></div></div></div></div></div>' +
+        '<div class="hq-note" style="text-align:center">' + esc(r.notes || "") + "</div></div>" +
+      '<div class="sx-right"><section class="hq-card sx-panel"><div style="display:flex;justify-content:space-between;align-items:center"><span class="hq-eyebrow" style="margin:0">The quote</span><button class="hq-btn ghost sm" data-recback>All remakes</button></div>' +
+        '<textarea id="rcQuote" rows="3" placeholder="Type the quote">' + esc(ST.rquote) + '</textarea>' +
+        '<div class="sx-ctrls">' + fontSel("qFont", st.font) + rng("qSize", "Size", st.size, 2, 14, 0.5) + rng("qY", "Position", st.y, 4, 96, 1) + rng("qDarkR", "Darken the clips", st.darken, 0, 80, 5) + col("qColor", "Colour", st.color) + '<label class="f sx-chk"><input type="checkbox" id="qUp"' + (st.upper ? " checked" : "") + '> All capitals</label><label class="f sx-chk"><input type="checkbox" id="qBox"' + (st.box ? " checked" : "") + "> Box behind it</label></div>" +
+        '<div class="hq-note">Cuts like the original: ' + r.lengths.length + " clip" + (r.lengths.length === 1 ? "" : "s") + ", about " + avg.toFixed(1) + "s each, " + r.duration + "s long" + (r.labels && r.labels.length ? ". Uses your " + esc(r.labels.join(", ")) + " clips" : "") + ".</div></section>" +
+        '<section class="hq-card sx-panel"><span class="hq-eyebrow" style="margin:0">Trial reels batch</span>' + '<div class="sx-ctrls" style="grid-template-columns:1fr">' + rng("rcCount", "How many videos", ST.rcount, 1, 30, 1) + "</div>" +
+          '<div><div class="hq-note" style="margin-bottom:8px">Change each one a bit with</div><div class="hq-nav">' + VARY.map(function (v) { return '<button class="hq-pill' + (ST.rvary[v[0]] ? " on" : "") + '" data-vary="' + v[0] + '">' + v[1] + "</button>"; }).join("") + "</div></div>" +
+          '<div class="hq-actions"><button class="hq-btn ghost" id="rcOne">Make 1 exact copy</button><button class="hq-btn" id="rcMany">Make ' + ST.rcount + " versions</button></div>" + (ST.lib && ST.lib.clips.length ? "" : '<div class="hq-note amb">Your B-roll folder is empty. Add clips in Clip library first.</div>') + "</section></div></div>";
+  }
+  function matchThumb(labels) {
+    var L = (ST.lib && ST.lib.clips) || [], c = L.filter(function (x) { return (labels || []).some(function (l) { return x.labels.indexOf(l) > -1; }); })[0] || L[0];
+    return c ? API + "/broll/thumb/" + c.thumb : "";
+  }
+  function quotesView() {
     var L = ST.lib || { clips: [], scan: {}, categories: [] }, cats = ["All"].concat(L.categories || []), sc = L.scan || {};
-    var shown = L.clips.filter(function (c) { return ST.filter === "All" || (ST.filter === "No label" ? !c.labels.length : c.labels.indexOf(ST.filter) > -1); });
-    var counts = {}; L.clips.forEach(function (c) { c.labels.forEach(function (l) { counts[l] = (counts[l] || 0) + 1; }); });
     var q = ST.quote, quotes = ST.batch.text.split("\n").filter(function (x) { return x.trim(); });
     var bg = L.clips[0] ? API + "/broll/thumb/" + L.clips[0].thumb : "";
     return '<div class="sx-ed">' +
@@ -280,8 +320,13 @@
       '<div class="sx-right"><section class="hq-card sx-panel"><span class="hq-eyebrow" style="margin:0">Batch create</span><div class="hq-note">One quote per line. Each line becomes its own video, with clips picked to match it.</div>' +
         '<textarea id="bqText" rows="6" placeholder="Discipline beats motivation every single time&#10;Travel the world on your own terms">' + esc(ST.batch.text) + "</textarea>" +
         '<div class="sx-ctrls">' + rng("bqClips", "Clips per video", ST.batch.clips, 1, 4, 1) + rng("bqSecs", "Seconds per clip", ST.batch.seconds, 2, 8, 0.5) + fontSel("qFont", q.font) + rng("qSize", "Size", q.size, 3, 14, 0.5) + rng("qY", "Position", q.y, 4, 96, 1) + rng("qDarkR", "Darken the clips", q.darken, 0, 80, 5) + col("qColor", "Colour", q.color) + '<label class="f sx-chk"><input type="checkbox" id="qUp"' + (q.upper ? " checked" : "") + "> All capitals</label></div>" +
-        '<div class="hq-actions"><button class="hq-btn" id="bqGo"' + (L.clips.length ? "" : " disabled") + ">Make " + (quotes.length || "") + " video" + (quotes.length === 1 ? "" : "s") + "</button>" + (L.clips.length ? "" : '<span class="hq-note">Add clips to your B-roll folder and scan it first.</span>') + "</div><div id=\"bqJobs\">" + brollJobsHtml() + "</div></section></div></div>" +
-      '<section class="hq-card" style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><span class="hq-eyebrow" style="margin:0">B-roll library · ' + L.clips.length + ' clips</span><div class="hq-actions"><button class="hq-btn ghost sm" id="brOpen">Open the folder</button><button class="hq-btn sm" id="brScan"' + (sc.running ? " disabled" : "") + ">" + (sc.running ? "Scanning " + sc.done + " of " + sc.total + "…" : "Scan for new clips") + "</button></div></div>" +
+        '<div class="hq-actions"><button class="hq-btn" id="bqGo"' + (L.clips.length ? "" : " disabled") + ">Make " + (quotes.length || "") + " video" + (quotes.length === 1 ? "" : "s") + "</button>" + (L.clips.length ? "" : '<span class="hq-note">Add clips to your B-roll folder and scan it first.</span>') + "</div></section></div></div>";
+  }
+  function libraryView() {
+    var L = ST.lib || { clips: [], scan: {}, categories: [] }, cats = ["All"].concat(L.categories || []), sc = L.scan || {};
+    var shown = L.clips.filter(function (c) { return ST.filter === "All" || (ST.filter === "No label" ? !c.labels.length : c.labels.indexOf(ST.filter) > -1); });
+    var counts = {}; L.clips.forEach(function (c) { c.labels.forEach(function (l) { counts[l] = (counts[l] || 0) + 1; }); });
+    return '<section class="hq-card" style="display:flex;flex-direction:column;gap:14px"><div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px"><span class="hq-eyebrow" style="margin:0">B-roll library · ' + L.clips.length + ' clips</span><div class="hq-actions"><button class="hq-btn ghost sm" id="brOpen">Open the folder</button><button class="hq-btn sm" id="brScan"' + (sc.running ? " disabled" : "") + ">" + (sc.running ? "Scanning " + sc.done + " of " + sc.total + "…" : "Scan for new clips") + "</button></div></div>" +
         '<div class="hq-note">Put your clips in <b>' + esc(L.folder || "") + "</b>. Scanning watches each one, labels it and finds the best part. Tap a clip to change its labels or best part." + (sc.error ? '<br><span class="neg">' + esc(sc.error) + "</span>" : "") + "</div>" +
         '<div class="hq-nav">' + cats.concat(["No label"]).map(function (c) { var n = c === "All" ? L.clips.length : c === "No label" ? L.clips.filter(function (x) { return !x.labels.length; }).length : counts[c] || 0; return n || c === "All" ? '<button class="hq-pill' + (ST.filter === c ? " on" : "") + '" data-flt="' + esc(c) + '">' + esc(c) + ' <span class="hq-note">' + n + "</span></button>" : ""; }).join("") + "</div>" +
         '<div class="sx-clips">' + (shown.map(function (c) {
@@ -292,33 +337,68 @@
     return (ST.brollJobs || []).slice(0, 4).map(function (b) {
       var n = (b.quotes || []).length, done = (b.results || []).length;
       return '<div class="hq-row"><span>' + n + " video" + (n === 1 ? "" : "s") + ' <span class="hq-note">' + ago(b.created) + "</span></span>" + (b.status === "working" ? '<span class="hq-tag a">' + done + " of " + n + " done</span>" : b.status === "error" ? '<span class="hq-tag r" title="' + esc(b.error) + '">Failed</span>' : '<button class="hq-btn ghost sm" data-sxtab="finished">See them</button>') + "</div>";
-    }).join("");
+    }).join("") || '<div class="hq-empty">Nothing being made right now.</div>';
   }
   function drawBrollJobs() { var x = $("#bqJobs", ST.el); if (x) { x.innerHTML = brollJobsHtml(); $$("[data-sxtab]", x).forEach(function (b) { b.onclick = function () { location.hash = "#/hq/content/finished"; }; }); } }
   function bindBroll() {
-    var el = ST.el, q = ST.quote;
+    var el = ST.el, isRec = ST.rmode === "recreate", q = isRec ? ST.rstyle : ST.quote;
+    $$("[data-rmode]", el).forEach(function (b) { b.onclick = function () { ST.rmode = b.dataset.rmode; draw(); }; });
+    $$("[data-clip]", el).forEach(function (b) { b.onclick = function () { clipModal(b.dataset.clip); }; });
+    $$("[data-flt]", el).forEach(function (b) { b.onclick = function () { ST.filter = b.dataset.flt; draw(); }; });
+    var sb = $("#brScan", el); if (sb) sb.onclick = async function () { await post("/broll/scan"); ST.lib = await api("/broll/library"); draw(); };
+    var ob = $("#brOpen", el); if (ob) ob.onclick = function () { post("/open-folder", { which: "broll" }); };
+    drawBrollJobs();
+    if (isRec) bindRecreate(el);
+    if (!$("#qPhone", el)) return;
     function prev() {
-      var P = $("#qPhone", el), H = P.clientHeight, t = $("#qTxt", el), first = ST.batch.text.split("\n").filter(function (x) { return x.trim(); })[0] || "Discipline beats motivation every single time";
+      var P = $("#qPhone", el), H = P.clientHeight, t = $("#qTxt", el), first = isRec ? (ST.rquote || "Your quote") : (ST.batch.text.split("\n").filter(function (x) { return x.trim(); })[0] || "Discipline beats motivation every single time");
       $("#qDark", el).style.background = "rgba(0,0,0," + (q.darken / 100) + ")";
-      t.style.cssText = "top:" + q.y + "%;font-family:" + fam(q.font) + ";font-size:" + (H * q.size / 100) + "px;color:" + q.color + ";text-transform:" + (q.upper ? "uppercase" : "none") + ";width:" + q.width + "%;-webkit-text-stroke:" + (H * q.size / 100 * q.outline * 2) + "px #000";
-      t.textContent = first;
+      t.style.cssText = "top:" + q.y + "%;font-family:" + fam(q.font) + ";font-size:" + (H * q.size / 100) + "px;color:" + q.color + ";text-transform:" + (q.upper ? "uppercase" : "none") + ";width:" + (q.width || 84) + "%;" + (q.box ? "" : "-webkit-text-stroke:" + (H * q.size / 100 * (q.outline || 0) * 2) + "px #000");
+      t.innerHTML = q.box ? '<span class="bx" style="background:' + hexA(q.box_color || "#000", 0.75) + ';padding:.08em .3em;-webkit-box-decoration-break:clone;box-decoration-break:clone;line-height:1.35">' + esc(first) + "</span>" : esc(first);
     }
     new ResizeObserver(prev).observe($("#qPhone", el)); prev();
+    ST._prev = prev;
     function on(id, fn) { var x = $("#" + id, el); if (x) x.oninput = x.onchange = function () { fn(x.type === "checkbox" ? x.checked : x.type === "range" ? +x.value : x.value); var vv = $("#" + id + "V", el); if (vv) vv.textContent = x.value; keepStyle(); prev(); }; }
+    on("rcQuote", function (x) { ST.rquote = x; });
+    on("qBox", function (x) { q.box = x; });
     on("bqText", function (x) { ST.batch.text = x; var n = x.split("\n").filter(function (y) { return y.trim(); }).length; $("#bqGo", el).textContent = "Make " + (n || "") + " video" + (n === 1 ? "" : "s"); });
     on("bqClips", function (x) { ST.batch.clips = x; }); on("bqSecs", function (x) { ST.batch.seconds = x; });
     on("qFont", function (x) { q.font = x; }); on("qSize", function (x) { q.size = x; }); on("qY", function (x) { q.y = x; }); on("qDarkR", function (x) { q.darken = x; }); on("qColor", function (x) { q.color = x; }); on("qUp", function (x) { q.upper = x; });
-    $("#bqGo", el).onclick = async function () {
+    var go = $("#bqGo", el); if (go) go.onclick = async function () {
       var quotes = ST.batch.text.split("\n").map(function (x) { return x.trim(); }).filter(Boolean);
       if (!quotes.length) { alert("Add at least one quote."); return; }
       try { await post("/broll/batch", { quotes: quotes, style: q, clips: ST.batch.clips, seconds: ST.batch.seconds }); ST.brollJobs = await api("/jobs?kind=broll"); drawBrollJobs(); } catch (e) { alert(e.message); }
     };
-    $("#brScan", el).onclick = async function () { await post("/broll/scan"); ST.lib = await api("/broll/library"); draw(); };
-    $("#brOpen", el).onclick = function () { post("/open-folder", { which: "broll" }); };
-    $$("[data-flt]", el).forEach(function (b) { b.onclick = function () { ST.filter = b.dataset.flt; draw(); }; });
-    $$("[data-clip]", el).forEach(function (b) { b.onclick = function () { clipModal(b.dataset.clip); }; });
-    drawBrollJobs();
   }
+  function bindRecreate(el) {
+    $$("[data-recback]", el).forEach(function (b) { b.onclick = async function () { ST.rec = null; ST.recs = await api("/jobs?kind=recreate"); draw(); }; });
+    $$("[data-rec]", el).forEach(function (b) { b.onclick = function () { openRec(b.dataset.rec); }; });
+    var drop = $("#rcDrop", el), inp = $("#rcFile", el);
+    if (drop) {
+      inp.onchange = function () { if (inp.files[0]) upRec(inp.files[0]); };
+      drop.ondragover = function (e) { e.preventDefault(); drop.classList.add("over"); };
+      drop.ondragleave = function () { drop.classList.remove("over"); };
+      drop.ondrop = function (e) { e.preventDefault(); drop.classList.remove("over"); if (e.dataTransfer.files[0]) upRec(e.dataTransfer.files[0]); };
+    }
+    $$("[data-vary]", el).forEach(function (b) { b.onclick = function () { ST.rvary[b.dataset.vary] = !ST.rvary[b.dataset.vary]; b.classList.toggle("on"); }; });
+    var cnt = $("#rcCount", el); if (cnt) cnt.oninput = function () { ST.rcount = +cnt.value; $("#rcCountV", el).textContent = cnt.value; $("#rcMany", el).textContent = "Make " + cnt.value + " versions"; };
+    async function make(n) {
+      if (!ST.rquote.trim()) { alert("Add the quote first."); return; }
+      try { await post("/broll/variants", { from: ST.rec.id, quote: ST.rquote, style: ST.rstyle, lengths: ST.rec.lengths, labels: ST.rec.labels, count: n, vary: n > 1 ? ST.rvary : {} }); ST.brollJobs = await api("/jobs?kind=broll"); drawBrollJobs(); } catch (e) { alert(e.message); }
+    }
+    var one = $("#rcOne", el); if (one) one.onclick = function () { make(1); };
+    var many = $("#rcMany", el); if (many) many.onclick = function () { make(ST.rcount); };
+  }
+  function upRec(file) {
+    var fd = new FormData(); fd.append("file", file);
+    var x = new XMLHttpRequest();
+    x.open("POST", API + "/broll/recreate");
+    x.upload.onprogress = function (e) { if (e.lengthComputable) { ST.uploading = Math.round((e.loaded / e.total) * 100); var t = $("#rcDrop .t", ST.el); if (t) t.textContent = "Uploading… " + ST.uploading + "%"; } };
+    x.onload = function () { ST.uploading = 0; try { ST.rec = JSON.parse(x.responseText); draw(); } catch (e) { alert("Upload failed"); draw(); } };
+    x.onerror = function () { ST.uploading = 0; alert("Couldn't reach SDX Studio. Is it still running?"); draw(); };
+    x.send(fd);
+  }
+  async function openRec(id) { ST.rec = await api("/jobs/" + id); if (ST.rec.status === "ready") { ST.rstyle = Object.assign({ width: 84, outline: 0.06 }, ST.rec.style); ST.rquote = ST.rec.quote || ""; } draw(); }
   function clipModal(id) {
     var c = ST.lib.clips.filter(function (x) { return x.id === id; })[0]; if (!c) return;
     var len = Math.max(0.5, c.end - c.start), labels = c.labels.slice();
