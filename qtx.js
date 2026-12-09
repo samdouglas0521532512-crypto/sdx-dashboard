@@ -1,4 +1,4 @@
-/* SDX Members Dashboard: QTX Members section (QTX Trade Ideas chats, results, Cipher calls, apply to be an IB) */
+/* SDX Members Dashboard: QTX section pages (Cypher live sessions, apply to be an IB). The QTX trade ideas groups are in app.js. */
 (function () {
   "use strict";
   var P = window.SDX_PAGES = window.SDX_PAGES || {};
@@ -6,11 +6,9 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function Q() { return (window.SDX_CONFIG || {}).QTX || {}; }
 
-  var MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
   var HEADS = {
-    results: ["QTX Results", "QTX results, month by month."],
-    cipher: ["Cipher Calls", "Live calls on the Cipher Scanner, and the recordings."],
+    cypher: ["Cypher Live Sessions", "Live sessions on the Cypher Scanner, and the recordings."],
     ib: ["Apply to be an IB", "Bring people into QTX and earn from the trades they place."]
   };
   function head(sub) {
@@ -21,54 +19,17 @@
     return url ? '<a class="btn btn-metal" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(label) + "</a>"
       : '<span class="btn btn-ghost" style="pointer-events:none;opacity:.7">Link coming soon</span>';
   }
-  var risk = '<div class="note" style="font-size:12px;padding:10px 14px;border-radius:10px;box-shadow:inset 0 0 0 1px var(--t-2a2b2f)">These trade ideas are for education only. Past results do not guarantee future results. Trading carries high risk.</div>';
 
-  // ---------- every chat in the QTX group (shown on the QTX Trade Ideas overview) ----------
-  P.qtxChats = function () {
-    var chats = Q().CHATS || [];
-    if (!chats.length) return "";
-    return '<div class="eyebrow">QTX CHATS</div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px">' + chats.map(function (c) {
-      return '<section class="card pad" style="display:flex;flex-direction:column;gap:10px;justify-content:space-between"><div><div style="font-size:15px;font-weight:600;margin-bottom:6px">' + esc(c.name) + '</div><div class="note" style="font-size:13px;line-height:1.6">' + esc(c.blurb || "") + "</div></div><div>" + btn(c.url, "Open chat") + "</div></section>";
-    }).join("") + "</div>";
-  };
-
-  // ---------- Results: month by month ----------
-  function results() {
-    var by = {};
-    (Q().TRADES || []).forEach(function (x) {
-      var k = String(x[0]).slice(0, 7), m = by[k] = by[k] || { month: k, wins: 0, losses: 0, be: 0, r: 0 };
-      if (x[1] === "tp") m.wins++; else if (x[1] === "sl") m.losses++; else m.be++;
-      m.r += +x[2] || 0;
-    });
-    var rows = Object.keys(by).sort().reverse().map(function (k) { return by[k]; });
-    if (!rows.length) return '<section class="card pad note">QTX results go up here month by month once they are added.</section>';
-    var R = function (x) { x = Math.round(x * 10) / 10; return (x > 0 ? "+" : "") + x + "R"; };
-    var col = function (x) { return x > 0 ? "pos" : x < 0 ? "neg" : ""; };
-    var wr = function (w, l) { return w + l ? Math.round(w / (w + l) * 100) + "%" : "-"; };
-    var T = { n: 0, w: 0, l: 0, b: 0, r: 0 };
-    var body = rows.map(function (m) {
-      var w = +m.wins || 0, l = +m.losses || 0, b = +m.be || 0, r = +m.r || 0, n = w + l + b;
-      T.n += n; T.w += w; T.l += l; T.b += b; T.r += r;
-      return '<tr class="mt-row ' + (r > 0 ? "up" : r < 0 ? "down" : "") + '"><td class="mt-m">' + MON[+m.month.slice(5) - 1] + " " + m.month.slice(0, 4) + '</td><td class="r">' + n + '</td><td class="r pos">' + w + '</td><td class="r neg">' + l + '</td><td class="r">' + b + '</td><td class="r">' + wr(w, l) + '</td><td class="r mt-r ' + col(r) + '">' + R(r) + "</td></tr>";
-    }).join("");
-    var tile = function (k, v, c) { return '<div class="tile"><span class="k">' + k + '</span><span class="v ' + (c || "") + '">' + esc(String(v)) + "</span></div>"; };
-    return '<section class="card pad" style="display:flex;flex-direction:column;gap:14px"><div class="sec-t">QTX · all time</div><div class="tiles">' +
-      tile("Trades", T.n) + tile("Win rate", wr(T.w, T.l)) + tile("Wins / losses / BE", T.w + " / " + T.l + " / " + T.b) + tile("Total", R(T.r), col(T.r)) + "</div></section>" +
-      '<div class="sec-t">Month by month</div><section class="card mtable scroll-x"><table><thead><tr><th>Month</th><th class="r">Trades</th><th class="r">Wins</th><th class="r">Losses</th><th class="r">BE</th><th class="r">Win rate</th><th class="r">Total R</th></tr></thead><tbody>' + body +
-      '</tbody><tfoot><tr class="mt-row mt-tot ' + (T.r > 0 ? "up" : T.r < 0 ? "down" : "") + '"><td class="mt-m">Total</td><td class="r">' + T.n + '</td><td class="r pos">' + T.w + '</td><td class="r neg">' + T.l + '</td><td class="r">' + T.b + '</td><td class="r">' + wr(T.w, T.l) + '</td><td class="r mt-r ' + col(T.r) + '">' + R(T.r) + "</td></tr></tfoot></table></section>" +
-      '<div class="note">Results in R, so they work on any account size. Win rate counts wins and losses only.</div>';
-  }
-
-  // ---------- Cipher Calls ----------
-  function cipher() {
-    var q = Q(), recs = q.CIPHER_RECORDINGS || [];
+  // ---------- Cypher Live Sessions ----------
+  function cypher() {
+    var q = Q(), recs = q.CYPHER_RECORDINGS || [];
     var list = function (arr) { return '<ol class="ind-steps">' + arr.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ol>"; };
-    return '<section class="card pad" style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap"><div><div class="eyebrow">LIVE CALLS</div><div style="font-size:20px;font-weight:600">Cipher Calls</div>' +
-      '<div class="note" style="font-size:13px">' + esc(q.CIPHER_TIMES || "Call times are posted in the QTX Trade Ideas group.") + "</div></div>" + btn(q.CIPHER_CALL_URL, "Join the call") + "</section>" +
-      '<div class="ind-two"><div style="display:flex;flex-direction:column;gap:12px"><div class="sec-t">What the calls cover</div><section class="card pad">' + list([
+    return '<section class="card pad" style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap"><div><div class="eyebrow">LIVE SESSIONS</div><div style="font-size:20px;font-weight:600">Cypher Live Sessions</div>' +
+      '<div class="note" style="font-size:13px">' + esc(q.CYPHER_TIMES || "Session times are posted in the QTX groups.") + "</div></div>" + btn(q.CYPHER_CALL_URL, "Join the session") + "</section>" +
+      '<div class="ind-two"><div style="display:flex;flex-direction:column;gap:12px"><div class="sec-t">What the sessions cover</div><section class="card pad">' + list([
         "Basic market structure, so you know which way price is going.",
         "Order flow, and how the market moves through its cycle.",
-        "How to read the Cipher Scanner and its signals.",
+        "How to read the Cypher Scanner and its signals.",
         "Live examples, taking the scanner's trades the right way."
       ]) + "</section></div>" +
       '<div style="display:flex;flex-direction:column;gap:12px"><div class="sec-t">How we use the scanner</div><section class="card pad">' + list([
@@ -78,10 +39,10 @@
         "Stop loss about 20 to 30 pips plus a bit for the spread. Never more than 60 pips.",
         "TP1 hits, move your stop to entry. TP2 hits, close the trade."
       ]) + "</section></div></div>" +
-      '<div class="sec-t">Call recordings</div>' +
+      '<div class="sec-t">Session recordings</div>' +
       (recs.length ? '<div style="display:flex;flex-direction:column;gap:10px">' + recs.map(function (r) {
         return '<section class="card pad" style="display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap"><div><div style="font-size:14px;font-weight:600">' + esc(r.title) + '</div><div class="note" style="font-size:12px">' + esc(r.date || "") + "</div></div>" + btn(r.url, "Watch") + "</section>";
-      }).join("") + "</div>" : '<section class="card pad note">Recordings of the Cipher calls go up here after each call.</section>');
+      }).join("") + "</div>" : '<section class="card pad note">Recordings of the Cypher live sessions go up here after each session.</section>');
   }
 
   // ---------- Become an IB ----------
@@ -90,7 +51,7 @@
     var field = function (id, label, input) { return '<label style="display:flex;flex-direction:column;gap:6px"><span class="note" style="font-size:12px">' + label + "</span>" + input + "</label>"; };
     var sel = function (id, opts) { return '<select id="' + id + '" class="input">' + opts.map(function (o) { return "<option>" + esc(o) + "</option>"; }).join("") + "</select>"; };
     return '<section class="card pad" style="display:flex;flex-direction:column;gap:14px"><div class="eyebrow">QTX IB</div><div style="font-size:20px;font-weight:600">Become a QTX IB</div>' +
-      '<div style="font-size:14px;line-height:1.7;color:var(--t-d7dade)">An IB (introducing broker) brings people into QTX. They join the free trade ideas through your link and you earn from the trades they place. You get training, content and daily support from us to grow it.</div></section>' +
+      '<div style="font-size:14px;line-height:1.7;color:var(--t-d7dade)">An IB (introducing broker) brings people into QTX. They join QTX through your link and you earn from the trades they place. You get training, content and daily support from us to grow it.</div></section>' +
       '<div class="ind-two"><div style="display:flex;flex-direction:column;gap:12px"><div class="sec-t">What we expect each day</div><section class="card pad"><ol class="ind-steps">' +
         ["Post your content: 5 trial reels, 3 main reels and 3 TikToks.", "Get at least 20 people onto the overview call.", "Book as many calls with people as you can and help them get started.", "Turn up to your 1-1 with us and be honest about your numbers."].map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ol></section></div>" +
       '<div style="display:flex;flex-direction:column;gap:12px"><div class="sec-t">Apply</div><section class="card pad" style="display:flex;flex-direction:column;gap:12px">' +
@@ -117,10 +78,9 @@
   }
 
   function show(page, sub) {
-    page.innerHTML = head(sub) + '<div style="display:flex;flex-direction:column;gap:22px">' + (sub === "results" ? results() : sub === "cipher" ? cipher() : ib()) + "</div>";
+    page.innerHTML = head(sub) + '<div style="display:flex;flex-direction:column;gap:22px">' + (sub === "cypher" ? cypher() : ib()) + "</div>";
     if (sub === "ib") bindIb(page);
   }
-  P.qtxresults = function (page) { show(page, "results"); };
-  P.qtxcipher = function (page) { show(page, "cipher"); };
+  P.qtxlive = function (page) { show(page, "cypher"); };
   P.qtxib = function (page) { show(page, "ib"); };
 })();

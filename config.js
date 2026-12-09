@@ -23,22 +23,18 @@ window.SDX_CONFIG = {
   MECH_TELEGRAM_URL: "https://t.me/c/3904361216/4",
   // Link for the Open Telegram chat button on XAUUSD Vault (leave empty to hide the button)
   VAULT_TELEGRAM_URL: "https://t.me/c/3904361216/316",
-  // QTX Members section. Leave a url empty and its button says "Link coming soon".
-  // Link for the Open Telegram chat button on QTX Trade Ideas
-  QTX_TELEGRAM_URL: "",
+  // QTX section (only free accounts marked as QTX see it). Leave a link empty and its button is hidden or says "Link coming soon".
+  // Open Telegram chat buttons for the three QTX groups
+  QTX_VIP_URL: "",
+  QTX_GOLD_URL: "",
+  QTX_SAPPHIRE_URL: "",
   QTX: {
-    CHATS: [
-      { name: "Signal Room", blurb: "The main trade ideas, with entry, stop loss and take profits.", url: "" },
-      { name: "VIP Chat", blurb: "Chat with the team and other QTX members.", url: "" },
-      { name: "Scalp Zone", blurb: "Quicker scalp trades through the sessions.", url: "" },
-      { name: "Premium Members", blurb: "Trades and updates for premium members.", url: "" }
-    ],
-    // Every closed QTX trade: [date, "tp" / "sl" / "be", R, pair], e.g. ["2026-12-01", "tp", 2.5, "XAUUSD"]
-    TRADES: [],
-    CIPHER_TIMES: "",
-    CIPHER_CALL_URL: "",
-    // e.g. { title: "Cipher call - reading the scanner", date: "8 December 2026", url: "https://..." }
-    CIPHER_RECORDINGS: [],
+    // Every closed trade for each group: [date, "tp" / "sl" / "be", R, pair], e.g. ["2026-12-01", "tp", 2.5, "XAUUSD"]
+    TRADES: { vip: [], gold: [], sapphire: [] },
+    CYPHER_TIMES: "",
+    CYPHER_CALL_URL: "",
+    // e.g. { title: "Cypher live session", date: "8 December 2026", url: "https://..." }
+    CYPHER_RECORDINGS: [],
     IB_APPLY_EMAIL: "samdouglas@sdtradingeducation.com"
   },
   // Only these logins see the Mech Model groups on the Trade Service page

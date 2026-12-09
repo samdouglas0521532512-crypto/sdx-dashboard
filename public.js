@@ -126,7 +126,7 @@
     var p = ukNow(), h = +p.hour % 24, hi = h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
     var day = new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "Europe/London" });
     page.innerHTML = '<header class="dhead"><div class="dhead-l">' + X().JV + "<div><h1>" + hi + (nm ? ", " + esc(nm.split(" ")[0]) : "") + '</h1><div class="sub">' + esc(day) + '</div></div></div>' +
-      '<a class="dnext" href="#/upgrade"><span class="dot"></span><span>Free account</span><span class="muted">Upgrade &rarr;</span></a></header><div id="pqBody"><div class="note">Loading…</div></div>';
+      '<a class="dnext" href="#/upgrade"><span class="dot"></span><span>' + (X().state.member && X().state.member.qtx ? "QTX Member" : "Free account") + '</span><span class="muted">Upgrade &rarr;</span></a></header><div id="pqBody"><div class="note">Loading…</div></div>';
     await load();
     if (!$("#pqBody", page)) return;
     drawHome(page);

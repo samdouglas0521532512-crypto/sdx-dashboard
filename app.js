@@ -88,7 +88,6 @@
   function svg(name) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">' + ICON[name] + "</svg>"; }
   var NAV = [
     ["WORKSPACE", [["dashboard", "Dashboard", "dashboard"], ["prep", "Daily Prep", "prep"], ["progress", "My Progress", "progress"], ["service", "Trade Ideas", "service", 0, 0, [["vault", "XAUUSD Vault", "vault"], ["mech", "Mech Model", "mech"], ["", "SDX Trade Ideas", "service"]]], ["indicator", "Custom Indicator", "indicator"], ["live", "Live Sessions", "live"], ["tracker", "Trade Tracker", "tracker"], ["breakdowns", "Trade Breakdowns", "breakdowns"], ["journal", "Journal", "journal"]]],
-    ["QTX MEMBERS", [["qtx", "QTX Trade Ideas", "service"], ["qtxresults", "Results", "tracker"], ["qtxcipher", "Cipher Calls", "live"], ["qtxib", "Apply to be an IB", "brokers"]]],
     ["LEARN", [["education", "Education", "education"], ["coach", "AI Coach", "coach"], ["review", "Trade Review", "review"], ["calls", "1-1 Booking", "calls"]]],
     ["TOOLKIT", [["calendar", "Calendar", "calendar"], ["scanners", "Scanners", "scanners"], ["lots", "Lot Sizing", "lots"]]],
     ["PARTNERS", [["brokers", "Brokers", "brokers"], ["edu", "Educational Platform", "edu", 0, C.ELITE_PACK_URL]]],
@@ -99,15 +98,16 @@
   // Free public account (anyone who signs up with their email)
   var PUBLIC_NAV = [
     ["MENU", [["dashboard", "Dashboard", "dashboard"], ["journal", "Trade Journal", "journal"], ["education", "Free Bootcamp", "education"], ["toolkit", "Tool Kit", "lots", 0, 0, [["calendar", "News Calendar", "calendar"], ["lots", "Lot Size Calculator", "lots"], ["propcalc", "Prop Firm Calculator", "progress"]]], ["indicator", "Indicator", "indicator"], ["service", "Trade Service", "service"], ["upgrade", "Upgrade", "edu"]]],
-    ["QTX MEMBERS", [["qtx", "QTX Trade Ideas", "service"], ["qtxresults", "Results", "tracker"], ["qtxcipher", "Cipher Calls", "live"], ["qtxib", "Apply to be an IB", "brokers"]]]
+    ["QTX", [["qtx", "QTX Trade Ideas", "service", 0, 0, [["vip", "VIP Chat", "service"], ["gold", "Gold Vault", "vault"], ["sapphire", "Sapphire", "service"]]], ["qtxlive", "Live Sessions", "live"], ["qtxib", "Apply to be an IB", "brokers"]]]
   ];
-  var PUBLIC_ROUTES = ["qtx", "qtxresults", "qtxcipher", "qtxib", "dashboard", "journal", "education", "toolkit", "indicator", "service", "upgrade", "calendar", "lots", "propcalc", "tracker"];
+  var PUBLIC_ROUTES = ["qtx", "qtxlive", "qtxib", "dashboard", "journal", "education", "toolkit", "indicator", "service", "upgrade", "calendar", "lots", "propcalc", "tracker"];
   function isPublic() { return !!state.member && state.member.plan === "Public"; }
+  function isQtx() { return isPublic() && !!state.member.qtx; }
   var ELITE_ONLY = ["journal", "review", "calls"];
   var ADMIN_ONLY_NAV = ["scanners"]; // scanners hidden from Elite and free members
   function isFree() { return !state.member || (state.member.plan || "") === "Trade Service" || state.member.plan === "Public"; }
   function brand(collab) {
-    if (collab || isPublic()) {
+    if (collab || isQtx()) {
       // free public dashboard: QTX x SD Trading Education partnership
       return '<div class="brand-row collab"><img class="qtx logo-d" src="qtx-logo-silver.png?v=1" alt="QTX"><img class="qtx logo-l" src="qtx-logo-silver-dark.png?v=1" alt="QTX"><span class="cx">\u00d7</span><img class="logo-d" src="' + LOGO + '" alt="SD"><img class="logo-l" src="' + LOGO_DARK + '" alt="SD"></div>';
     }
@@ -262,14 +262,16 @@
     state.realPlan = state.member ? state.member.plan : null;
     var va = null; try { va = sessionStorage.getItem("sdx_viewas"); } catch (x) {}
     if (state.member && state.realPlan === "Admin" && va && va !== "Admin") state.member = Object.assign({}, state.member, { plan: va });
+    // QTX members are free public accounts with the QTX section and logo
+    if (state.member && state.member.plan === "QTX") state.member = Object.assign({}, state.member, { plan: "Public", qtx: true });
   }
 
   // ---------- view as (admins only) ----------
-  var VIEW_AS = [["Admin", "Admin"], ["Elite Pack", "Elite"], ["Trade Service", "Free"], ["Public", "Public"]];
+  var VIEW_AS = [["Admin", "Admin"], ["Elite Pack", "Elite"], ["Trade Service", "Free"], ["Public", "Public"], ["QTX", "QTX"]];
   function viewAsBar() {
     if (state.realPlan !== "Admin") return "";
-    var cur = state.member.plan, other = cur !== "Admin";
-    return '<div class="viewas' + (other ? " on" : "") + '"><span class="eyebrow">' + (other ? "DEMO · YOU ARE VIEWING AS " + esc(cur === "Elite Pack" ? "AN ELITE MEMBER" : cur === "Public" ? "A FREE PUBLIC ACCOUNT" : "A FREE MEMBER") : "VIEW AS") + '</span><div class="tabs">' +
+    var cur = state.member.qtx ? "QTX" : state.member.plan, other = cur !== "Admin";
+    return '<div class="viewas' + (other ? " on" : "") + '"><span class="eyebrow">' + (other ? "DEMO · YOU ARE VIEWING AS " + esc(cur === "Elite Pack" ? "AN ELITE MEMBER" : cur === "Public" ? "A FREE PUBLIC ACCOUNT" : cur === "QTX" ? "A QTX MEMBER" : "A FREE MEMBER") : "VIEW AS") + '</span><div class="tabs">' +
       VIEW_AS.map(function (v) { return '<button class="tab' + (cur === v[0] ? " on" : "") + '" data-viewas="' + v[0] + '">' + v[1] + "</button>"; }).join("") + "</div></div>";
   }
   function bindViewAs() {
@@ -287,10 +289,10 @@
     var free = isFree();
     var admin = (state.member.plan || "") === "Admin";
     var pubAcc = isPublic();
-    if (pubAcc && PUBLIC_ROUTES.indexOf(cur) < 0) { location.hash = "#/dashboard"; return; }
+    if (pubAcc && (PUBLIC_ROUTES.indexOf(cur) < 0 || (!isQtx() && /^qtx/.test(cur)))) { location.hash = "#/dashboard"; return; }
     if (!pubAcc && cur === "upgrade") { location.hash = "#/dashboard"; return; }
     if ((free && !pubAcc && ELITE_ONLY.indexOf(cur) > -1) || ((cur === "admin" || cur === "callreqs" || cur === "scanners" || cur === "scandata" || cur === "manualbt" || cur === "fbjournal" || cur === "notion") && !admin)) { location.hash = "#/dashboard"; return; }
-    var nav = (pubAcc ? PUBLIC_NAV : NAV).filter(function (g) { return g[0] !== "ADMIN" || admin; }).map(function (g) {
+    var nav = (pubAcc ? PUBLIC_NAV : NAV).filter(function (g) { return (g[0] !== "ADMIN" || admin) && (g[0] !== "QTX" || isQtx()); }).map(function (g) {
       return '<div class="group"><div class="label">' + g[0] + "</div>" + g[1].filter(function (n) { return pubAcc || !(free && ELITE_ONLY.indexOf(n[0]) > -1) && !(!admin && ADMIN_ONLY_NAV.indexOf(n[0]) > -1); }).map(function (n) {
         var kids = n[5] || null;
         if (kids && kids.length < 2) { n = n.slice(0, 5); }
@@ -308,11 +310,11 @@
     }).join("");
     var nm = state.member.name || state.session.user.email.split("@")[0];
     var initials = nm.split(/\s+/).map(function (w) { return w[0]; }).join("").slice(0, 2).toUpperCase();
-    var titles = pubAcc ? { qtx: "QTX Trade Ideas", qtxresults: "QTX Results", qtxcipher: "Cipher Calls", qtxib: "Apply to be an IB", dashboard: "Dashboard", journal: "Trade Journal", education: "Free Bootcamp", toolkit: "Tool Kit", indicator: "Indicator", service: "Trade Service", upgrade: "Upgrade", tracker: "Trade Service", calendar: "News Calendar", lots: "Lot Size Calculator", propcalc: "Prop Firm Calculator" } : { qtx: "QTX Trade Ideas", qtxresults: "QTX Results", qtxcipher: "Cipher Calls", qtxib: "Apply to be an IB", propcalc: "Prop Firm Calculator", upgrade: "Upgrade", dashboard: "Dashboard", prep: "Daily Prep", progress: "My Progress", service: "Trade Ideas", tracker: "Trade Tracker", indicator: "Custom Indicator", breakdowns: "Trade Breakdowns", live: "Live Sessions", journal: "Journal", calendar: "Calendar", lots: "Lot Sizing", education: "Education", results: "My Results", coach: "AI Coach", review: "Trade Review", calls: "1-1 Booking", callreqs: "1-1 Requests", support: "Support", admin: "Admin", scandata: "Entry model data", manualbt: "Manual backtest", fbjournal: "Failed Break journal", socials: "Socials", brokers: "Brokers" };
+    var titles = pubAcc ? { qtx: "QTX Trade Ideas", qtxlive: "Cypher Live Sessions", qtxib: "Apply to be an IB", dashboard: "Dashboard", journal: "Trade Journal", education: "Free Bootcamp", toolkit: "Tool Kit", indicator: "Indicator", service: "Trade Service", upgrade: "Upgrade", tracker: "Trade Service", calendar: "News Calendar", lots: "Lot Size Calculator", propcalc: "Prop Firm Calculator" } : { qtx: "QTX Trade Ideas", qtxlive: "Cypher Live Sessions", qtxib: "Apply to be an IB", propcalc: "Prop Firm Calculator", upgrade: "Upgrade", dashboard: "Dashboard", prep: "Daily Prep", progress: "My Progress", service: "Trade Ideas", tracker: "Trade Tracker", indicator: "Custom Indicator", breakdowns: "Trade Breakdowns", live: "Live Sessions", journal: "Journal", calendar: "Calendar", lots: "Lot Sizing", education: "Education", results: "My Results", coach: "AI Coach", review: "Trade Review", calls: "1-1 Booking", callreqs: "1-1 Requests", support: "Support", admin: "Admin", scandata: "Entry model data", manualbt: "Manual backtest", fbjournal: "Failed Break journal", socials: "Socials", brokers: "Brokers" };
     app.innerHTML =
       '<div class="mbar"><button class="mbtn" id="menuBtn" aria-label="Open menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg></button>' + brand() + '<button class="theme-btn" type="button"></button></div>' +
       '<div class="shell"><div class="scrim" id="scrim"></div><nav class="side" id="side" aria-label="Main menu">' + brand() + nav +
-      '<div class="me"><div class="avatar">' + esc(initials) + '</div><div><div class="name">' + esc(nm) + '</div><div class="plan">' + esc(state.member.plan === "Public" ? "Free Account" : (state.member.plan || "Elite Pack")) + '</div></div><button id="out">Sign out</button></div></nav>' +
+      '<div class="me"><div class="avatar">' + esc(initials) + '</div><div><div class="name">' + esc(nm) + '</div><div class="plan">' + esc(state.member.plan === "Public" ? (state.member.qtx ? "QTX Member" : "Free Account") : (state.member.plan || "Elite Pack")) + '</div></div><button id="out">Sign out</button></div></nav>' +
       '<main class="main"><div class="topbar"><span>' + esc((pubAcc && cur === "toolkit" && titles[location.hash.split("/")[2] || "calendar"]) || titles[cur] || "Coming soon") + '</span><span class="right"><button class="theme-btn" type="button"></button><span class="live-dot">LIVE</span></span></div>' + viewAsBar() + '<div id="page" style="display:flex;flex-direction:column;gap:26px"></div></main></div>';
     document.getElementById("out").onclick = function () { sb.auth.signOut(); };
     document.querySelectorAll("[data-navtoggle]").forEach(function (b) {
@@ -674,12 +676,40 @@
         ["Behaviour rules", ["No revenge trading, overtrading, emotional sizing or random entries.", "You are either following the plan, or you are not in the trade."]]
       ]
     },
-    qtx: {
-      name: "QTX", full: "QTX <span class=\"metal-text\">Trade Ideas</span>", icon: "service", tg: "QTX_TELEGRAM_URL", risk: 1, hasBt: false, src: "from the QTX trade tracker",
-      desc: "QTX Trade Ideas are the free trade ideas sent in the QTX group through the day. Every idea comes with the entry, SL and TPs, plus updates as the trade plays out.",
-      videos: ["QTX Trade Ideas as a Beginner (Must Watch)", "QTX Trade Ideas Advanced Training (Must Watch)"],
+    vip: {
+      name: "VIP Chat", full: "VIP <span class=\"metal-text\">Chat</span>", icon: "service", tg: "QTX_VIP_URL", risk: 1, hasBt: false, src: "from the QTX trade tracker",
+      desc: "VIP Chat is the QTX VIP group. Trade ideas go out here through the day, every one with the entry, SL and TPs, plus updates as the trade plays out.",
+      videos: ["VIP Chat as a Beginner (Must Watch)", "VIP Chat Advanced Training (Must Watch)"],
       rules: [
-        ["Discipline and consistency", ["Take every QTX trade idea the same way.", "Follow the plan that is sent, no changing it to suit you.", "Keep your sizing consistent from trade to trade.", "Take the emotion out of it."]],
+        ["Discipline and consistency", ["Take every trade idea the same way.", "Follow the plan that is sent, no changing it to suit you.", "Keep your sizing consistent from trade to trade.", "Take the emotion out of it."]],
+        ["Position sizing", ["Use the risk that is sent with each trade.", "Work your lot size out from the SL pips using the lot size calculator.", "Never size up because a trade looks good or you feel confident."]],
+        ["Entry rules", ["Trades marked NOW are taken at market straight away.", "Limit orders go in at the exact price that is sent.", "If you miss it and price has already moved away, leave it, do not chase."]],
+        ["Take profit", ["Set the TPs that are sent as soon as you are in.", "When TP1 hits, move your SL to entry.", "Follow any partials or updates as they are sent."]],
+        ["Stop loss and risk free", ["Every trade has a stop loss on from the start.", "When we say go risk free, move your SL to entry straight away.", "Never widen a stop loss."]],
+        ["Trade validity", ["A trade is live until the TP (done) or the SL (invalid) is hit.", "If we close a trade or cancel an order, do the same."]],
+        ["Behaviour rules", ["No revenge trading, overtrading, emotional sizing or random entries.", "If you missed the entry, wait for the next idea or sit out."]]
+      ]
+    },
+    gold: {
+      name: "Gold Vault", full: "Gold <span class=\"metal-text\">Vault</span>", icon: "vault", tg: "QTX_GOLD_URL", risk: 1, hasBt: false, src: "from the QTX trade tracker",
+      desc: "Gold Vault is the QTX gold group. Every gold trade comes with the entry, SL and TPs, plus updates as the trade plays out.",
+      videos: ["Gold Vault as a Beginner (Must Watch)", "Gold Vault Advanced Training (Must Watch)"],
+      rules: [
+        ["Discipline and consistency", ["Take every trade idea the same way.", "Follow the plan that is sent, no changing it to suit you.", "Keep your sizing consistent from trade to trade.", "Take the emotion out of it."]],
+        ["Position sizing", ["Use the risk that is sent with each trade.", "Work your lot size out from the SL pips using the lot size calculator.", "Never size up because a trade looks good or you feel confident."]],
+        ["Entry rules", ["Trades marked NOW are taken at market straight away.", "Limit orders go in at the exact price that is sent.", "If you miss it and price has already moved away, leave it, do not chase."]],
+        ["Take profit", ["Set the TPs that are sent as soon as you are in.", "When TP1 hits, move your SL to entry.", "Follow any partials or updates as they are sent."]],
+        ["Stop loss and risk free", ["Every trade has a stop loss on from the start.", "When we say go risk free, move your SL to entry straight away.", "Never widen a stop loss."]],
+        ["Trade validity", ["A trade is live until the TP (done) or the SL (invalid) is hit.", "If we close a trade or cancel an order, do the same."]],
+        ["Behaviour rules", ["No revenge trading, overtrading, emotional sizing or random entries.", "If you missed the entry, wait for the next idea or sit out."]]
+      ]
+    },
+    sapphire: {
+      name: "Sapphire", full: "<span class=\"metal-text\">Sapphire</span>", icon: "service", tg: "QTX_SAPPHIRE_URL", risk: 1, hasBt: false, src: "from the QTX trade tracker",
+      desc: "Sapphire is a QTX trade ideas group. Every trade comes with the entry, SL and TPs, plus updates as the trade plays out.",
+      videos: ["Sapphire as a Beginner (Must Watch)", "Sapphire Advanced Training (Must Watch)"],
+      rules: [
+        ["Discipline and consistency", ["Take every trade idea the same way.", "Follow the plan that is sent, no changing it to suit you.", "Keep your sizing consistent from trade to trade.", "Take the emotion out of it."]],
         ["Position sizing", ["Use the risk that is sent with each trade.", "Work your lot size out from the SL pips using the lot size calculator.", "Never size up because a trade looks good or you feel confident."]],
         ["Entry rules", ["Trades marked NOW are taken at market straight away.", "Limit orders go in at the exact price that is sent.", "If you miss it and price has already moved away, leave it, do not chase."]],
         ["Take profit", ["Set the TPs that are sent as soon as you are in.", "When TP1 hits, move your SL to entry.", "Follow any partials or updates as they are sent."]],
@@ -728,7 +758,7 @@
       return '<div><div style="font-family:var(--sg);font-size:18px;font-weight:700;margin-bottom:8px">' + (i + 1) + "&nbsp; " + esc(r[0]) + '</div><ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;color:var(--t-c2c6cc);font-size:14px">' +
         r[1].map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ul></div>";
     }).join("");
-    return (cfg.extra ? cfg.extra() : "") + '<div class="eyebrow">TRAINING VIDEOS</div>' + vids +
+    return '<div class="eyebrow">TRAINING VIDEOS</div>' + vids +
       '<section class="card pad" style="display:flex;flex-direction:column;gap:22px"><h2 class="title" style="font-size:34px">How we trade <span class="metal-text">' + cfg.name + (cfg.full ? "" : " Trade Ideas") + "</span></h2>" + rules + "</section>";
   }
   // closed trades from 1 Jan 2026 as { t, label, res, r, bt }
@@ -751,7 +781,7 @@
     return out;
   }
   function ideasTrades(key) {
-    if (key === "qtx") return ((C.QTX || {}).TRADES || []).map(function (x, i) { return { t: new Date(x[0] + "T12:00:00Z").getTime() + i, label: x[3] || "QTX", res: x[1], r: +x[2] || 0, bt: 0 }; }).sort(function (a, b) { return a.t - b.t; });
+    if (QTX_KEYS.indexOf(key) > -1) return (((C.QTX || {}).TRADES || {})[key] || []).map(function (x, i) { return { t: new Date(x[0] + "T12:00:00Z").getTime() + i, label: x[3] || "QTX", res: x[1], r: +x[2] || 0, bt: 0 }; }).sort(function (a, b) { return a.t - b.t; });
     if (state.sheet && state.sheet[key] && state.sheet[key].length) return sheetTrades(key);
     var start = new Date("2026-01-01T00:00:00Z").getTime(), out = [];
     if (key === "sdx") {
@@ -832,9 +862,9 @@
     state.calc[key] = state.calc[key] || { acc: 5000, risk: cfg.risk, from: "2026-01", bt: true };
     state.ideasTab = state.ideasTab || {};
     var t = state.ideasTab[key] || "overview";
-    if (t === "results" && key !== "qtx" && !(state.sheet && state.sheet[key])) { page.innerHTML = '<div class="note">Loading…</div>'; loadSheet(key).then(function () { renderService(page); }); return; }
+    if (t === "results" && QTX_KEYS.indexOf(key) < 0 && !(state.sheet && state.sheet[key])) { page.innerHTML = '<div class="note">Loading…</div>'; loadSheet(key).then(function () { renderService(page); }); return; }
     page.innerHTML = ideasHeader(cfg) + ideasTabs(t) + '<div style="display:flex;flex-direction:column;gap:26px">' + (t === "overview" ? ideasOverview(cfg) : t === "results" ? ideasResults(key) : liveHtml) + "</div>";
-    page.querySelectorAll("[data-mtab]").forEach(function (b) { b.onclick = function () { state.ideasTab[key] = b.getAttribute("data-mtab"); if (key === "qtx") renderQtx(page); else renderService(page); }; });
+    page.querySelectorAll("[data-mtab]").forEach(function (b) { b.onclick = function () { state.ideasTab[key] = b.getAttribute("data-mtab"); if (QTX_KEYS.indexOf(key) > -1) renderQtx(page); else renderService(page); }; });
     if (t === "results") {
       var c = state.calc[key], q = function (id) { return page.querySelector(id); };
       var upd = function () { c.acc = q("#mAcc").value; c.risk = q("#mRisk").value; c.from = q("#mFrom").value; if (q("#mBt")) c.bt = q("#mBt").checked; drawIdeasResults(page, key); };
@@ -843,11 +873,15 @@
     }
   }
 
+  var QTX_KEYS = ["vip", "gold", "sapphire"];
   function renderQtx(page) {
-    IDEAS.qtx.extra = window.SDX_PAGES && window.SDX_PAGES.qtxChats;
-    var liveHtml = '<section class="card"><div class="feed-head"><div class="who"><div class="pic"><img src="' + LOGO + '" alt=""></div><div><div style="font-size:15px;font-weight:700" class="metal-text">QTX Trade Ideas</div><div class="muted" style="font-size:11px">Live from Telegram</div></div></div></div>' +
-      '<div class="feed"><div class="feed-inner"><div class="note" style="text-align:center;padding:40px">QTX trades show here live once the QTX group is connected to the dashboard.</div></div></div></section>';
-    renderIdeasPage(page, "qtx", liveHtml);
+    // #/qtx/vip, #/qtx/gold, #/qtx/sapphire = the QTX groups
+    var key = location.hash.replace(/^#\/?/, "").split("/")[1];
+    if (QTX_KEYS.indexOf(key) < 0) { location.hash = "#/qtx/vip"; return; }
+    var name = IDEAS[key].name;
+    var liveHtml = '<section class="card"><div class="feed-head"><div class="who"><div class="pic"><img src="' + LOGO + '" alt=""></div><div><div style="font-size:15px;font-weight:700" class="metal-text">' + esc(name) + '</div><div class="muted" style="font-size:11px">Live from Telegram</div></div></div></div>' +
+      '<div class="feed"><div class="feed-inner"><div class="note" style="text-align:center;padding:40px">' + esc(name) + " trades show here live once the group is connected to the dashboard.</div></div></div></section>";
+    renderIdeasPage(page, key, liveHtml);
   }
   function renderService(page) {
     // #/service = SDX Trade Ideas, #/service/mech = Mech Model (gold Failed Break trades)
