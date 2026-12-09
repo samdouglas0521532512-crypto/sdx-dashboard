@@ -97,10 +97,10 @@
 
   // Free public account (anyone who signs up with their email)
   var PUBLIC_NAV = [
-    ["MENU", [["dashboard", "Dashboard", "dashboard"], ["journal", "Trade Journal", "journal"], ["education", "Free Bootcamp", "education"], ["toolkit", "Tool Kit", "lots", 0, 0, [["calendar", "News Calendar", "calendar"], ["lots", "Lot Size Calculator", "lots"], ["propcalc", "Prop Firm Calculator", "progress"]]], ["indicator", "Indicator", "indicator"], ["service", "Trade Service", "service", 0, 0, [["vault", "XAUUSD Vault", "vault"], ["mech", "Mech Model", "mech"], ["sdx", "SDX Trade Ideas", "service"]]], ["upgrade", "Upgrade", "edu"]]],
+    ["MENU", [["dashboard", "Dashboard", "dashboard"], ["journal", "Trade Journal", "journal"], ["education", "Free Bootcamp", "education"], ["toolkit", "Tool Kit", "lots", 0, 0, [["calendar", "News Calendar", "calendar"], ["lots", "Lot Size Calculator", "lots"], ["propcalc", "Prop Firm Calculator", "progress"]]], ["indicator", "Indicator", "indicator"], ["upgrade", "Upgrade", "edu"]]],
     ["QTX", [["qtx", "QTX Trade Ideas", "service", 0, 0, [["vip", "VIP Chat", "service"], ["gold", "Gold Vault", "vault"], ["sapphire", "Sapphire", "service"]]], ["qtxlive", "Live Sessions", "live"], ["qtxib", "Apply to be an IB", "brokers"]]]
   ];
-  var PUBLIC_ROUTES = ["qtx", "qtxlive", "qtxib", "dashboard", "journal", "education", "toolkit", "indicator", "service", "upgrade", "calendar", "lots", "propcalc", "tracker"];
+  var PUBLIC_ROUTES = ["qtx", "qtxlive", "qtxib", "dashboard", "journal", "education", "toolkit", "indicator", "upgrade", "calendar", "lots", "propcalc"];
   function isPublic() { return !!state.member && state.member.plan === "Public"; }
   function isQtx() { return isPublic() && !!state.member.qtx; }
   var ELITE_ONLY = ["journal", "review", "calls"];

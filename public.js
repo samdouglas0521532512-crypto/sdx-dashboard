@@ -108,7 +108,6 @@
     ["toolkit/lots", "lots", "Lot Size Calculator", "Risk the same on every trade."],
     ["toolkit/propcalc", "progress", "Prop Firm Calculator", "What it takes to pass."],
     ["indicator", "indicator", "Indicator", "Structure, liquidity and POIs on your chart."],
-    ["service", "service", "Trade Service", "My trade ideas and results."],
     ["upgrade", "edu", "Upgrade", "Trade Service and Elite Pack."]
   ];
   var HP = { period: "month" };
@@ -137,8 +136,7 @@
     var todo = [
       ["journal", "Log your first trade", "Your stats and equity curve start here.", J.rows.length > 0, "#/journal"],
       ["education", "Start the Free Bootcamp", "Day 1 is the introduction to forex.", !!sp.education, "#/education"],
-      ["indicator", "Add the free indicator", "Get structure and POIs on your own chart.", !!sp.indicator, "#/indicator"],
-      ["service", "Join the Trade Service", "Get my trade ideas on Telegram for free.", !!sp.service, "#/service"]
+      ["indicator", "Add the free indicator", "Get structure and POIs on your own chart.", !!sp.indicator, "#/indicator"]
     ], done = todo.filter(function (x) { return x[3]; }).length;
     $("#pqBody", page).innerHTML =
       '<section class="card pad pq-stats"><div class="pq-top"><div class="sec-t">Your trading</div><div class="tabs">' + tabs + "</div></div>" +
