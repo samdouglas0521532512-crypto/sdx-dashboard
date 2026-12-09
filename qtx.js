@@ -6,14 +6,17 @@
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function Q() { return (window.SDX_CONFIG || {}).QTX || {}; }
 
-  var TABS = [["", "Trade Ideas"], ["results", "Results"], ["cipher", "Cipher Calls"], ["ib", "Become an IB"]];
   var MON = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 
+  var HEADS = {
+    "": ["QTX Trade Ideas", "The QTX trade ideas group and every chat in it."],
+    results: ["QTX Results", "QTX results, month by month."],
+    cipher: ["Cipher Calls", "Live calls on the Cipher Scanner, and the recordings."],
+    ib: ["Apply to be an IB", "Bring people into QTX and earn from the trades they place."]
+  };
   function head(sub) {
-    return '<section class="hero"><div class="eyebrow">QTX MEMBERS</div><h1>QTX <span class="metal-text">Members</span></h1><div>Everything for QTX members in one place. The trade ideas chats, the results, the Cipher calls, and how to become an IB.</div></section>' +
-      '<div class="tabs" style="align-self:flex-start;flex-wrap:wrap">' + TABS.map(function (t) {
-        return '<a class="tab' + (sub === t[0] ? " on" : "") + '" href="#/qtx' + (t[0] ? "/" + t[0] : "") + '" style="display:inline-flex;align-items:center">' + t[1] + "</a>";
-      }).join("") + "</div>";
+    var h = HEADS[sub];
+    return '<section class="hero"><h1>' + esc(h[0]) + "</h1><div>" + esc(h[1]) + "</div></section>";
   }
   function btn(url, label) {
     return url ? '<a class="btn btn-metal" href="' + esc(url) + '" target="_blank" rel="noopener">' + esc(label) + "</a>"
@@ -111,10 +114,12 @@
     };
   }
 
-  P.qtx = function (page, parts) {
-    var sub = (parts && parts[0]) || "";
-    if (["", "results", "cipher", "ib"].indexOf(sub) < 0) sub = "";
+  function show(page, sub) {
     page.innerHTML = head(sub) + '<div style="display:flex;flex-direction:column;gap:22px">' + (sub === "results" ? results() : sub === "cipher" ? cipher() : sub === "ib" ? ib() : ideas()) + "</div>";
     if (sub === "ib") bindIb(page);
-  };
+  }
+  P.qtx = function (page) { show(page, ""); };
+  P.qtxresults = function (page) { show(page, "results"); };
+  P.qtxcipher = function (page) { show(page, "cipher"); };
+  P.qtxib = function (page) { show(page, "ib"); };
 })();
